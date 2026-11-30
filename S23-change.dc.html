@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<title>변경 요청·합의</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D4FD6}a:hover{color:#2B3AB0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F6FA; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column">
+  <header style="display: flex; align-items: center; height: 56px; padding: 0 8px; background: #FFFFFF">
+    <a href="S16-ledger.dc.html" aria-label="뒤로" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14161F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <div style="font-size: 16px; font-weight: 700">변경 요청</div>
+  </header>
+
+  <div style="padding: 16px 20px 0">
+    <div style="font-size: 13px; color: #5B6070">빌려주는 사람 · 박도윤의 화면</div>
+    <h1 style="margin: 6px 0 0; font-size: 21px; line-height: 1.45; font-weight: 700">이하린님이 2회차를<br>나눠서 갚겠다고 요청했어요</h1>
+  </div>
+
+  <section style="margin: 16px 20px 0; background: #FFFFFF; border-radius: 16px; padding: 16px 18px">
+    <div role="radiogroup" aria-label="요청 종류" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+      <span role="radio" aria-checked="false" style="height: 36px; border-radius: 10px; background: #F5F6FA; color: #5B6070; font-size: 13px; display: flex; align-items: center; justify-content: center">유예</span>
+      <span role="radio" aria-checked="false" style="height: 36px; border-radius: 10px; background: #F5F6FA; color: #5B6070; font-size: 13px; display: flex; align-items: center; justify-content: center">감액</span>
+      <span role="radio" aria-checked="true" style="height: 36px; border-radius: 10px; background: #3D4FD6; color: #FFFFFF; font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: center">분할 재조정</span>
+    </div>
+    <div style="margin-top: 12px; font-size: 13px; color: #5B6070">사유</div>
+    <div style="margin-top: 4px; font-size: 14px; line-height: 1.6">"2월 28일에 72,000원 먼저 보내고, 나머지 28,000원은 3월 5일에 보낼게요. 3회차는 그대로 지킬게요."</div>
+  </section>
+
+  <section aria-label="일정 비교" style="margin: 12px 20px 0; background: #FFFFFF; border-radius: 16px; padding: 16px 18px">
+    <div style="display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr); font-size: 12px; color: #5B6070; padding-bottom: 8px; border-bottom: 1px solid #E6E8EF">
+      <span>회차</span><span>지금</span><span>바뀐 뒤</span>
+    </div>
+    <div style="display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr); font-size: 13px; padding: 10px 0; border-bottom: 1px solid #E6E8EF">
+      <span>1회차</span><span style="color: #5B6070">01.31 · 확인됨</span><span style="color: #5B6070">변경 없음</span>
+    </div>
+    <div style="display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr); font-size: 13px; padding: 10px 0; border-bottom: 1px solid #E6E8EF">
+      <span>2회차</span><span style="text-decoration: line-through; color: #5B6070">02.28 · 100,000</span><span style="color: #2B3AB0; font-weight: 700">02.28 · 72,000</span>
+    </div>
+    <div style="display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr); font-size: 13px; padding: 10px 0; border-bottom: 1px solid #E6E8EF">
+      <span>2-2회차</span><span style="color: #5B6070">없음</span><span style="color: #2B3AB0; font-weight: 700">03.05 · 28,000</span>
+    </div>
+    <div style="display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr); font-size: 13px; padding: 10px 0">
+      <span>3회차</span><span style="color: #5B6070">03.31 · 100,000</span><span style="color: #5B6070">변경 없음</span>
+    </div>
+    <div style="margin-top: 4px; font-size: 12px; color: #5B6070">총액 200,000원 그대로 · 이자 없음</div>
+  </section>
+
+  <div style="margin: 12px 20px 0; background: #E8EBFC; color: #2B3AB0; border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 1.6">
+    합의하면 빌린 사람이 빚을 인정한 기록이 남아 <b>소멸시효가 다시 계산돼요.</b>
+  </div>
+
+  <fieldset style="margin: 12px 20px 0; border: none; padding: 0">
+    <legend style="font-size: 13px; color: #5B6070; margin-bottom: 8px">합의 서명 방식</legend>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <label style="display: flex; align-items: center; gap: 8px; height: 48px; border: 2px solid #3D4FD6; border-radius: 12px; padding: 0 12px; background: #FFFFFF; font-size: 14px"><input type="radio" name="how" checked="" style="accent-color: #3D4FD6">만나서 (QR)</label>
+      <label style="display: flex; align-items: center; gap: 8px; height: 48px; border: 1px solid #D5D8E2; border-radius: 12px; padding: 0 13px; background: #FFFFFF; font-size: 14px"><input type="radio" name="how" style="accent-color: #3D4FD6">원격 (링크)</label>
+    </div>
+  </fieldset>
+
+  <div style="flex-grow: 1"></div>
+  <div style="padding: 12px 20px 24px; background: #FFFFFF; border-top: 1px solid #E6E8EF; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <a href="S25-change-reject.dc.html" style="display: flex; align-items: center; justify-content: center; text-decoration: none; height: 52px; border: 1px solid #D5D8E2; border-radius: 14px; background: #FFFFFF; font-size: 15px; color: #14161F">거절</a>
+    <a href="S22-change-write.dc.html" style="display: flex; align-items: center; justify-content: center; text-decoration: none; height: 52px; border: 1px solid #D5D8E2; border-radius: 14px; background: #FFFFFF; font-size: 15px; color: #14161F">역제안</a>
+    <a href="S27-change-done.dc.html" style="display: flex; align-items: center; justify-content: center; text-decoration: none; height: 52px; border-radius: 14px; background: #3D4FD6; font-size: 15px; font-weight: 700; color: #FFFFFF">수락</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:844}}">
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+
+
+</body></html>

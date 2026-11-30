@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<title>따로 보낸 돈 알리기</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D4FD6}a:hover{color:#2B3AB0}
+</style>
+</helmet>
+<div style="width: 390px; height: 1240px; box-sizing: border-box; background: #F5F6FA; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column">
+  <header style="display: flex; align-items: center; height: 56px; padding: 0 8px; background: #FFFFFF">
+    <a href="S16-ledger.dc.html" aria-label="뒤로" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14161F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <div style="font-size: 16px; font-weight: 700">따로 보낸 돈 알리기</div>
+  </header>
+
+  <section style="background: #FFFFFF; padding: 8px 20px 18px">
+    <div style="font-size: 13px; color: #5B6070">빌린 사람 · 이하린의 화면</div>
+    <h1 style="margin: 10px 0 0; font-size: 21px; line-height: 1.45; font-weight: 700">NOD 말고 따로 보낸 돈을<br>박도윤님에게 알려요</h1>
+    <div style="margin-top: 4px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">다른 은행 앱이나 현금으로 갚았다면, 박도윤님이 받은 걸 확인해야 회차에 들어가요.</div>
+  </section>
+
+  <section aria-label="어느 회차" style="margin: 12px 20px 0; background: #FFFFFF; border-radius: 16px; padding: 16px 18px">
+    <div style="font-size: 14px; font-weight: 700">어느 회차 돈인가요</div>
+    <div role="radiogroup" style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap"><span role="radio" aria-checked="true" style="padding: 8px 12px; border: 1px solid #3D4FD6; background: #E8EBFC; border-radius: 999px; font-size: 13px; font-weight: 500; color: #2B3AB0">2회차 · 02.28 · 100,000원</span><span role="radio" aria-checked="false" style="padding: 8px 12px; border: 1px solid #D5D8E2; background: #FFFFFF; border-radius: 999px; font-size: 13px; color: #3A3F55">3회차 · 03.31 · 100,000원</span></div>
+  </section>
+
+  <section aria-label="보낸 돈" style="margin: 12px 20px 0; background: #FFFFFF; border-radius: 16px; padding: 16px 18px">
+    <div style="font-size: 14px; font-weight: 700">보낸 돈</div>
+    <label style="display: block; margin-top: 10px; font-size: 12px; color: #5B6070">금액
+      <input value="80,000원" aria-label="금액" style="display: block; margin-top: 4px; width: 100%; box-sizing: border-box; height: 44px; border: 1px solid #D5D8E2; border-radius: 10px; padding: 0 12px; font-family: inherit; font-size: 15px; font-weight: 500; color: #14161F">
+    </label>
+    <label style="display: block; margin-top: 10px; font-size: 12px; color: #5B6070">보낸 날짜·시각
+      <input value="2027.02.26 14:02" aria-label="보낸 날짜·시각" style="display: block; margin-top: 4px; width: 100%; box-sizing: border-box; height: 44px; border: 1px solid #D5D8E2; border-radius: 10px; padding: 0 12px; font-family: inherit; font-size: 15px; color: #14161F">
+    </label>
+    <div style="margin-top: 10px; font-size: 12px; color: #5B6070">보낸 방법</div>
+    <div role="radiogroup" style="margin-top: 6px; display: flex; gap: 8px; flex-wrap: wrap"><span role="radio" aria-checked="true" style="padding: 8px 12px; border: 1px solid #3D4FD6; background: #E8EBFC; border-radius: 999px; font-size: 13px; font-weight: 500; color: #2B3AB0">다른 은행 앱</span><span role="radio" aria-checked="false" style="padding: 8px 12px; border: 1px solid #D5D8E2; background: #FFFFFF; border-radius: 999px; font-size: 13px; color: #3A3F55">현금</span><span role="radio" aria-checked="false" style="padding: 8px 12px; border: 1px solid #D5D8E2; background: #FFFFFF; border-radius: 999px; font-size: 13px; color: #3A3F55">그 밖에</span></div>
+    <div style="margin-top: 12px; display: flex; justify-content: space-between; align-items: center; background: #F5F6FA; border-radius: 10px; padding: 10px 12px; font-size: 13px">
+      <span>받은 계좌 · 박도윤 · 모의은행 110-***-482910</span>
+      <span style="font-size: 12px; color: #5B6070">약정서 계좌</span>
+    </div>
+    <div style="margin-top: 8px; font-size: 12px; line-height: 1.6; color: #5B6070; word-break: keep-all">박도윤님 입금 내역에는 ‘보낸 사람 이하린’으로 보여요. 다른 이름으로 보냈다면 그 이름을 적어 주세요.</div>
+  </section>
+
+  <section aria-label="확인되면" style="margin: 12px 20px 0; background: #FFFFFF; border-radius: 16px; padding: 16px 18px">
+    <div style="font-size: 14px; font-weight: 700">박도윤님이 확인하면</div>
+    <div style="display: flex; justify-content: space-between; font-size: 14px; margin-top: 8px"><span style="color: #3A3F55">2회차 갚을 돈</span><span style="font-weight: 500; color: #14161F">100,000원</span></div>
+    <div style="display: flex; justify-content: space-between; font-size: 14px; margin-top: 8px"><span style="color: #3A3F55">따로 보낸 돈</span><span style="font-weight: 500; color: #14161F">80,000원</span></div>
+    <div style="margin-top: 10px; border-top: 1px solid #E6E8EF"></div>
+    <div style="display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; margin-top: 8px"><span>2회차</span><span>일부 납부 · 20,000원 남음</span></div>
+  </section>
+
+  <div style="margin: 12px 20px 0; background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 12px; padding: 12px 14px; font-size: 12px; line-height: 1.7; color: #7C2D12; word-break: keep-all">
+    · 알리기만 해서는 갚은 걸로 기록되지 않아요. 돈을 받은 박도윤님이 자기 입금 내역에서 확인해야 회차에 들어가요<br>· 확인 전까지 2회차는 ‘예정’ 그대로이고, 기한(02.28)도 바뀌지 않아요<br>· 알린 내용은 원장에 ‘이하린님이 알림’으로 남아요
+  </div>
+  <div style="flex-grow: 1"></div>
+  <div style="padding: 12px 20px 24px; background: #FFFFFF; border-top: 1px solid #E6E8EF; display: flex; flex-direction: column; gap: 8px">
+    <a href="#s28b-wait" style="display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 14px; background: #3D4FD6; font-size: 15px; font-weight: 700; color: #FFFFFF; text-decoration: none">박도윤님에게 알리기</a>
+    <a href="S16-ledger.dc.html" style="display: flex; align-items: center; justify-content: center; height: 52px; border: 1px solid #D5D8E2; border-radius: 14px; background: #FFFFFF; font-size: 15px; color: #14161F; text-decoration: none">취소</a>
+  </div>
+</div>
+<div aria-label="S28b 다음 상태" style="width: 390px; box-sizing: border-box; margin-top: 24px; padding: 20px 24px 24px; background: #F5F6FA; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column; gap: 12px">
+  <div style="font-size: 12px; font-weight: 700; color: #5B6070">동선 · 알린 뒤</div>
+  <div id="s28b-wait" style="background: #FFFFFF; border: 2px solid #3D4FD6; border-radius: 16px; padding: 16px 18px">
+    <div style="font-size: 15px; font-weight: 700">박도윤님에게 알렸어요 · 확인을 기다려요</div>
+    <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">박도윤님이 입금 내역에서 02.26 80,000원을 찾아 2회차에 넣으면 바로 알려 드려요. 그 전까지 2회차는 100,000원 그대로예요.</div>
+  </div>
+  <div style="margin-top: 8px; font-size: 12px; font-weight: 700; color: #5B6070">예외</div>
+  <div style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+    <div style="font-size: 15px; font-weight: 700">박도윤님이 ‘이 돈을 못 찾았어요’라고 했어요</div>
+    <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">보낸 계좌·시각·이름을 다시 확인해 주세요. 확인이 안 되면 2회차는 갚지 않은 것으로 남으니, 기한 안에 앱으로 갚는 게 안전해요.</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body></html>

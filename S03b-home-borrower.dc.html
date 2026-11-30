@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<title>이하린 홈</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D4FD6}a:hover{color:#2B3AB0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F6FA; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column">
+  <header style="display: flex; align-items: center; justify-content: space-between; padding: 20px 20px 12px">
+    <div style="font-size: 22px; font-weight: 700; letter-spacing: 1px; color: #3D4FD6">NOD</div>
+    <a href="S40b-inbox-borrower.dc.html" aria-label="알림함" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: none; background: transparent; position: relative; cursor: pointer">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14161F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+      <span style="position: absolute; top: 9px; right: 10px; width: 8px; height: 8px; border-radius: 4px; background: #C2410C"></span>
+    </a>
+  </header>
+
+  <a href="S19-calendar.dc.html" aria-label="상환 캘린더 열기" style="margin: 0 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; text-decoration: none; color: inherit">
+    <div style="background: #FFFFFF; border-radius: 16px; padding: 16px">
+      <div style="font-size: 13px; color: #5B6070">받을 돈</div>
+      <div style="font-size: 20px; font-weight: 700; margin-top: 6px">0원</div>
+      <div style="font-size: 12px; color: #5B6070; margin-top: 4px">약속 없음</div>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 16px; padding: 16px">
+      <div style="font-size: 13px; color: #5B6070">갚을 돈</div>
+      <div style="font-size: 20px; font-weight: 700; margin-top: 6px">200,000원</div>
+      <div style="font-size: 12px; color: #5B6070; margin-top: 4px">약속 1건</div>
+    </div>
+  </a>
+
+  <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 24px 20px 10px">
+    <h2 style="margin: 0; font-size: 17px; font-weight: 700">내 약속</h2>
+    <a href="S33-paid.dc.html" style="font-size: 13px; text-decoration: none">완납 포함 보기</a>
+  </div>
+
+  <ul style="list-style: none; margin: 0; padding: 0 20px; display: flex; flex-direction: column; gap: 10px">
+    <li style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+      <a href="S16-ledger.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; justify-content: space-between; align-items: center"><div style="font-size: 15px; font-weight: 500">박도윤 <span style="color: #5B6070; font-weight: 400">· 빌림</span></div><span style="font-size: 12px; font-weight: 500; color: #2B3AB0; background: #E8EBFC; border-radius: 999px; padding: 3px 10px; flex-shrink: 0">상환 중</span></div><div style="font-size: 18px; font-weight: 700">200,000원 남음</div><div style="height: 6px; background: #E6E8EF; border-radius: 3px"><div style="width: 33.3%; height: 6px; background: #3D4FD6; border-radius: 3px"></div></div><div style="font-size: 12px; color: #5B6070">2/3회차 100,000원 · 02.28 (D-9)</div></a>
+      <a href="S29-pay.dc.html" style="margin-top: 2px; display: flex; align-items: center; justify-content: center; height: 40px; border-radius: 10px; background: #E8EBFC; text-decoration: none; color: #2B3AB0; font-size: 14px; font-weight: 700">지금 갚기</a>
+    </li>
+  </ul>
+
+  <div style="flex-grow: 1"></div>
+  <div style="padding: 16px 20px 12px">
+    <a href="S04-method.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 10px; height: 56px; border-radius: 16px; background: #3D4FD6; color: #FFFFFF; font-size: 17px; font-weight: 700; text-decoration: none">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6M8 13h8M8 17h5"></path></svg>
+      차용증 쓰기
+    </a>
+  </div>
+  <nav aria-label="하단 메뉴" style="flex-shrink: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid #E6E8EF; background: #FFFFFF; height: 64px">
+    <a href="#" style="display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #3D4FD6; text-decoration: none">홈</a>
+    <a href="S40b-inbox-borrower.dc.html" style="display: flex; align-items: center; justify-content: center; font-size: 13px; color: #5B6070; text-decoration: none">알림</a>
+    <a href="S02-account.dc.html" style="display: flex; align-items: center; justify-content: center; font-size: 13px; color: #5B6070; text-decoration: none">내 정보</a>
+  </nav>
+</div>
+<div aria-label="S3b 동선" style="width: 390px; box-sizing: border-box; margin-top: 24px; padding: 20px 24px 24px; background: #F5F6FA; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column; gap: 12px">
+  <div style="font-size: 12px; font-weight: 700; color: #5B6070">동선 · 빌리는 사람(이하린) 홈 · 빌려준 사람 홈은 S3</div>
+  <div style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+    <div style="font-size: 15px; font-weight: 700">약속 카드 → 약속(S16)</div>
+    <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">계약 뒤 상환·약속 변경은 모두 이 카드에서 시작해요. ‘지금 갚기’는 바로 송금(S29)으로 가요.</div>
+  </div>
+  <div style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+    <div style="font-size: 15px; font-weight: 700">갓 체결한 약속 · 돈 받기 전</div>
+    <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">카드에 ‘돈 받는 중’ 표시가 붙고, 누르면 돈 받기(S15b)로 가요.</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:844}}">
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+
+
+</body></html>

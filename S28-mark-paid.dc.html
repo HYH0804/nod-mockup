@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<title>입금 내역에서 회차에 넣기</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D4FD6}a:hover{color:#2B3AB0}
+</style>
+</helmet>
+<div style="width: 390px; height: 1380px; box-sizing: border-box; background: #F5F6FA; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column">
+  <header style="display: flex; align-items: center; height: 56px; padding: 0 8px; background: #FFFFFF">
+    <a href="S17-check.dc.html" aria-label="뒤로" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14161F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <div style="font-size: 16px; font-weight: 700">입금 내역에서 넣기</div>
+  </header>
+
+  <div role="status" style="margin: 12px 20px 0; background: #E8EBFC; border-radius: 12px; padding: 10px 14px; font-size: 13px; line-height: 1.6; color: #2B3AB0; word-break: keep-all"><b>이하린님이 알려 온 돈</b> · 02.26 14:02 · 80,000원 · 다른 은행 앱<br><span style="color: #3A3F55">알림만으로는 회차에 안 들어가요. 내 입금 내역에서 직접 골라 주세요.</span></div>
+  <section style="margin-top: 12px; background: #FFFFFF; padding: 8px 20px 18px">
+    <div style="font-size: 13px; color: #5B6070">빌려준 사람 · 박도윤의 화면</div>
+    <h1 style="margin: 10px 0 0; font-size: 21px; line-height: 1.45; font-weight: 700">내 계좌에 들어온 돈 중<br>2회차 상환금을 골라요</h1>
+    <div style="margin-top: 4px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">NOD로 갚은 돈은 자동으로 들어가요. 그 밖에 받은 돈은 내가 골라야 회차에 들어가요.</div>
+  </section>
+
+  <section aria-label="어느 회차" style="margin: 12px 20px 0; background: #FFFFFF; border-radius: 16px; padding: 16px 18px">
+    <div style="font-size: 14px; font-weight: 700">어느 회차에 넣을까요</div>
+    <div role="radiogroup" style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap"><span role="radio" aria-checked="true" style="padding: 8px 12px; border: 1px solid #3D4FD6; background: #E8EBFC; border-radius: 999px; font-size: 13px; font-weight: 500; color: #2B3AB0">2회차 · 02.28 · 100,000원</span><span role="radio" aria-checked="false" style="padding: 8px 12px; border: 1px solid #D5D8E2; background: #FFFFFF; border-radius: 999px; font-size: 13px; color: #3A3F55">3회차 · 03.31 · 100,000원</span></div>
+  </section>
+
+  <section aria-label="입금 내역" style="margin: 12px 20px 0; background: #FFFFFF; border-radius: 16px; padding: 16px 18px">
+    <div style="display: flex; align-items: center; gap: 8px"><div style="font-size: 14px; font-weight: 700">내 계좌 입금 내역</div><span style="margin-left: auto; font-size: 12px; color: #5B6070">최근 30일</span></div>
+    <div style="margin-top: 2px; font-size: 12px; color: #5B6070">모의은행 110-***-482910</div>
+    <div role="radiogroup" style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap"><span role="radio" aria-checked="true" style="padding: 8px 12px; border: 1px solid #3D4FD6; background: #E8EBFC; border-radius: 999px; font-size: 13px; font-weight: 500; color: #2B3AB0">전체 입금</span><span role="radio" aria-checked="false" style="padding: 8px 12px; border: 1px solid #D5D8E2; background: #FFFFFF; border-radius: 999px; font-size: 13px; color: #3A3F55">보낸 이름 ‘이하린’</span></div>
+    <label style="display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px; background: #F5F7FF; border-radius: 10px; font-size: 14px"><input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #3D4FD6; margin: 0"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">이하린</span><span style="font-size: 12px; color: #5B6070">02.26 14:02 · 입금</span></span><span style="margin-left: auto; font-weight: 500">80,000원</span></label>
+    <label style="display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 10px; border-radius: 10px; font-size: 14px; color: #5B6070"><input type="checkbox" style="width: 18px; height: 18px; accent-color: #3D4FD6; margin: 0"><span style="display: flex; flex-direction: column; gap: 2px"><span>김민수</span><span style="font-size: 12px">02.26 18:30 · 입금</span></span><span style="margin-left: auto; font-weight: 500">50,000원</span></label>
+    <label style="display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 10px; border-radius: 10px; font-size: 14px; color: #5B6070"><input type="checkbox" style="width: 18px; height: 18px; accent-color: #3D4FD6; margin: 0"><span style="display: flex; flex-direction: column; gap: 2px"><span>쿠팡 환불</span><span style="font-size: 12px">02.25 11:04 · 입금</span></span><span style="margin-left: auto; font-weight: 500">12,800원</span></label>
+    <div style="margin-top: 8px; font-size: 12px; line-height: 1.6; color: #5B6070; word-break: keep-all">NOD로 받은 돈은 이미 들어가 있어서 여기 안 보여요. 이름·금액이 같아도 다른 돈일 수 있으니 내가 고른 것만 넣어요.</div>
+  </section>
+
+  <section aria-label="합계" style="margin: 12px 20px 0; background: #FFFFFF; border-radius: 16px; padding: 16px 18px">
+    <div style="display: flex; align-items: center; gap: 8px"><div style="font-size: 14px; font-weight: 700">고른 1건</div><span style="margin-left: auto; font-size: 12px; font-weight: 500; color: #9A3412; background: #FFF1E6; border-radius: 999px; padding: 3px 10px">20,000원 모자라요</span></div>
+    <div style="display: flex; justify-content: space-between; font-size: 14px; margin-top: 8px"><span style="color: #3A3F55">2회차 갚을 돈</span><span style="font-weight: 500">100,000원</span></div>
+    <div style="display: flex; justify-content: space-between; font-size: 14px; margin-top: 8px"><span style="color: #3A3F55">고른 입금</span><span style="font-weight: 500">80,000원</span></div>
+    <div style="margin-top: 10px; border-top: 1px solid #E6E8EF"></div>
+    <div style="display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; margin-top: 8px"><span>2회차</span><span>일부 납부 · 20,000원 남음</span></div>
+    <div style="margin-top: 8px; font-size: 12px; line-height: 1.6; color: #5B6070">모자라면 ‘일부 납부’로 남고, 넘치면 남는 돈은 3회차로 넘어가요</div>
+  </section>
+
+  <div style="margin: 12px 20px 0; background: #F5F6FA; border: 1px solid #E6E8EF; border-radius: 12px; padding: 12px 14px; font-size: 12px; line-height: 1.7; color: #3A3F55; word-break: keep-all">
+    · 받은 사람(나)이 고른 기록이라 바로 반영되고, 이하린님에게 알림이 가요<br>· 원장에는 ‘박도윤님이 회차에 넣음’으로 남아요<br>· 잘못 넣었으면 원장에서 되돌릴 수 있어요
+  </div>
+  <div style="flex-grow: 1"></div>
+  <div style="padding: 12px 20px 24px; background: #FFFFFF; border-top: 1px solid #E6E8EF; display: flex; flex-direction: column; gap: 8px">
+    <a href="#s28-done" style="display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 14px; background: #3D4FD6; font-size: 15px; font-weight: 700; color: #FFFFFF; text-decoration: none">2회차에 넣기</a>
+    <a href="S17-check.dc.html" style="display: flex; align-items: center; justify-content: center; height: 52px; border: 1px solid #D5D8E2; border-radius: 14px; background: #FFFFFF; font-size: 15px; color: #14161F; text-decoration: none">취소</a>
+  </div>
+</div>
+<div aria-label="S28 다음 상태" style="width: 390px; box-sizing: border-box; margin-top: 24px; padding: 20px 24px 24px; background: #F5F6FA; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column; gap: 12px">
+  <div style="font-size: 12px; font-weight: 700; color: #5B6070">동선 · 넣은 뒤</div>
+  <div id="s28-done" style="background: #FFFFFF; border: 2px solid #3D4FD6; border-radius: 16px; padding: 16px 18px">
+    <div style="font-size: 15px; font-weight: 700">2회차에 80,000원을 넣었어요</div>
+    <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">이하린님 원장에 ‘02.26 입금 80,000원 · 박도윤님이 넣음’과 남은 20,000원이 보여요. 기한은 02.28 그대로라, 이하린님은 남은 돈을 그때까지 앱으로 갚으면 돼요.</div>
+    <div style="margin-top: 12px; display: flex; gap: 8px">
+      <a href="S16b-ledger-partial.dc.html" style="flex: 1; height: 44px; border-radius: 12px; background: #3D4FD6; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; text-decoration: none">상대 화면 · 이하린 원장</a>
+      <a href="S17-check.dc.html" style="flex: 1; height: 44px; border-radius: 12px; background: #F0F1F5; color: #14161F; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; text-decoration: none">돌아가기</a>
+    </div>
+  </div>
+  <div style="margin-top: 8px; font-size: 12px; font-weight: 700; color: #5B6070">예외</div>
+  <div style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+    <div style="font-size: 15px; font-weight: 700">이하린님이 ‘내가 보낸 돈이 아니에요’라고 했어요</div>
+    <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">넣은 기록은 그대로 두고 상대 의견을 원장에 같이 남겨요. 잘못 넣었으면 되돌려 주세요.</div>
+    <div style="margin-top: 12px; display: flex; gap: 8px"><div style="flex: 1; height: 44px; border-radius: 12px; background: #F0F1F5; color: #14161F; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700">되돌리기</div><div style="flex: 1; height: 44px; border-radius: 12px; background: #3D4FD6; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700">그대로 두기</div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1380}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body></html>

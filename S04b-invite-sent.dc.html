@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<title>초대 보냄 · 상대 수락 대기</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D4FD6}a:hover{color:#2B3AB0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column">  <header style="display: flex; align-items: center; height: 56px; padding: 0 8px">
+    <a href="S04-method.dc.html" aria-label="뒤로" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14161F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <div style="font-size: 16px; font-weight: 700; flex-grow: 1">차용증 쓰기</div>
+    
+  </header>
+
+  <div style="padding: 16px 24px 0">
+    <h1 style="margin: 0; font-size: 22px; line-height: 1.4; font-weight: 700">이하린님에게<br>초대를 보냈어요</h1>
+    <p style="margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: #5B6070; word-break: keep-all">NOD 회원이면 앱 알림으로, 아직 회원이 아니면 문자로 가입 안내가 가요. 상대가 수락하면 바로 알려 드릴게요.</p>
+  </div>
+  <section aria-label="받는 사람" style="margin: 20px 24px 0; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+    <dl style="margin: 0; display: grid; grid-template-columns: 76px minmax(0, 1fr); row-gap: 10px; font-size: 14px">
+      <dt style="color: #5B6070">받는 사람</dt><dd style="margin: 0; font-weight: 700">이하린</dd>
+      <dt style="color: #5B6070">휴대폰</dt><dd style="margin: 0">010-****-5531</dd>
+      <dt style="color: #5B6070">내 역할</dt><dd style="margin: 0">빌려주는 사람</dd>
+      <dt style="color: #5B6070">유효 시간</dt><dd style="margin: 0">23:58 남음 · 24시간 뒤 자동 만료</dd>
+    </dl>
+  </section>
+  <div style="margin: 12px 24px 0; display: flex; gap: 10px; align-items: flex-start; background: #E8EBFC; border-radius: 12px; padding: 12px 14px; font-size: 12px; line-height: 1.6; color: #2B3AB0; word-break: keep-all">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B3AB0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>
+    <span>입력한 이름·번호와 본인인증 정보가 같은 사람만 수락할 수 있어요. 초대에는 금액이 보이지 않아요.</span>
+  </div>
+  <div style="margin: 28px 24px 0; display: flex; flex-direction: column; align-items: center; gap: 10px">
+    <span aria-hidden="true" style="width: 56px; height: 56px; border-radius: 28px; border: 4px solid #E8EBFC; border-top-color: #3D4FD6; box-sizing: border-box"></span>
+    <div style="font-size: 14px; font-weight: 500">이하린님의 수락을 기다리는 중</div>
+  </div>
+  <div style="flex-grow: 1"></div>
+  <div style="padding: 0 24px 12px"><a href="#s4b-accepted" style="font-size: 13px; display: block; text-align: center">(목업) 상대가 수락했을 때 →</a></div>
+  <div style="padding: 0 24px 24px; display: flex; gap: 10px">
+    <a href="S04-method.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 14px; border: 1px solid #D5D8E2; color: #14161F; font-size: 14px; font-weight: 700; text-decoration: none">초대 취소</a>
+    <a href="S03-home.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 14px; border: 1px solid #D5D8E2; color: #14161F; font-size: 14px; font-weight: 700; text-decoration: none">홈에서 기다리기</a>
+  </div>
+</div>
+<div aria-label="S4b 다음 상태" style="width: 390px; box-sizing: border-box; margin-top: 24px; padding: 20px 24px 24px; background: #F5F6FA; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column; gap: 12px">
+  <div style="font-size: 12px; font-weight: 700; color: #5B6070">다음 상태 · 상대가 수락하면</div>
+    <div id="s4b-accepted" style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+      <div style="font-size: 15px; font-weight: 700">이하린님이 수락했어요</div>
+      <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">입력한 이름·번호와 이하린님의 본인인증 정보가 일치해요 ✓<br>이제 조건을 써서 보내면 돼요.</div>
+      <a href="S07-terms.dc.html" style="margin-top: 12px; height: 44px; border-radius: 12px; background: #3D4FD6; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; text-decoration: none">조건 쓰러 가기</a>
+    </div>
+</div>
+<div aria-label="S4b 예외 상태" style="width: 390px; box-sizing: border-box; margin-top: 24px; padding: 20px 24px 24px; background: #F5F6FA; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column; gap: 12px">
+  <div style="font-size: 12px; font-weight: 700; color: #5B6070">예외 상태 · 상황에 따라 표시</div>
+    <div style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+      <div style="font-size: 15px; font-weight: 700">초대가 만료됐어요</div>
+      <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">24시간 안에 수락하지 않아서 초대가 사라졌어요. 다시 보내거나, 만나서 QR로 연결할 수 있어요.</div>
+      <a href="S04-method.dc.html" style="margin-top: 12px; height: 44px; border-radius: 12px; background: #F0F1F5; color: #14161F; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; text-decoration: none">다시 초대하기</a>
+    </div>
+    <div style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+      <div style="font-size: 15px; font-weight: 700">상대가 거절했어요</div>
+      <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">이하린님이 초대를 거절했어요. 같은 사람에게는 24시간 동안 다시 보낼 수 없어요.</div>
+      <a href="S03-home.dc.html" style="margin-top: 12px; height: 44px; border-radius: 12px; background: #F0F1F5; color: #14161F; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; text-decoration: none">홈으로</a>
+    </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:844}}">
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+
+
+</body></html>

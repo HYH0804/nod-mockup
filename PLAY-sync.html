@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<title>NOD 두 폰 동시 시연 · 눌러서 진행</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#E9EBF2;font-family:'Noto Sans KR',system-ui,sans-serif;color:#14161F}
+header{height:60px;display:flex;align-items:center;gap:12px;padding:0 20px;background:#FFF;border-bottom:1px solid #E6E8EF}
+.logo{font-weight:700;font-size:15px;white-space:nowrap}
+.chips{display:flex;gap:4px;flex-wrap:nowrap;overflow:auto;flex:1;justify-content:center}
+.chip{border:1px solid #D5D8E2;background:#FFF;border-radius:999px;padding:6px 12px;font-size:12px;color:#5B6070;cursor:pointer;white-space:nowrap;font-family:inherit}
+.chip.on{background:#3D4FD6;border-color:#3D4FD6;color:#FFF;font-weight:700}
+.chip.done{color:#2B3AB0;border-color:#C9CEF5}
+.btn{border:1px solid #D5D8E2;background:#FFF;border-radius:10px;height:36px;padding:0 12px;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.btn:disabled{opacity:.4;cursor:default}
+main{display:flex;justify-content:center;align-items:flex-start;gap:28px;padding:18px 20px 0}
+.side{display:flex;flex-direction:column;align-items:center;gap:8px}
+.who{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.who small{font-weight:400;color:#5B6070;font-size:12px}
+.turn{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:#F0F1F5;color:#8A8FA0}
+.turn.on{background:#FFF1E6;color:#C2410C}
+.phone{position:relative;border:3px solid #14161F;border-radius:34px;overflow:hidden;background:#F5F6FA;transition:border-color .2s,box-shadow .2s}
+.phone.on{border-color:#3D4FD6;box-shadow:0 0 0 5px rgba(61,79,214,.18)}
+.phone iframe{border:0;width:390px;height:844px;transform-origin:0 0;display:block;background:#F5F6FA}
+.toast{position:absolute;left:10px;right:10px;top:10px;background:rgba(20,22,31,.92);color:#FFF;border-radius:16px;padding:10px 12px;font-size:12.5px;line-height:1.5;display:flex;gap:8px;align-items:flex-start;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer;transform:translateY(-130%);transition:transform .35s}
+.toast.show{transform:translateY(0)}
+.toast b{display:block;font-size:11px;color:#AEB4FF;font-weight:700}
+.toast .go{margin-top:4px;font-size:11.5px;font-weight:700;color:#FDE68A}
+.toast.tap{outline:3px solid #F59E0B;outline-offset:2px}
+.toast .ic{width:22px;height:22px;border-radius:6px;background:#3D4FD6;flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.todo{min-height:58px;width:100%;display:flex;flex-direction:column;gap:5px;align-items:center}
+.todo .lab{font-size:11px;color:#8A8FA0}
+.todo button{border:1px solid #F59E0B;background:#FFF8EC;color:#9A3412;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:500;cursor:pointer;font-family:inherit}
+.todo .idle{font-size:12.5px;color:#8A8FA0}
+.mid{width:220px;display:flex;flex-direction:column;gap:12px;padding-top:36px}
+.card{background:#FFF;border:1px solid #D5D8E2;border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.6}
+.card h4{margin:0 0 6px;font-size:12px;color:#5B6070}
+.log div{padding:4px 0;border-top:1px solid #F0F1F5}
+.log div:first-of-type{border-top:0;font-weight:500;color:#14161F}
+.log div{color:#8A8FA0}
+.skip{border:2px solid #3D4FD6}
+.skip button{display:block;width:100%;margin-top:8px;height:40px;border-radius:10px;border:0;background:#3D4FD6;color:#FFF;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
+.skip button.sub{background:#F0F1F5;color:#14161F}
+.help{font-size:11.5px;color:#8A8FA0;line-height:1.6}
+.sig .hop{display:flex;gap:6px;align-items:flex-start;padding:5px 0;border-top:1px solid #F0F1F5}
+.sig .hop:first-of-type{border-top:0}
+.sig .n{flex:none;font-size:10.5px;font-weight:700;border-radius:6px;padding:1px 6px;background:#E8EBFF;color:#2B3AB0}
+.sig .n.drop{background:#F0F1F5;color:#8A8FA0}
+.sig .n.fcm{background:#FFF1E6;color:#C2410C}
+.sig .x{color:#8A8FA0;text-decoration:line-through}
+.sig code{font-size:11px;background:#F5F6FA;border-radius:4px;padding:0 3px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">NOD 두 폰 시연</div>
+  <nav class="chips" id="chips"></nav>
+  <button class="btn" id="undo">← 되돌리기</button>
+  <button class="btn" id="reset">처음부터</button>
+</header>
+<main>
+  <section class="side">
+    <div class="who">박도윤 <small>빌려주는 사람</small> <span class="turn" id="turnL">기다리는 중</span></div>
+    <div class="phone" id="phoneL"><iframe id="fL" title="박도윤 화면"></iframe><div class="toast" id="toastL"></div></div>
+    <div class="todo" id="todoL"></div>
+  </section>
+  <section class="mid">
+    <div class="card skip" id="skip" hidden></div>
+    <div class="card log"><h4>방금 일어난 일</h4><div id="log"></div></div>
+    <div class="card sig" id="sig"><h4>신호가 간 길 · B안</h4><div class="help">상대 폰이 바뀌는 버튼을 누르면 여기에 보여요.<br>서버는 늘 웹소켓 + FCM 둘 다 보내요. 앱이 앞에 있으면 웹소켓으로 처리하고 FCM은 무시해요. 뒤로 가면 앱이 웹소켓을 끊어서 FCM 알림창만 떠요.</div></div>
+    <div class="help">화면 안 버튼을 직접 누르면 돼요. 상대에게 영향이 가는 버튼은 노란 테두리로 보이고, 누르면 상대 폰도 같이 바뀌어요.<br>그 밖의 버튼은 그 폰만 이동해요.</div>
+  </section>
+  <section class="side">
+    <div class="who">이하린 <small>빌리는 사람</small> <span class="turn" id="turnB">기다리는 중</span></div>
+    <div class="phone" id="phoneB"><iframe id="fB" title="이하린 화면"></iframe><div class="toast" id="toastB"></div></div>
+    <div class="todo" id="todoB"></div>
+  </section>
+</main>
+<script>
+// ---------- 화면 파일 ----------
+const FILES = ['S00-login','S00b-unlock','S01-verify','S01b-pin','S02-account','S03-home','S03b-home-borrower','S04-method','S04b-invite-sent','S05-qr-show','S06-qr-scan','S06b-invite-in','S07-terms','S07b-offer-in','S07c-counter-in','S08-negotiate','S09-deal-ended','S10-safety','S10b-safety-borrower','S11-sign','S12-doc','S13-signpad','S14-signed','S15-done','S15b-money-in','S16-ledger','S16b-ledger-partial','S17-check','S17b-check-r2','S18-receipt','S19-calendar','S20-alarm','S21-remind','S22-change-write','S23-change','S24-change-thread','S25-change-reject','S26-change-rejected','S27-change-done','S28-mark-paid','S28b-sent-outside','S29-pay','S30-pay-done','S31-overdue','S31b-overdue-lender','S32-overdue-borrower','S33-paid','S35-evidence-agent','S40-inbox','S40b-inbox-borrower'];
+const code = src => (src.split('#')[0].match(/^S\d+[a-z]?/) || [''])[0];   // 'S03b-home…' → 'S03b'
+const F = {}; FILES.forEach(f => F[code(f)] = f + '.dc.html');
+const NAME = {L:'박도윤', B:'이하린'};
+const HOME = {L:'S17', B:'S16'};               // 약속 상세: 빌려준 사람은 S17, 빌린 사람은 S16
+const ALIAS = {L:{S16:'S17', S03b:'S03', S15b:'S15', S07b:'S07c', S40b:'S40', S32:'S31b', S10b:'S10', S28b:'S28', S06b:'S04b'}, B:{S04b:'S06b', S10:'S10b', S17:'S16', S28:'S16', S03:'S03b', S15:'S15b', S07:'S07b', S40:'S40b', S31b:'S32'}};  // 상대 시점 화면으로 가는 링크는 내 시점 화면으로
+
+// ---------- 장(chapter) ----------
+const CH = [
+  {id:'join',    t:'가입',      L:'S00', B:'S00'},
+  {id:'connect', t:'연결·협상', L:'S03', B:'S03b'},
+  {id:'sign',    t:'서명',      L:'S10', B:'S10b'},
+  {id:'send',    t:'대여 송금', L:'S15', B:'S14'},
+  {id:'repay',   t:'상환',      L:'S03', B:'S03b', toast:{B:'1회차 100,000원을 앱으로 보냈어요'}, log:'⏩ 2027.01.31 · 1회차는 앱으로 갚음 → 두 사람 모두 홈에서 시작'},
+  {id:'change',  t:'약속 변경', L:'S03', B:'S03b', log:'⏩ 이하린이 약속을 바꾸고 싶어요 → 홈에서 시작'},
+  // 알림 장면: toast 값이 [문구, 누르면 갈 화면]이면 눌러야 사라지는 알림
+  {id:'alarm',   t:'기한 알림', L:'S03', B:'S03b', toast:{B:['2회차까지 3일 남았어요 · 02.28 · 박도윤님께 100,000원', 'S16']}, log:'⏩ 2027.02.25 09:00 · 2회차 D-3 알림', skip:['d1']},
+  {id:'d1', parent:'alarm', t:'D-1', L:'S03', B:'S21', log:'⏩ 02.27 09:00 · D-1 · 이하린 잠금화면에 알림 2개', skip:['d0']},
+  {id:'d0', parent:'alarm', t:'당일', L:'S03', B:'S03b', toast:{B:['오늘 2회차 갚는 날이에요 · 박도윤님께 100,000원', 'S29'], L:['오늘 이하린님 2회차 받는 날이에요 · 들어오면 바로 알려 드려요', 'S03']}, log:'⏩ 02.28 09:00 · 2회차 당일 알림', skip:['overdue']},
+  {id:'overdue', t:'연체',      L:'S03', B:'S03b', toast:{B:['2회차 100,000원이 아직 확인되지 않았어요 · 연체 2일', 'S32'], L:['이하린님 2회차가 아직 안 들어왔어요 · 연체 2일', 'S31b']}, log:'⏩ 03.02 09:00 · 기한이 지나도 2회차가 안 들어옴 → 두 사람에게 연체 알림'},
+  {id:'paid',    t:'완납',      L:'S33', B:'S33', log:'⏩ 2027.03.31 · 3회차까지 모두 갚음'},
+];
+const AFTER = ['change','alarm','d1','d0','overdue'];
+const keepCh = ch => ch === 'repay' && AFTER.includes(st.ch) ? st.ch : ch;
+const PAGE_CH = p => {
+  const n = +p.slice(1,3);
+  if (n <= 2) return 'join';
+  if (n >= 4 && n <= 9) return 'connect';
+  if (n >= 10 && n <= 14) return 'sign';
+  if (n === 15) return 'send';
+  if (n >= 22 && n <= 27) return 'change';
+  if (n === 31 || n === 32 || n === 35) return 'overdue';
+  if (n === 21) return 'd1';
+  if (n === 40) return null;
+  if (n === 33) return 'paid';
+  if (n === 3) return null;
+  return 'repay';
+};
+
+// ---------- 규칙: 누가(s) 어느 화면(at)에서 무엇(href|text)을 누르면 → 양쪽(go) ----------
+// go 값: 'S06' / 'S06#s6-wait' / 'self'(누른 링크) / 'home'(내 약속 화면) · 키: L, B, self, other
+const R = [
+  // ① 연결
+  {s:'L', at:'S03', href:'S04-method.dc.html', ch:['connect','join'], hint:'차용증 쓰기'},
+  {s:'L', at:'S04', href:'S05-qr-show.dc.html', hint:'만나서 연결 (QR)', go:{self:'S05', other:'S06'}, log:'박도윤이 QR을 띄움 → 이하린이 카메라로 찍음'},
+  {s:'B', at:'S06', href:'#s6-wait', hint:'맞아요 (박도윤님 확인)', go:{B:'S06#s6-wait'}, toast:{L:'이하린님이 연결을 확인했어요. 박도윤님 확인을 기다리고 있어요'}, log:'이하린이 상대가 박도윤인지 확인'},
+  {s:'L', at:'S05', href:'S07-terms.dc.html', need:{B:'S06#s6-wait'}, hint:'맞아요 · 조건 쓰기', go:{L:'S07', B:'S06#s6-wait'}, log:'연결 완료 → 박도윤이 조건을 씀'},
+  {s:'L', at:'S04', href:'S04b-invite-sent.dc.html', hint:'떨어져서 · 앱으로 초대 보내기', go:{L:'S04b', B:'S03b'}, toast:{B:['박도윤님이 차용증 쓰기를 요청했어요. 이하린님 수락을 기다리고 있어요', 'S06b']}, log:'박도윤이 이하린(이름·번호 입력)에게 앱 초대 → 이하린 폰에 알림'},
+  {s:'B', at:'S06b', href:'#s6b-wait', hint:'수락하고 연결하기', go:{B:'S06b#s6b-wait', L:'S04b#s4b-accepted'}, toast:{L:'이하린님이 초대를 수락했어요. 박도윤님 첫 조건을 기다리고 있어요'}, log:'이하린 수락 → 서버가 입력값 ↔ 본인인증 정보 대조 통과'},
+  {s:'L', at:'S04b', href:'S07-terms.dc.html', need:{B:'S06b#s6b-wait'}, hint:'조건 쓰러 가기', go:{L:'S07', B:'S06b#s6b-wait'}, log:'원격 연결 완료 → 박도윤이 조건을 씀'},
+  // ② 협상 · 1차(박도윤 S7) → 이하린 S7b → 2차 역제안 → 박도윤 S7c → 3차 → 이하린 S8 → …
+  {s:'L', at:'S07', href:'#s7-wait', hint:'이하린님에게 제안 보내기', go:{L:'S07#s7-wait', B:'S07b'}, toast:{B:'박도윤님이 조건을 보냈어요. 이하린님 답을 기다리고 있어요'}, log:'박도윤이 1차 조건 제안 → 이하린 폰(S7b)에 도착'},
+  {s:'L', at:'S07', href:'S10-safety.dc.html', go:{L:'S10', B:'S10'}},
+  {s:'L', at:'S07', href:'S08-negotiate.dc.html', go:{L:'S07c', B:'S07b#s7b-wait'}},
+  {s:'L', at:'S07', href:'S09-deal-ended.dc.html', go:{L:'S09', B:'S09'}},
+  // 이하린이 1차를 받음 (S7b)
+  {s:'B', at:'S07b', href:'#s7b-counter', hintAt:'', hint:'역제안', go:{B:'#s7b-counter'}},
+  {s:'B', at:'S07b', href:'#s7b-counter-cancel', go:{B:'S07b'}},
+  {s:'B', at:'S07b', href:'#s7b-send', hintAt:'s7b-counter', hint:'2차 역제안 보내기', go:{B:'S07b#s7b-wait', L:'S07c'}, toast:{L:'이하린님이 조건을 보냈어요. 박도윤님 답을 기다리고 있어요'}, log:'이하린이 2차 역제안(2회→3회) → 박도윤 폰(S7c)에 도착'},
+  {s:'B', at:'S07b', href:'S10-safety.dc.html', hintAt:'', hint:'이 조건으로 합의', go:{L:'S10', B:'S10'}, toast:{L:'이하린님이 조건에 합의했어요. 박도윤님 서명을 기다리고 있어요'}, log:'이하린이 1차 조건에 합의 → 두 사람 모두 서명 전 확인'},
+  {s:'B', at:'S07b', href:'S09-deal-ended.dc.html', go:{L:'S09', B:'S09'}, toast:{L:'이하린님이 협상을 끝냈어요'}, log:'이하린이 협상을 끝냄'},
+  // 박도윤이 2차 역제안을 받음 (S7c)
+  {s:'L', at:'S07c', href:'#s7c-counter', hintAt:'', hint:'역제안', go:{L:'#s7c-counter'}},
+  {s:'L', at:'S07c', href:'#s7c-counter-cancel', go:{L:'S07c'}},
+  {s:'L', at:'S07c', href:'#s7c-send', hintAt:'s7c-counter', hint:'3차 제안 보내기', go:{L:'S07c#s7c-wait', B:'S08'}, toast:{B:'박도윤님이 조건을 보냈어요. 이하린님 답을 기다리고 있어요'}, log:'박도윤이 3차 제안(특약 추가) → 이하린 폰(S8)에 도착'},
+  {s:'L', at:'S07c', href:'S10-safety.dc.html', hintAt:'', hint:'이 조건으로 합의', go:{L:'S10', B:'S10'}, toast:{B:'박도윤님이 조건에 합의했어요. 이하린님 서명을 기다리고 있어요'}, log:'박도윤이 2차 조건에 합의 → 두 사람 모두 서명 전 확인'},
+  {s:'L', at:'S07c', href:'S09-deal-ended.dc.html', go:{L:'S09', B:'S09'}, toast:{B:'박도윤님이 협상을 끝냈어요'}, log:'박도윤이 협상을 끝냄'},
+  // 이하린이 3차를 받음 (S8)
+  {s:'B', at:'S08', href:'S10-safety.dc.html', hintAt:'', hint:'이 조건으로 합의', go:{L:'S10', B:'S10'}, toast:{L:'이하린님이 조건에 합의했어요. 박도윤님 서명을 기다리고 있어요'}, log:'이하린이 3차 조건에 합의 → 두 사람 모두 서명 전 확인'},
+  {s:'B', at:'S08', href:'#s8-counter', hintAt:'', hint:'역제안', go:{B:'#s8-counter'}},
+  {s:'B', at:'S08', href:'#s8-wait', hintAt:'s8-counter', hint:'4차로 보내기', go:{B:'S08#s8-wait', L:'S07c'}, toast:{L:'이하린님이 조건을 보냈어요. 박도윤님 답을 기다리고 있어요'}, log:'이하린이 4차 역제안 → 박도윤 폰(S7c)에 다시 도착'},
+  {s:'B', at:'S08', href:'S09-deal-ended.dc.html', go:{L:'S09', B:'S09'}, toast:{L:'이하린님이 협상을 끝냈어요'}, log:'이하린이 협상을 끝냄'},
+  // ③ 서명 (각자 진행)
+  {s:'L', at:'S10', href:'S11-sign.dc.html', hint:'확인했어요 · 서명하기'},
+  {s:'B', at:'S10b', href:'S11-sign.dc.html', hint:'확인했어요 · 서명하기'},
+  {s:'*', at:'S11', href:'S12-doc.dc.html', hint:'원문 읽고 서명하기'},
+  {s:'*', at:'S12', href:'S13-signpad.dc.html', hint:'끝까지 읽었어요'},
+  // 두 번째로 서명하는 사람 → 둘 다 체결(S14) · 먼저 서명한 사람 → 서명 대기(S13#s13-wait)
+  {s:'L', at:'S13', href:'S14-signed.dc.html', need:{B:'S13#s13-wait'}, hint:'인증하고 서명 완료', go:{L:'S14', B:'S14'}, toast:{B:'차용증이 체결됐어요 · 두 분 모두 서명했어요'}, log:'박도윤 서명 완료 → 두 사람 서명 끝 → 체결'},
+  {s:'B', at:'S13', href:'S14-signed.dc.html', need:{L:'S13#s13-wait'}, hint:'인증하고 서명 완료', go:{L:'S14', B:'S14'}, toast:{L:'차용증이 체결됐어요 · 두 분 모두 서명했어요'}, log:'이하린 서명 완료 → 두 사람 서명 끝 → 체결'},
+  {s:'L', at:'S13', href:'S14-signed.dc.html', needNot:{B:'S13#s13-wait'}, hint:'인증하고 서명 완료', go:{L:'S13#s13-wait'}, toast:{B:'박도윤님이 서명했어요. 이하린님 서명을 기다리고 있어요'}, log:'박도윤 먼저 서명 → 계약은 "서명 중" · 이하린 서명 기다림'},
+  {s:'B', at:'S13', href:'S14-signed.dc.html', needNot:{L:'S13#s13-wait'}, hint:'인증하고 서명 완료', go:{B:'S13#s13-wait'}, toast:{L:'이하린님이 서명했어요. 박도윤님 서명을 기다리고 있어요'}, log:'이하린 먼저 서명 → 계약은 "서명 중" · 박도윤 서명 기다림'},
+  // ④ 대여 송금
+  {s:'L', at:'S14', href:'S15-done.dc.html', need:{B:['S14','S15b']}, hint:'다음 · 돈 보내기 단계', go:{L:'S15'}},
+  {s:'B', at:'S14', href:'S15-done.dc.html', hint:'다음 · 돈 받기 단계', go:{B:'S15b'}, log:'이하린은 돈 받기(S15b)에서 기다림'},
+  // 모의 오픈뱅킹 결과: 거절 → 체결로 되돌림 / 응답 없음 → 확인 중(재송금 막음) → 1분 뒤 조회로 성공
+  {s:'L', at:'S15', href:'#s15-fail', go:{L:'S15#s15-fail', B:'S15b'}, toast:{B:'박도윤님 송금이 은행에서 거절됐어요 · 돈은 안 나갔고 약정은 그대로예요'}, log:'모의 오픈뱅킹 거절 → 계약 "보내는 중" → "체결"로 되돌림 (돈 안 나감)'},
+  {s:'L', at:'S15', href:'#s15-checking', go:{L:'S15#s15-checking'}, log:'모의 오픈뱅킹 응답 없음 → 송금 "확인 중" · 다시 보내지 않고 1분마다 결과 조회'},
+  {s:'L', at:'S15', href:'#s15-checked', hintAt:'s15-checking', hint:'1분 뒤 · 은행 답 도착', once:true, consumes:'300,000원 보내기', scroll:'송금이 끝나면', go:{L:'S15', B:'S15b#s15b-got'}, toast:{B:'박도윤님이 300,000원을 보냈어요 · 대여 실행'}, log:'1분 뒤 은행 조회 → 성공 확인 → 대여 실행 완료', skip:['repay']},
+  {s:'L', at:'S15', text:'300,000원 보내기', except:'s15-checking', exceptMsg:'은행 결과를 확인하는 중이라 다시 보낼 수 없어요', once:true, hint:'300,000원 보내기', scroll:'송금이 끝나면', go:{B:'S15b#s15b-got'}, toast:{B:'박도윤님이 300,000원을 보냈어요 · 대여 실행'}, log:'박도윤 → 이하린 300,000원 송금 (교부까지 묶임)', skip:['repay']},
+  {s:'B', at:'S15b', href:'S03b-home-borrower.dc.html', hintAt:'s15b-got', hint:'홈으로', skip:['repay']},
+  {s:'L', at:'S15', href:'S16-ledger.dc.html', go:{L:'S03'}, skip:['repay']},
+  // ⑤ 상환 · 계약 뒤 모든 일은 홈의 약속 카드에서 시작
+  {s:'L', at:'S03', href:'S17-check.dc.html', ch:['repay'], hint:'이하린 · 상환 중 약속 열기'},
+  {s:'B', at:'S03b', href:'S16-ledger.dc.html', ch:['repay','change'], hint:'박도윤 · 약속 열기'},
+  // 2회차: 이하린이 다른 은행 앱으로 80,000원 → NOD에 알림 → 박도윤이 자기 입금 내역에서 확인해 넣음 → 남은 20,000원은 앱으로
+  {s:'B', at:'S16', href:'S28b-sent-outside.dc.html', ch:['repay'], hint:'따로 보낸 돈 알리기', log:'⏩ 2027.02.26 14:02 · 이하린이 다른 은행 앱으로 박도윤 계좌에 80,000원을 직접 보냄 → NOD에 알리러 감'},
+  {s:'B', at:'S28b', href:'#s28b-wait', once:true, hint:'박도윤님에게 알리기', go:{B:'S28b#s28b-wait'}, toast:{L:['이하린님이 따로 보냈다고 했어요. 박도윤님 확인을 기다리고 있어요', 'S28']}, log:'이하린이 따로 보낸 80,000원을 알림 → 박도윤에게 확인 요청 (아직 상환 기록 아님)'},
+  {s:'L', at:'S28', href:'#s28-done', once:true, hint:'2회차에 넣기', go:{L:'S28#s28-done'}, toast:{B:['박도윤님이 02.26 입금 80,000원을 2회차에 넣었어요 · 20,000원 남음', 'S16b']}, log:'02.26 19:30 · 박도윤이 자기 입금 내역에서 80,000원을 골라 2회차에 넣음 → 이하린 원장에 반영'},
+  {s:'L', at:'S28', href:'S16b-ledger-partial.dc.html', go:{B:'S16b'}},
+  {s:'B', at:'S16b', href:'S29-pay.dc.html', hint:'남은 20,000원 갚기'},
+  {s:'B', at:'S29', href:'S30-pay-done.dc.html', hint:'20,000원 보내기', go:{B:'S30'}, toast:{L:['이하린님이 2회차 남은 20,000원을 보냈어요 · 2회차 완납', 'S17b']}, log:'02.28 20:15 · 이하린이 남은 20,000원을 앱으로 송금 → 2회차 기한 안에 완납', skip:['change','overdue','paid']},
+  // ⑥ 변경
+  {s:'B', at:'S16', href:'S22-change-write.dc.html', ch:['change'], hint:'변경 요청'},
+  {s:'*', at:'S22', href:'S23-change.dc.html', hint:'제안 보내기', go:{self:'home', other:'S23'}, toastOther:'{me}님이 약속 변경을 제안했어요. {you}님 답을 기다리고 있어요', log:'{me}가 변경 제안 → {you} 폰에 도착'},
+  {s:'*', at:'S23', href:'S27-change-done.dc.html', hint:'수락', go:{L:'S27', B:'S27'}, toastOther:'{me}님이 변경을 수락했어요 · 바뀐 약속이 적용돼요', log:'{me}가 수락 → 변경 합의 완료'},
+  {s:'*', at:'S23', href:'S25-change-reject.dc.html', hint:'거절'},
+  {s:'*', at:'S23', href:'S22-change-write.dc.html', hint:'역제안'},
+  {s:'*', at:'S25', href:'S26-change-rejected.dc.html', hint:'거절 보내기', go:{self:'home', other:'S26'}, toastOther:'{me}님이 변경 요청을 거절했어요', log:'{me}가 거절 → {you}에게 이유 전달'},
+  {s:'*', at:'S27', href:'S16-ledger.dc.html', hint:'약속으로 돌아가기', go:{self:'home'}, skip:['alarm','paid']},
+  // ⑦ 연체
+  {s:'B', at:'S32', href:'S29-pay.dc.html', hint:'지금 갚기'},
+  {s:'B', at:'S32', href:'S22-change-write.dc.html', hint:'일정 바꾸기'},
+  {s:'L', at:'S31b', href:'#s31b-sent', hintAt:'', hint:'상환 요청 보내기', once:true, go:{L:'S31b#s31b-sent'}, toast:{B:['박도윤님이 상환을 요청했어요. 이하린님 상환을 기다리고 있어요', 'S32']}, log:'박도윤이 상환 요청 → 이하린 폰에 알림 (원장에 기록)'},
+  {s:'L', at:'S31b', href:'S28-mark-paid.dc.html', hint:'따로 받았으면 회차에 넣기'},
+  // ⑥ 기한 알림 · 잠금화면(S21)에서 알림 누르기
+  {s:'B', at:'S21', href:'S29-pay.dc.html', hint:'지금 갚기'},
+  {s:'B', at:'S21', href:'S16-ledger.dc.html', text:'약속 보기', hint:'약속 보기'},
+  {s:'B', at:'S21', href:'S22-change-write.dc.html', hint:'잔액 부족 → 약속 바꾸기'},
+  {s:'L', at:'S31', href:'S35-evidence-agent.dc.html', hint:'증거 묶음 · Agent'},
+];
+
+// ---------- 상태 ----------
+let st, hist = [], logs = [];
+const $ = id => document.getElementById(id);
+const fr = {L:$('fL'), B:$('fB')};
+const other = s => s === 'L' ? 'B' : 'L';
+const file = src => src.split('#')[0];
+function resolve(v, side, clicked) {
+  if (v === 'self') v = clicked;
+  if (v === 'home') v = HOME[side];
+  if (!v) return null;
+  if (v.startsWith('#')) return file(st[side]) + v;
+  const [c, h] = v.split('#');
+  let k = code(c);
+  if (ALIAS[side][k]) k = ALIAS[side][k];
+  return F[k] + (h ? '#' + h : '');
+}
+const WAIT = ['s6-wait','s7-wait','s7b-wait','s7c-wait','s8-wait','s13-wait','s28b-wait'];
+const isAt = (k, v) => { const [c, h] = v.split('#'); return code(st[k]) === c && (!h || st[k].split('#')[1] === h); };
+function needOk(r) {
+  if (r.needNot && Object.keys(r.needNot).some(k => [].concat(r.needNot[k]).some(v => isAt(k, v)))) return false;
+  if (!r.need) return true;
+  return Object.keys(r.need).every(k => [].concat(r.need[k]).some(v => isAt(k, v)));
+}
+const hashOf = side => st[side].split('#')[1] || '';
+function baseRules(side) {
+  const c = code(st[side]);
+  return R.filter(r => (r.s === '*' || r.s === side) && r.at === c && (!r.ch || r.ch.includes(st.ch)));
+}
+function rulesFor(side) {
+  if (WAIT.includes(st[side].split('#')[1])) return [];
+  return baseRules(side).filter(r => needOk(r) && !(r.once && st.used.includes(R.indexOf(r))) && r.except !== hashOf(side));
+}
+
+// ---------- 화면 이동 ----------
+function setSide(side, src, force) {
+  const f = fr[side], cur = st[side];
+  st[side] = src;
+  if (!force && cur && file(cur) === file(src) && f.contentDocument) {
+    const h = src.split('#')[1];
+    const el = h && f.contentDocument.getElementById(h);
+    if (el) el.scrollIntoView({block:'start', behavior:'smooth'}); else f.contentWindow.scrollTo({top:0, behavior:'smooth'});
+    mark(side);
+  } else {
+    f.src = src;
+  }
+}
+function go(state, msg, toasts, via) {
+  hist.push(JSON.parse(JSON.stringify(st)));
+  const before = {L:st.L, B:st.B};
+  st.skip = state.skip || null;
+  if (state.ch) st.ch = state.ch;
+  ['L','B'].forEach(s => { if (state[s] && state[s] !== before[s]) setSide(s, state[s]); });
+  // 페이지를 새로 안 읽는 쪽도 차례가 바뀌었을 수 있으니 노란 표시를 다시 그림
+  ['L','B'].forEach(s => { if (file(st[s]) === file(before[s])) { mark(s); revealHint(s); } });
+  if (toasts) ['L','B'].forEach(s => toasts[s] && toast(s, toasts[s], via));
+  if (msg) addLog(msg);
+  render();
+}
+function applyRule(r, side, href) {
+  const g = r.go || {self: href};
+  const next = {};
+  for (const k in g) {
+    const tgt = k === 'self' ? side : k === 'other' ? other(side) : k;
+    next[tgt] = resolve(g[k], tgt, href);
+  }
+  const ts = Object.assign({}, r.toast || {});
+  if (r.toastOther) ts[other(side)] = r.toastOther.replace('{me}', NAME[side]).replace('{you}', NAME[other(side)]);
+  const msg = r.log && r.log.replace('{me}', NAME[side]).replace('{you}', NAME[other(side)]);
+  // 장 이동: 화면으로 판단
+  const nl = next.L || st.L, nb = next.B || st.B;
+  const ch = PAGE_CH(code(nl)) || PAGE_CH(code(nb)) || st.ch;
+  go({L:next.L, B:next.B, skip:r.skip || st.skip, ch: keepCh(ch)}, msg, ts, 'ws');
+  if (ts[other(side)]) sigCard(other(side), r.at, 'ws');
+  if (r.consumes) st.used.push(R.findIndex(x => x.at === r.at && x.text === r.consumes));
+  if (r.once) { st.used.push(R.indexOf(r)); mark(side); render(); }
+  if (r.scroll) setTimeout(() => scrollToText(side, r.scroll), 50);
+}
+
+// ---------- iframe 안 클릭 가로채기 ----------
+function hook(side) {
+  const f = fr[side], d = f.contentDocument;
+  if (!d) return;
+  try {
+    const loc = f.contentWindow.location;
+    const name = loc.pathname.split('/').pop();
+    if (name && file(st[side]) !== name) st[side] = name + loc.hash;
+  } catch (e) {}
+  const css = d.createElement('style');
+  css.textContent = '.nod-hint{outline:3px solid #F59E0B!important;outline-offset:2px;animation:nodp 1.3s infinite;cursor:pointer}@keyframes nodp{50%{outline-color:rgba(245,158,11,.2)}}';
+  d.head.appendChild(css);
+  d.addEventListener('click', e => onClick(side, e), true);
+  mark(side);
+  render();
+  revealHint(side);
+}
+// 노란 버튼이 폰 화면(844px) 밖 '다음 상태' 영역에 있으면, 화면을 잠깐 보여준 뒤 그 버튼까지 내려감
+function revealHint(side) {
+  const f = fr[side], at = st[side];
+  setTimeout(() => {
+    if (st[side] !== at) return;
+    const el = f.contentDocument && f.contentDocument.querySelector('.nod-hint');
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > f.contentWindow.innerHeight) el.scrollIntoView({block:'center', behavior:'smooth'});
+  }, 1200);
+}
+function textMatch(el, t) { return el && el.textContent.replace(/\s+/g,' ').trim() === t; }
+function onClick(side, e) {
+  const a = e.target.closest('a[href]');
+  const href = a && a.getAttribute('href');
+  // 지금 상태에서 막힌 버튼 (예: 송금 확인 중에 다시 보내기)
+  for (const r of baseRules(side)) {
+    if (!r.except || r.except !== hashOf(side)) continue;
+    let hit = r.href && href === r.href;
+    if (r.text) for (let el = e.target; el && el !== e.currentTarget.body; el = el.parentElement) if (textMatch(el, r.text)) { hit = true; break; }
+    if (hit) { e.preventDefault(); toast(side, r.exceptMsg); return; }
+  }
+  for (const r of rulesFor(side)) {
+    let hit = false;
+    if (r.href && href === r.href) hit = true;
+    if (r.text) for (let el = e.target; el && el !== e.currentTarget.body; el = el.parentElement) if (textMatch(el, r.text)) { hit = true; break; }
+    if (hit) { e.preventDefault(); applyRule(r, side, href); return; }
+  }
+  const blocked = baseRules(side).find(r => r.href && href === r.href && !rulesFor(side).includes(r));
+  if (blocked) { e.preventDefault(); toast(side, NAME[other(side)] + '님 차례가 먼저예요 · 상대 폰을 진행해 주세요'); return; }
+  if (!href) return;
+  e.preventDefault();
+  if (href.startsWith('#')) { go({[side]: file(st[side]) + href, ch: st.ch, skip: st.skip}); return; }
+  if (/\.html/.test(href)) {
+    const nxt = resolve(href, side);
+    const ch = PAGE_CH(code(nxt)) || st.ch;
+    go({[side]: nxt, ch: keepCh(ch), skip: st.skip}, NAME[side] + ' 화면만 이동 · ' + (a.textContent.trim() || code(nxt)));
+  }
+}
+function hintEls(side) {
+  const d = fr[side].contentDocument; if (!d || !d.body) return [];
+  const out = [];
+  for (const r of rulesFor(side)) {
+    if (!r.hint) continue;
+    if (r.hintAt !== undefined && (st[side].split('#')[1] || '') !== r.hintAt) continue;   // 그 패널이 열렸을 때만 노란 표시
+    let els = [];
+    if (r.href) els = [...d.querySelectorAll('a[href="' + r.href + '"]')];
+    if (r.text) els = [...d.body.querySelectorAll('*')].filter(el => textMatch(el, r.text)).slice(-1);
+    out.push({r, els});
+  }
+  return out;
+}
+function mark(side) {
+  const d = fr[side].contentDocument; if (!d || !d.body) return;
+  d.querySelectorAll('.nod-hint').forEach(el => el.classList.remove('nod-hint'));
+  hintEls(side).forEach(h => h.els.forEach(el => el.classList.add('nod-hint')));
+}
+function scrollToText(side, t) {
+  const d = fr[side].contentDocument; if (!d) return;
+  const el = [...d.body.querySelectorAll('*')].reverse().find(x => x.children.length === 0 && x.textContent.includes(t));
+  if (el) el.scrollIntoView({block:'start', behavior:'smooth'});
+}
+
+// ---------- 신호 길 (B안: 늘 웹소켓 + FCM. 앞에 있으면 웹소켓 처리 · FCM 무시, 뒤로 가면 웹소켓 끊음) ----------
+const PERSONAL = ['S04','S04b','S05','S06','S06b'];   // 계약 번호가 생기기 전 연결 단계 → kind CONNECT
+let ver = 1;
+function sigCard(to, at, kind) {
+  const el = $('sig'); if (!el) return;
+  const n = NAME[to];
+  if (kind === 'fcm') {
+    el.innerHTML = '<h4>신호가 간 길 · B안</h4>' +
+      '<div class="hop"><span class="n">보냄</span><span>payment 스케줄러 → notification → ' + n + '<br>(기한 · 연체 알림, E3)</span></div>' +
+      '<div class="hop"><span class="n drop">①</span><span class="x">웹소켓</span><span>앱이 뒤에 있거나 꺼져 있어 연결 없음 (뒤로 갈 때 <code>deactivate()</code>)</span></div>' +
+      '<div class="hop"><span class="n fcm">② FCM</span><span>OS가 알림창 표시 → 누르면 <code>openFrom</code> → 그 화면으로 이동 → GET → 라우터</span></div>';
+    return;
+  }
+  ver++;
+  const conn = PERSONAL.includes(at);
+  const kid = conn ? 'CONNECT · k7Qx…9fA' : 'CONTRACT · 42';
+  const url = conn ? '/qr/k7Qx…9fA' : '/contracts/42';
+  el.innerHTML = '<h4>신호가 간 길 · B안</h4>' +
+    '<div class="hop"><span class="n">보냄</span><span>notification → ' + n + ' · <code>{type, ' + kid + ', v' + ver + '}</code> 두 길로</span></div>' +
+    '<div class="hop"><span class="n">① 웹소켓</span><span><code>/user/queue/notify</code> (개인 길) 먼저 도착 → onSignal → 보는 화면이면 <code>GET ' + url + '</code> → v' + ver + '로 교체 → 라우터 → 화면 · 토스트</span></div>' +
+    '<div class="hop"><span class="n drop">② FCM</span><span>늦게 도착 → 웹소켓 연결 중(<code>stomp.connected</code>)이라 무시 · 앱이 앞에 있어 OS 알림창 안 뜸</span></div>';
+}
+
+// ---------- 표시 ----------
+const tt = {};
+const tTo = {};
+function toast(side, msg, via) {
+  const el = $('toast' + side);
+  const [m, to] = [].concat(msg);           // ['문구', 'S32'] → 누르면 S32로
+  tTo[side] = to || null;
+  el.innerHTML = '<div class="ic">NOD</div><div style="flex:1"><b>' + (via === 'ws' ? 'NOD · 앱 안 토스트 (웹소켓 신호)' : via === 'fcm' ? 'NOD · FCM 알림창 (앱 꺼짐)' : 'NOD · 안내') + '</b>' + m + (to ? '<div class="go">눌러서 열기 ›</div>' : '') + '</div>';
+  el.classList.toggle('tap', !!to);
+  el.classList.add('show');
+  clearTimeout(tt[side]);
+  if (!to) tt[side] = setTimeout(() => el.classList.remove('show'), 6000);   // 이동할 곳이 있는 알림은 누를 때까지 남김
+  render();
+}
+['L','B'].forEach(s => $('toast' + s).onclick = () => {
+  $('toast' + s).classList.remove('show');
+  const to = tTo[s]; tTo[s] = null;
+  if (!to) { render(); return; }
+  const nxt = resolve(to, s);
+  go({[s]: nxt, ch: keepCh(PAGE_CH(code(nxt)) || st.ch), skip: st.skip}, NAME[s] + '이 알림을 눌러 ' + code(nxt) + ' 화면으로');
+});
+function addLog(m) { logs.unshift(m); logs = logs.slice(0, 6); $('log').innerHTML = logs.map(x => '<div>' + x + '</div>').join(''); }
+function render() {
+  const cur = PAGE_CH(code(st.L)) && PAGE_CH(code(st.L)) !== 'repay' ? PAGE_CH(code(st.L)) : (PAGE_CH(code(st.B)) || st.ch);
+  const shown = AFTER.includes(st.ch) && cur === 'repay' ? st.ch : cur === 'join' || !cur ? (code(st.L)==='S03' && code(st.B)==='S03b' ? 'connect' : st.ch) : cur;
+  const sc = CH.find(c => c.id === shown);
+  const idx = CH.findIndex(c => c.id === (sc && sc.parent || shown));
+  $('chips').innerHTML = CH.map((c, i) => c.parent ? '' : '<button class="chip' + (i === idx ? ' on' : i < idx ? ' done' : '') + '" data-i="' + i + '">' + CH.slice(0, i + 1).filter(x => !x.parent).length + ' ' + c.t + '</button>').join('');
+  $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => jump(+b.dataset.i));
+  ['L','B'].forEach(s => {
+    const hs = hintEls(s).filter(h => h.els.length);
+    const al = !!tTo[s];
+    $('turn' + s).textContent = hs.length || al ? '지금 차례' : '기다리는 중';
+    $('turn' + s).classList.toggle('on', hs.length > 0 || al);
+    $('phone' + s).classList.toggle('on', hs.length > 0 || al);
+    const box = $('todo' + s);
+    box.innerHTML = '<div class="lab">' + code(st[s]) + ' · ' + (al ? '위에 뜬 알림을 눌러 보세요' : hs.length ? '눌러 보세요' : '상대 차례이거나 자유롭게 둘러보기') + '</div>';
+    if (hs.length) {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;justify-content:center';
+      hs.forEach(h => {
+        const b = document.createElement('button');
+        b.textContent = '👆 ' + h.r.hint;
+        b.onclick = () => h.els[0].scrollIntoView({block:'center', behavior:'smooth'});
+        row.appendChild(b);
+      });
+      box.appendChild(row);
+    }
+  });
+  const sk = $('skip');
+  if (st.skip) {
+    sk.hidden = false;
+    sk.innerHTML = '<h4 style="margin:0;font-size:12px;color:#5B6070">시간을 넘겨 다음 장면으로</h4>' +
+      st.skip.map((id, i) => { const c = CH.find(x => x.id === id); return '<button class="' + (i ? 'sub' : '') + '" data-id="' + id + '">' + (c.log || c.t).replace('⏩ ', '⏩ ') + '</button>'; }).join('');
+    sk.querySelectorAll('button').forEach(b => b.onclick = () => jump(CH.findIndex(c => c.id === b.dataset.id)));
+  } else sk.hidden = true;
+  $('undo').disabled = !hist.length;
+}
+function jump(i) {
+  const c = CH[i];
+  ['L','B'].forEach(s => { tTo[s] = null; $('toast' + s).classList.remove('show'); });
+  const SYS = ['alarm','d0','overdue'].includes(c.id);   // 시스템 알림(E3)은 앱이 꺼져 있다고 보고 FCM 알림창
+  go({L: F[c.L], B: F[c.B], ch: c.id, skip: c.skip}, c.log || ('⏩ ' + c.t + ' 장면으로'), c.toast, SYS ? 'fcm' : null);
+  if (c.toast && SYS) sigCard(c.toast.B ? 'B' : 'L', null, 'fcm');
+}
+function fit() {
+  const s = Math.min((innerHeight - 60 - 18 - 30 - 70 - 16) / 844, (innerWidth - 40 - 220 - 56 - 12) / 780, 1);
+  ['L','B'].forEach(k => {
+    fr[k].style.transform = 'scale(' + s + ')';
+    $('phone' + k).style.width = (390 * s + 6) + 'px';
+    $('phone' + k).style.height = (844 * s + 6) + 'px';
+    $('todo' + k).style.width = (390 * s) + 'px';
+  });
+}
+['L','B'].forEach(s => fr[s].addEventListener('load', () => hook(s)));
+$('undo').onclick = () => {
+  if (!hist.length) return;
+  const p = hist.pop();
+  const cur = {L:st.L, B:st.B};
+  st = p;
+  ['L','B'].forEach(s => { const want = p[s]; p[s] = cur[s]; setSide(s, want); });
+  addLog('↩ 되돌림'); render();
+};
+$('reset').onclick = () => start();
+function start() {
+  hist = []; logs = [];
+  st = {L:'', B:'', ch:'connect', skip:null, used:[]};
+  setSide('L', F.S03, true); setSide('B', F.S03b, true);
+  addLog('두 사람 모두 홈 화면 · 박도윤이 차용증을 쓰려 해요');
+  render();
+}
+addEventListener('resize', fit);
+fit(); start();
+// file:// 로 열면 브라우저가 iframe 안을 못 건드리게 막아서 두 폰 동기화가 안 됨 → 경고
+if (!/^https?:$/.test(location.protocol)) {
+  const b = document.createElement('div');
+  b.style.cssText = 'position:fixed;inset:0 0 auto 0;z-index:99;background:#C2410C;color:#fff;padding:10px 16px;font:600 14px/1.5 sans-serif;text-align:center';
+  b.innerHTML = '파일로 직접 열면 두 폰이 같이 안 움직여요. <a style="color:#fff" href="http://localhost:8765/PLAY-sync.html">http://localhost:8765/PLAY-sync.html</a> 로 열어 주세요 (python -m http.server 8765 --directory mockup)';
+  document.body.appendChild(b);
+}
+</script>
+</body></html>

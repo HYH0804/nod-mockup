@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<title>체결 완료 · 대여 실행 확인</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D4FD6}a:hover{color:#2B3AB0}
+</style>
+</helmet>
+<div style="width: 390px; height: 1040px; box-sizing: border-box; background: #F5F6FA; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column">
+  <div style="padding: 24px 24px 0; text-align: center; background: #FFFFFF">
+    <span style="display: inline-flex; width: 56px; height: 56px; border-radius: 28px; background: #3D4FD6; align-items: center; justify-content: center">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+    </span>
+    <h1 style="margin: 12px 0 0; font-size: 22px; font-weight: 700">약정이 맺어졌어요</h1>
+    <div style="font-size: 13px; color: #5B6070; margin-top: 4px; padding-bottom: 16px">빌려주는 사람 · 박도윤의 화면</div>
+  </div>
+  <ol aria-label="계약 단계" style="list-style: none; margin: 0; padding: 4px 20px 12px; background: #FFFFFF; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+    <li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 2px; background: #3D4FD6"></span><span style="font-size: 12px; font-weight: 400; color: #5B6070">✓ 1 연결</span></li>
+    <li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 2px; background: #3D4FD6"></span><span style="font-size: 12px; font-weight: 400; color: #5B6070">✓ 2 협상</span></li>
+    <li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 2px; background: #3D4FD6"></span><span style="font-size: 12px; font-weight: 400; color: #5B6070">✓ 3 서명</span></li>
+    <li aria-current="step" style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 2px; background: #3D4FD6"></span><span style="font-size: 12px; font-weight: 700; color: #14161F">4 송금</span></li>
+  </ol>
+
+  <article style="margin: 12px 20px 0; background: #FFFFFF; border-radius: 16px; padding: 18px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline">
+      <div style="font-size: 15px; font-weight: 700">차용 약정서</div>
+      <div style="font-size: 12px; color: #5B6070">L-20261119-0042</div>
+    </div>
+    <dl style="margin: 12px 0 0; display: grid; grid-template-columns: 112px minmax(0, 1fr); row-gap: 8px; font-size: 13px">
+      <dt style="color: #5B6070">빌려준 사람 서명</dt><dd style="margin: 0">박도윤 · 18:42:10</dd>
+      <dt style="color: #5B6070">빌린 사람 서명</dt><dd style="margin: 0">이하린 · 18:42:31</dd>
+      <dt style="color: #5B6070">서버 확정 시각</dt><dd style="margin: 0">2026.11.19 18:42:33</dd>
+      <dt style="color: #5B6070">문서 지문</dt><dd style="margin: 0; font-family: ui-monospace, monospace; font-size: 12px">9f3a…c71e</dd>
+    </dl>
+    <div style="margin-top: 14px; background: #F5F6FA; border-radius: 12px; padding: 12px; display: flex; gap: 10px; align-items: flex-start">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3D4FD6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3M21 14v7h-4"></path></svg>
+      <div style="font-size: 13px; line-height: 1.6"><b>근접 체결 기록</b><br><span style="color: #5B6070">QR + 블루투스 · 18:29:02 · 일회용 세션 1회 사용 확인</span><br><span style="color: #2B3AB0">증명 3요소 중 합의·서명 확보 · 송금하면 교부까지 묶여요</span></div>
+    </div>
+  </article>
+
+  <section style="margin: 12px 20px 0; background: #FFFFFF; border-radius: 16px; padding: 18px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <div style="font-size: 15px; font-weight: 700">대여 실행</div>
+      <span style="font-size: 12px; font-weight: 500; color: #9A3412; background: #FDEBDD; border-radius: 999px; padding: 3px 10px">송금 전</span>
+    </div>
+    <p style="margin: 8px 0 0; font-size: 13px; line-height: 1.6; color: #5B6070">이하린님에게 300,000원을 보내면 대여가 실행돼요. 받는 사람·금액은 약정서대로 고정돼요.</p>
+    <dl style="margin: 12px 0 0; background: #F5F6FA; border-radius: 12px; padding: 12px; display: grid; grid-template-columns: 72px minmax(0, 1fr); row-gap: 6px; font-size: 13px">
+      <dt style="color: #5B6070">보내는 곳</dt><dd style="margin: 0">모의은행 110-***-482910</dd>
+      <dt style="color: #5B6070">받는 곳</dt><dd style="margin: 0">모의은행 220-***-118204 · 이하린</dd>
+    </dl>
+    <a href="S16-ledger.dc.html" style="text-decoration: none; box-sizing: border-box; margin-top: 10px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; height: 52px; border-radius: 14px; background: #3D4FD6; color: #FFFFFF; font-size: 16px; font-weight: 700">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 11v4M8 8a6 6 0 0 1 8 0M6 12a6 6 0 0 1 1-3.5M18 12c0 3-1 5-2 7M9 13c0 2-.5 4-1.5 6M12 18v2"></path></svg>
+      300,000원 보내기
+    </a>
+  </section>
+
+  <section aria-label="이체 확인 후" style="margin: 12px 20px 0; border: 2px dashed #9AA3E8; border-radius: 16px; padding: 14px 18px">
+    <div style="font-size: 12px; color: #5B6070">송금이 끝나면 ↓</div>
+    <div style="display: flex; align-items: center; gap: 10px; margin-top: 8px">
+      <span style="width: 24px; height: 24px; border-radius: 12px; background: #3D4FD6; display: flex; align-items: center; justify-content: center">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+      </span>
+      <div style="font-size: 14px; font-weight: 500">대여 실행 완료 · 11.19 18:45</div>
+    </div>
+    <div style="font-size: 12px; color: #5B6070; margin-top: 4px; padding-left: 34px">모의 오픈뱅킹 송금 · 거래번호 T-20261119-0731</div>
+  </section>
+
+  <div style="flex-grow: 1"></div>
+  <div style="padding: 12px 20px 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+    <button style="height: 52px; border: 1px solid #D5D8E2; border-radius: 14px; background: #FFFFFF; font-family: inherit; font-size: 15px; color: #14161F">약정서 PDF</button>
+    <a href="S16-ledger.dc.html" style="display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 14px; background: #14161F; color: #FFFFFF; font-size: 15px; font-weight: 500; text-decoration: none">약속 보기</a>
+  </div>
+</div>
+<div aria-label="송금 결과 예외" style="width: 390px; box-sizing: border-box; margin-top: 24px; padding: 20px 24px 24px; background: #F5F6FA; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column; gap: 12px">
+  <div style="font-size: 12px; font-weight: 700; color: #5B6070">시연 · 모의 은행 결과 바꿔 보기</div>
+  <div style="display: flex; gap: 8px">
+    <a href="#s15-fail" style="flex: 1; height: 40px; border-radius: 12px; border: 1px solid #D5D8E2; background: #FFFFFF; color: #14161F; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; text-decoration: none">은행이 거절하면</a>
+    <a href="#s15-checking" style="flex: 1; height: 40px; border-radius: 12px; border: 1px solid #D5D8E2; background: #FFFFFF; color: #14161F; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; text-decoration: none">은행 답이 없으면</a>
+  </div>
+
+  <div style="margin-top: 8px; font-size: 12px; font-weight: 700; color: #5B6070">예외 · 은행이 거절했을 때</div>
+  <div id="s15-fail" style="background: #FFFFFF; border: 2px solid #E5484D; border-radius: 16px; padding: 16px 18px">
+    <div style="font-size: 15px; font-weight: 700; color: #B42318">송금이 되지 않았어요</div>
+    <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">은행 답: <b style="color: #14161F">잔액이 부족해요</b><br>돈은 한 푼도 나가지 않았어요. 약정은 맺어진 상태(체결) 그대로라 다시 보내면 돼요. 이하린님에게도 "아직 송금 전"으로 보여요.</div>
+    <a href="S15-done.dc.html" style="margin-top: 12px; height: 44px; border-radius: 12px; background: #3D4FD6; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; text-decoration: none">잔액 채우고 다시 보내기</a>
+  </div>
+
+  <div style="margin-top: 8px; font-size: 12px; font-weight: 700; color: #5B6070">예외 · 은행 답이 오지 않을 때</div>
+  <div id="s15-checking" style="background: #FFFFFF; border: 2px solid #F59E0B; border-radius: 16px; padding: 16px 18px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 14px; border: 3px solid #FDEBDD; border-top-color: #F59E0B; box-sizing: border-box; flex-shrink: 0"></span>
+      <div style="font-size: 15px; font-weight: 700">송금 결과를 확인하고 있어요</div>
+    </div>
+    <div style="margin-top: 8px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">은행이 아직 답을 주지 않았어요. 돈이 나갔는지 모르는 상태라 <b style="color: #14161F">다시 보내기를 막아 뒀어요</b> (두 번 나가는 걸 막으려고요). NOD가 1분마다 은행에 결과를 물어보고, 답이 오면 바로 알려 드려요.</div>
+    <div style="margin-top: 10px; font-size: 12px; line-height: 1.6; color: #5B6070; background: #F5F6FA; border-radius: 10px; padding: 10px 12px; word-break: keep-all">30분이 지나도 모르면 NOD 운영팀이 은행과 직접 확인해요.</div>
+    <a href="#s15-checked" style="margin-top: 12px; height: 44px; border-radius: 12px; background: #14161F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; text-decoration: none">1분 뒤 · 은행 답 도착 (성공)</a>
+  </div>
+
+  <div style="margin-top: 8px; font-size: 12px; font-weight: 700; color: #5B6070">예외 · 은행 점검 시간</div>
+  <div style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+    <div style="font-size: 15px; font-weight: 700">지금은 은행 점검 시간이에요</div>
+    <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">23:30 ~ 00:30에는 보낼 수 없어요. 00:30 이후에 다시 눌러 주세요. 약정은 그대로예요.</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:1040}}">
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+
+
+</body></html>

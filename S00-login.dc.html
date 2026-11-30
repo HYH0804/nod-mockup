@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<title>시작 · 본인인증으로 가입</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D4FD6}a:hover{color:#2B3AB0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column">
+  <div style="flex-grow: 1"></div>
+  <div style="padding: 0 24px; display: flex; flex-direction: column; align-items: flex-start">
+    <div style="font-size: 40px; font-weight: 700; letter-spacing: 2px; color: #3D4FD6">NOD</div>
+    <h1 style="margin: 16px 0 0; font-size: 24px; line-height: 1.4; font-weight: 700">만나서 쓰는<br>전자 차용증</h1>
+    <p style="margin: 12px 0 0; font-size: 15px; line-height: 1.6; color: #5B6070">빌려준 돈, 서로 확인하고 기록으로 남겨요.</p>
+  </div>
+  <div style="flex-grow: 1"></div>
+
+  <section aria-label="가입 방법" style="margin: 0 24px; background: #F5F6FA; border-radius: 14px; padding: 14px 16px">
+    <div style="font-size: 13px; font-weight: 700">휴대폰 본인인증 한 번이면 가입돼요</div>
+    <ol style="margin: 8px 0 0; padding: 0 0 0 18px; font-size: 12px; line-height: 1.8; color: #5B6070; word-break: keep-all">
+      <li>본인 명의 휴대폰으로 실명을 확인해요</li>
+      <li>앱을 열 때 쓸 간편 비밀번호 6자리를 정해요</li>
+      <li>내 이름으로 된 계좌를 연결해요</li>
+    </ol>
+  </section>
+
+  <div style="padding: 16px 24px 0">
+    <a href="S01-verify.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 56px; border-radius: 16px; background: #3D4FD6; color: #FFFFFF; font-size: 17px; font-weight: 700; text-decoration: none">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"></rect><path d="M11 18h2"></path></svg>
+      휴대폰 본인인증으로 시작하기
+    </a>
+  </div>
+  <div style="padding: 12px 24px 0; text-align: center; font-size: 12px; line-height: 1.6; color: #5B6070; word-break: keep-all">이미 가입했다면 같은 번호로 인증하면 내 계정을 찾아요</div>
+  <div style="padding: 8px 24px 28px; text-align: center"><a href="S00b-unlock.dc.html" style="font-size: 13px; font-weight: 500">이 폰에 가입돼 있다면 · 다시 열 때 화면</a></div>
+</div>
+<div aria-label="S0 예외 상태" style="width: 390px; box-sizing: border-box; margin-top: 24px; padding: 20px 24px 24px; background: #F5F6FA; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column; gap: 12px">
+  <div style="font-size: 12px; font-weight: 700; color: #5B6070">예외 상태 · 본인인증 결과에 따라 표시</div>
+    <div style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+      <div style="font-size: 15px; font-weight: 700">본인 명의 휴대폰이 아니에요</div>
+      <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">가족 명의나 법인폰은 인증할 수 없어요. 차용증에 들어갈 실명과 번호가 같은 사람이어야 해요.</div>
+      <div style="margin-top: 12px; height: 44px; border-radius: 12px; background: #F0F1F5; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700">다시 인증하기</div>
+    </div>
+    <div style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+      <div style="font-size: 15px; font-weight: 700">새 폰에서 로그인했어요</div>
+      <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">본인인증 정보로 기존 계정을 찾았어요. 이 폰에서 쓸 간편 비밀번호를 새로 정하면, 예전 폰은 자동으로 로그아웃돼요.</div>
+      <a href="S01b-pin.dc.html" style="margin-top: 12px; height: 44px; border-radius: 12px; background: #3D4FD6; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; text-decoration: none">간편 비밀번호 정하기</a>
+    </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:844}}">
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+
+
+</body></html>

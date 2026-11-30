@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<title>받은 초대 · 차용증 요청</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D4FD6}a:hover{color:#2B3AB0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column">  <header style="display: flex; align-items: center; height: 56px; padding: 0 8px">
+    <a href="S03-home.dc.html" aria-label="뒤로" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14161F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <div style="font-size: 16px; font-weight: 700; flex-grow: 1">받은 초대</div>
+    
+  </header>
+
+  <div style="padding: 16px 24px 0">
+    <h1 style="margin: 0; font-size: 22px; line-height: 1.4; font-weight: 700">박도윤님이<br>차용증 쓰기를 요청했어요</h1>
+    <p style="margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: #5B6070; word-break: keep-all">수락하면 박도윤님이 금액·기한을 써서 보내요. 조건은 그때 보고 동의하거나 바꿀 수 있어요.</p>
+  </div>
+  <section aria-label="보낸 사람" style="margin: 20px 24px 0; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <span style="width: 44px; height: 44px; border-radius: 22px; background: #E8EBFC; color: #3D4FD6; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; flex-shrink: 0">박</span>
+      <div style="flex-grow: 1">
+        <div style="font-size: 16px; font-weight: 700">박도윤</div>
+        <div style="font-size: 12px; color: #2B3AB0; margin-top: 2px">✓ 휴대폰 본인인증 완료 · 010-****-2280</div>
+      </div>
+    </div>
+    <dl style="margin: 14px 0 0; padding-top: 12px; border-top: 1px solid #F0F1F5; display: grid; grid-template-columns: 76px minmax(0, 1fr); row-gap: 8px; font-size: 13px">
+      <dt style="color: #5B6070">상대 역할</dt><dd style="margin: 0">빌려주는 사람</dd>
+      <dt style="color: #5B6070">내 역할</dt><dd style="margin: 0">빌리는 사람</dd>
+      <dt style="color: #5B6070">받은 시각</dt><dd style="margin: 0">11월 19일 14:02 · 23시간 뒤 만료</dd>
+    </dl>
+  </section>
+  <div style="margin: 12px 24px 0; background: #F5F6FA; border-radius: 12px; padding: 12px 14px; font-size: 12px; line-height: 1.6; color: #5B6070; word-break: keep-all">이 초대는 <b style="color: #14161F">이하린 · 010-****-5531</b> 본인에게만 왔어요. 아는 사람이 아니라면 수락하지 마세요.</div>
+  <div style="flex-grow: 1"></div>
+  <div style="padding: 0 24px 12px">
+    <a href="#s6b-wait" style="display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 16px; background: #3D4FD6; color: #FFFFFF; font-size: 17px; font-weight: 700; text-decoration: none">수락하고 연결하기</a>
+  </div>
+  <div style="padding: 0 24px 24px; text-align: center"><a href="#s6b-reject" style="font-size: 13px; color: #5B6070">모르는 사람이에요 · 거절하고 신고</a></div>
+</div>
+<div aria-label="S6b 다음 상태" style="width: 390px; box-sizing: border-box; margin-top: 24px; padding: 20px 24px 24px; background: #F5F6FA; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column; gap: 12px">
+  <div style="font-size: 12px; font-weight: 700; color: #5B6070">다음 상태 · 수락하면</div>
+    <div id="s6b-wait" style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+      <div style="font-size: 15px; font-weight: 700">연결됐어요 · 조건을 기다리는 중</div>
+      <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">박도윤님이 금액과 갚을 날을 쓰고 있어요. 다 쓰면 알림으로 알려 드려요.</div>
+      <a href="S07b-offer-in.dc.html" style="margin-top: 12px; height: 44px; border-radius: 12px; background: #3D4FD6; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; text-decoration: none">(목업) 조건이 도착하면 →</a>
+    </div>
+</div>
+<div aria-label="S6b 예외 상태" style="width: 390px; box-sizing: border-box; margin-top: 24px; padding: 20px 24px 24px; background: #F5F6FA; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column; gap: 12px">
+  <div style="font-size: 12px; font-weight: 700; color: #5B6070">예외 상태 · 상황에 따라 표시</div>
+    <div style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+      <div style="font-size: 15px; font-weight: 700">가입 전에 온 초대가 있어요</div>
+      <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">가입하면서 인증한 번호로 박도윤님이 보낸 초대를 찾았어요. 지금 확인해 보세요.</div>
+      <a href="#" style="margin-top: 12px; height: 44px; border-radius: 12px; background: #F0F1F5; color: #14161F; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; text-decoration: none">초대 보기</a>
+    </div>
+    <div id="s6b-reject" style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+      <div style="font-size: 15px; font-weight: 700">거절하고 신고했어요</div>
+      <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">박도윤님에게는 "상대가 거절했어요"로만 보여요. 신고가 쌓이면 그 사람은 초대를 보낼 수 없게 돼요.</div>
+      <a href="S03-home.dc.html" style="margin-top: 12px; height: 44px; border-radius: 12px; background: #F0F1F5; color: #14161F; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; text-decoration: none">홈으로</a>
+    </div>
+    <div style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+      <div style="font-size: 15px; font-weight: 700">초대가 만료됐어요</div>
+      <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">24시간이 지나 초대가 사라졌어요. 필요하면 박도윤님에게 다시 보내 달라고 하세요.</div>
+      <div style="margin-top: 12px; height: 44px; border-radius: 12px; background: #F0F1F5; color: #14161F; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; text-decoration: none">닫기</div>
+    </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:844}}">
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+
+
+</body></html>

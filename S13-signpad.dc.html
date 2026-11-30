@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<title>전자서명 · 본인인증</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D4FD6}a:hover{color:#2B3AB0}
+</style>
+</helmet>
+<div style="width: 390px; height: 1040px; box-sizing: border-box; background: #F5F6FA; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column; position: relative; overflow: hidden">
+  <header style="display: flex; align-items: center; height: 56px; padding: 0 8px; background: #FFFFFF">
+    <a href="S12-doc.dc.html" aria-label="뒤로" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14161F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <div style="font-size: 16px; font-weight: 700; flex-grow: 1">서명하기</div>
+    <span style="font-size: 12px; color: #5B6070; padding-right: 12px">2 / 3</span>
+  </header>
+  <ol aria-label="서명 절차" style="list-style: none; margin: 0; padding: 4px 20px 12px; background: #FFFFFF; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+    <li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 2px; background: #3D4FD6"></span><span style="font-size: 12px; color: #5B6070">✓ 원문 읽기</span></li>
+    <li aria-current="step" style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 2px; background: #3D4FD6"></span><span style="font-size: 12px; font-weight: 700">② 서명·본인인증</span></li>
+    <li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 2px; background: #E6E8EF"></span><span style="font-size: 12px; color: #5B6070">③ 체결 증명</span></li>
+  </ol>
+
+  <div style="padding: 18px 20px 0">
+    <div style="font-size: 20px; font-weight: 700; line-height: 1.4">아래 칸에 직접 서명해 주세요</div>
+    <div style="font-size: 13px; color: #5B6070; margin-top: 4px">채무자 <b style="color: #14161F">이하린</b> · 차용증 L-20261119-0042 · 300,000원</div>
+  </div>
+
+  <section aria-label="서명란" style="margin: 14px 20px 0; background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 12px">
+    <div style="position: relative; height: 170px; border-radius: 10px; background: #FBFBFD; border: 1px dashed #D5D8E2">
+      <svg width="100%" height="170" viewBox="0 0 330 170" aria-label="이하린 손글씨 서명" style="display: block">
+        <path d="M40 112c10-40 22-62 28-48s-12 54-2 46 18-44 30-40-6 34 6 32 14-26 26-28 2 30 16 26 16-34 30-30-4 30 10 28 20-20 34-24 14 6 26-2 20-10 34-12" fill="none" stroke="#14161F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+        <path d="M40 132h250" stroke="#E6E8EF" stroke-width="1.5"></path>
+      </svg>
+      <span style="position: absolute; left: 12px; top: 8px; font-size: 11px; color: #5B6070">손가락으로 서명</span>
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px">
+      <span style="font-size: 12px; color: #5B6070">필압·획 순서도 함께 기록돼요</span>
+      <button style="height: 36px; padding: 0 12px; border: 1px solid #D5D8E2; border-radius: 10px; background: #FFFFFF; font-family: inherit; font-size: 13px; color: #14161F">다시 쓰기</button>
+    </div>
+  </section>
+
+  <section aria-label="동의" style="margin: 12px 20px 0; background: #FFFFFF; border-radius: 16px; padding: 4px 16px">
+    <label style="display: flex; gap: 10px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid #E6E8EF; font-size: 14px; line-height: 1.5"><input type="checkbox" checked="" style="margin-top: 2px; width: 18px; height: 18px; accent-color: #3D4FD6; flex-shrink: 0">차용증 원문(제1~8조)을 모두 읽고 이해했어요</label>
+    <label style="display: flex; gap: 10px; align-items: flex-start; padding: 12px 0; font-size: 14px; line-height: 1.5"><input type="checkbox" checked="" style="margin-top: 2px; width: 18px; height: 18px; accent-color: #3D4FD6; flex-shrink: 0">위 내용에 동의하고 전자서명으로 기명날인을 갈음해요</label>
+  </section>
+
+  <div style="flex-grow: 1"></div>
+
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(20,22,31,.45)"></div>
+  <section role="dialog" aria-label="본인 재인증" style="position: absolute; left: 0; right: 0; bottom: 0; background: #FFFFFF; border-radius: 24px 24px 0 0; padding: 12px 20px 24px">
+    <div style="width: 40px; height: 4px; border-radius: 2px; background: #D5D8E2; margin: 0 auto"></div>
+    <div style="font-size: 18px; font-weight: 700; margin-top: 16px">서명하려면 본인인증이 필요해요</div>
+    <div style="font-size: 13px; line-height: 1.6; color: #5B6070; margin-top: 4px">서명한 사람이 <b style="color: #14161F">이하린 본인</b>임을 증명하는 단계예요. 로그인만으로는 부족해서, 지금 폰을 든 사람을 한 번 더 확인해요.</div>
+
+    <div style="margin-top: 16px; display: flex; align-items: center; gap: 12px; border: 1px solid #D5D8E2; border-radius: 14px; padding: 14px">
+      <span style="width: 44px; height: 44px; border-radius: 22px; background: #E8EBFC; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3D4FD6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"></rect><path d="M11 18h2"></path></svg>
+      </span>
+      <div style="flex-grow: 1">
+        <div style="font-size: 15px; font-weight: 700">휴대폰 본인인증</div>
+        <div style="font-size: 12px; color: #5B6070; margin-top: 2px">가입 때 인증한 사람과 같은지 대조해요</div>
+      </div>
+    </div>
+
+    <dl style="margin: 12px 0 0; background: #F5F6FA; border-radius: 12px; padding: 12px 14px; display: grid; grid-template-columns: 84px minmax(0, 1fr); row-gap: 6px; font-size: 12px">
+      <dt style="color: #5B6070">서명할 문서</dt><dd style="margin: 0">차용증 L-20261119-0042 v3</dd>
+      <dt style="color: #5B6070">문서 지문</dt><dd style="margin: 0; font-family: ui-monospace, monospace">sha256 9f3a…c71e</dd>
+      <dt style="color: #5B6070">로그인 계정</dt><dd style="margin: 0">이하린 · 가입 때 본인인증 완료</dd>
+      <dt style="color: #5B6070">대조 방법</dt><dd style="margin: 0">이번 인증 결과 ↔ 계정에 묶인 본인 정보</dd>
+    </dl>
+
+    <a href="S14-signed.dc.html" style="margin-top: 14px; display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 16px; background: #3D4FD6; color: #FFFFFF; font-size: 17px; font-weight: 700; text-decoration: none">인증하고 서명 완료</a>
+    <div style="margin-top: 8px; text-align: center; font-size: 12px; line-height: 1.6; color: #5B6070; word-break: keep-all">다른 사람 이름으로 인증되면 서명이 막혀요</div>
+  </section>
+</div>
+<div aria-label="S13 내가 먼저 서명한 뒤" style="width: 390px; box-sizing: border-box; margin-top: 24px; padding: 20px 24px 0; background: #F5F6FA; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column; gap: 12px">
+  <div style="font-size: 12px; font-weight: 700; color: #5B6070">동선 · 내가 먼저 서명했을 때 ↓</div>
+  <div id="s13-wait" style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 14px; border: 3px solid #E8EBFC; border-top-color: #3D4FD6; box-sizing: border-box; flex-shrink: 0"></span>
+      <div>
+        <div style="font-size: 15px; font-weight: 700">내 서명은 끝났어요 · 상대 서명을 기다려요</div>
+        <div style="margin-top: 2px; font-size: 13px; color: #5B6070; word-break: keep-all">두 사람 서명이 모두 끝나야 체결돼요. 상대가 서명하면 바로 체결 증명 화면으로 바뀌어요.</div>
+      </div>
+    </div>
+    <div style="margin-top: 12px; font-size: 12px; line-height: 1.6; color: #5B6070; background: #F5F6FA; border-radius: 10px; padding: 10px 12px; word-break: keep-all">계약 상태: <b style="color: #14161F">서명 중</b> · 앱을 닫아도 돼요. 상대가 서명하면 알림이 가요.</div>
+  </div>
+</div>
+<div aria-label="S13 예외 상태" style="width: 390px; box-sizing: border-box; margin-top: 24px; padding: 20px 24px 24px; background: #F5F6FA; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column; gap: 12px">
+  <div style="font-size: 12px; font-weight: 700; color: #5B6070">예외 상태 · 인증 결과가 계정과 다를 때 시트 대신 표시</div>
+    <div style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+      <div style="font-size: 15px; font-weight: 700">가입한 본인과 달라서 서명할 수 없어요</div>
+      <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">이 계정은 이하린님 이름으로 가입돼 있어요. 본인 폰과 본인 명의로 다시 인증해 주세요. 상대에게는 "서명 대기"로만 보여요.</div>
+      <div style="margin-top: 12px; height: 44px; border-radius: 12px; background: #F0F1F5; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700">다시 인증하기</div>
+    </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:1040}}">
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+
+
+</body></html>

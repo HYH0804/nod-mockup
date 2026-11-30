@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<title>서명 전 안전 확인 · 빌리는 사람</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D4FD6}a:hover{color:#2B3AB0}
+</style>
+</helmet>
+<div style="width: 390px; height: 1240px; box-sizing: border-box; background: #F5F6FA; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column">
+  <header style="display: flex; align-items: center; height: 56px; padding: 0 8px; background: #FFFFFF">
+    <a href="S08-negotiate.dc.html" aria-label="뒤로" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14161F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <div style="font-size: 16px; font-weight: 700">서명 전 확인</div>
+  </header>
+  <ol aria-label="계약 단계" style="list-style: none; margin: 0; padding: 4px 20px 12px; background: #FFFFFF; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+    <li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 2px; background: #3D4FD6"></span><span style="font-size: 12px; font-weight: 400; color: #5B6070">✓ 1 연결</span></li>
+    <li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 2px; background: #3D4FD6"></span><span style="font-size: 12px; font-weight: 400; color: #5B6070">✓ 2 협상</span></li>
+    <li aria-current="step" style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 2px; background: #3D4FD6"></span><span style="font-size: 12px; font-weight: 700; color: #14161F">3 서명</span></li>
+    <li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 2px; background: #E6E8EF"></span><span style="font-size: 12px; font-weight: 400; color: #5B6070">4 송금</span></li>
+  </ol>
+
+  <div style="padding: 20px 20px 0">
+    <div style="font-size: 13px; color: #5B6070">빌리는 사람 · 이하린의 화면</div>
+    <div style="font-size: 22px; font-weight: 700; line-height: 1.4; margin-top: 4px">서명하기 전에<br>세 가지만 물어볼게요</div>
+    <div style="font-size: 13px; line-height: 1.6; color: #5B6070; margin-top: 6px">박도윤님과 <b style="color: #14161F">처음 맺는 약속</b>이라 나와요. 답은 나만 보고, 상대에게 보이지 않아요.</div>
+  </div>
+
+  <section aria-label="법 기준 자동 점검" style="margin: 12px 20px 0; background: #FFFFFF; border-radius: 16px; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.5">
+    <div style="font-size: 13px; color: #5B6070">앱이 자동으로 확인했어요</div>
+    <div style="display: flex; gap: 10px; align-items: flex-start"><span style="flex-shrink: 0; width: 22px; height: 22px; border-radius: 11px; background: #E7F6EC; color: #15803D; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">✓</span><span><b style="font-weight: 500">두 사람 모두 만 19세 이상</b><br><span style="font-size: 12px; color: #5B6070">본인인증 생년월일 기준</span></span></div>
+    <div style="display: flex; gap: 10px; align-items: flex-start"><span style="flex-shrink: 0; width: 22px; height: 22px; border-radius: 11px; background: #E7F6EC; color: #15803D; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">✓</span><span><b style="font-weight: 500">이자·지연손해금 연 20% 이하</b><br><span style="font-size: 12px; color: #5B6070">무이자 · 늦으면 법정 연 5%</span></span></div>
+    <div style="display: flex; gap: 10px; align-items: flex-start"><span style="flex-shrink: 0; width: 22px; height: 22px; border-radius: 11px; background: #E7F6EC; color: #15803D; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">✓</span><span><b style="font-weight: 500">갚을 돈 합계 300,000원</b><br><span style="font-size: 12px; color: #5B6070">3회 · 01.31 / 02.28 / 03.31 각 100,000원</span></span></div>
+  </section>
+
+  <section aria-label="확인 질문" style="margin: 16px 20px 0; background: #FFFFFF; border-radius: 16px; padding: 4px 18px">
+    <div style="padding: 14px 0; border-bottom: 1px solid #E6E8EF">
+      <div style="font-size: 15px">누가 대신 빌리라고 시켰나요?</div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px">
+        <button aria-pressed="false" style="height: 40px; border: 1px solid #D5D8E2; border-radius: 10px; background: #FFFFFF; font-family: inherit; font-size: 14px; color: #14161F">네</button>
+        <button aria-pressed="true" style="height: 40px; border: 2px solid #3D4FD6; border-radius: 10px; background: #E8EBFC; font-family: inherit; font-size: 14px; font-weight: 700; color: #2B3AB0">아니요, 내 뜻이에요</button>
+      </div>
+    </div>
+    <div style="padding: 14px 0; border-bottom: 1px solid #E6E8EF">
+      <div style="font-size: 15px">받은 돈을 다른 사람에게 보내라는 말을 들었나요?</div>
+      <div style="font-size: 12px; color: #5B6070; margin-top: 2px">"대출 심사용이야", "잠깐 거쳐 가는 돈이야" 같은 말</div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px">
+        <button aria-pressed="false" style="height: 40px; border: 1px solid #D5D8E2; border-radius: 10px; background: #FFFFFF; font-family: inherit; font-size: 14px; color: #14161F">네</button>
+        <button aria-pressed="true" style="height: 40px; border: 2px solid #3D4FD6; border-radius: 10px; background: #E8EBFC; font-family: inherit; font-size: 14px; font-weight: 700; color: #2B3AB0">아니요</button>
+      </div>
+    </div>
+    <div style="padding: 14px 0">
+      <div style="font-size: 15px">이 일정대로 갚을 수 있나요?</div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px">
+        <button aria-pressed="false" style="height: 40px; border: 1px solid #D5D8E2; border-radius: 10px; background: #FFFFFF; font-family: inherit; font-size: 14px; color: #14161F">잘 모르겠어요</button>
+        <button aria-pressed="true" style="height: 40px; border: 2px solid #3D4FD6; border-radius: 10px; background: #E8EBFC; font-family: inherit; font-size: 14px; font-weight: 700; color: #2B3AB0">네, 갚을 수 있어요</button>
+      </div>
+      <div style="font-size: 12px; line-height: 1.6; color: #5B6070; margin-top: 8px">'잘 모르겠어요'면 서명 전에 일정을 다시 협상할 수 있어요</div>
+    </div>
+  </section>
+
+  <section style="margin: 12px 20px 0; border: 2px dashed #F0A877; border-radius: 16px; padding: 14px 16px">
+    <div style="font-size: 12px; color: #9A3412">앞의 두 질문에 "네"라고 답하면</div>
+    <div style="font-size: 14px; font-weight: 500; line-height: 1.6; margin-top: 4px">서명을 잠깐 멈추고 도움받을 곳을 알려줘요.</div>
+    <div style="font-size: 12px; line-height: 1.6; color: #5B6070; margin-top: 4px">경찰 112 · 금융감독원 1332<br>상대에게는 '취소됨'으로만 보여요. 안전 확인 답은 사기 예방을 위해 NOD가 보관해요</div>
+  </section>
+
+  <section aria-label="송금 안전장치" style="margin: 12px 20px 0; background: #FFFFFF; border-radius: 16px; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; line-height: 1.6">
+    <div style="display: flex; gap: 10px"><span style="flex-shrink: 0; width: 22px; height: 22px; border-radius: 11px; background: #E8EBFC; color: #2B3AB0; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">1</span><span><b>송금 전까지는</b> 둘 중 누구나 취소할 수 있어요.</span></div>
+    <div style="display: flex; gap: 10px"><span style="flex-shrink: 0; width: 22px; height: 22px; border-radius: 11px; background: #E8EBFC; color: #2B3AB0; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span><span>서명해도 <b>돈이 들어오기 전까지</b>는 갚을 의무가 생기지 않아요.</span></div>
+    <div style="display: flex; gap: 10px"><span style="flex-shrink: 0; width: 22px; height: 22px; border-radius: 11px; background: #E8EBFC; color: #2B3AB0; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span><span>박도윤님 화면에는 <b>빌려주는 쪽 질문</b>이 따로 떠요.</span></div>
+  </section>
+
+  <div style="flex-grow: 1"></div>
+  <div style="padding: 12px 20px 24px; background: #FFFFFF; border-top: 1px solid #E6E8EF; display: flex; flex-direction: column; gap: 8px">
+    <a href="S11-sign.dc.html" style="display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 16px; background: #3D4FD6; color: #FFFFFF; font-size: 17px; font-weight: 700; text-decoration: none">확인했어요 · 서명하기</a>
+    <a href="S09-deal-ended.dc.html" style="display: flex; align-items: center; justify-content: center; height: 44px; font-size: 14px; color: #5B6070; text-decoration: none">약속 취소</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:1240}}">
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+
+
+</body></html>

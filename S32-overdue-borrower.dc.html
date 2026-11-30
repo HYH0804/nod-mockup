@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>연체 안내 (빌린 사람)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D4FD6}a:hover{color:#2B3AB0}
+</style>
+</helmet>
+<div style="width: 390px; height: 1040px; box-sizing: border-box; background: #F5F6FA; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column">
+  <header style="display: flex; align-items: center; height: 56px; padding: 0 8px; background: #FFFFFF">
+    <a href="S16-ledger.dc.html" aria-label="뒤로" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14161F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <div style="font-size: 16px; font-weight: 700">박도윤님과의 약속</div>
+  </header>
+
+  <section style="background: #FFFFFF; padding: 8px 20px 20px">
+    <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #5B6070">
+      <span style="font-size: 12px; font-weight: 700; color: #C2410C; background: #FDEBDD; border-radius: 999px; padding: 3px 10px">연체 2일</span>
+      빌린 사람 · 이하린의 화면
+    </div>
+    <h1 style="margin: 12px 0 0; font-size: 21px; line-height: 1.45; font-weight: 700">2회차 100,000원이<br>아직 확인되지 않았어요</h1>
+    <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070">기한 2027.02.28 · 남은 돈 200,000원<br>박도윤님에게도 같은 알림이 갔어요</div>
+  </section>
+
+  <section aria-label="특약 안내" style="margin: 12px 20px 0; background: #FFF7ED; border-radius: 16px; padding: 14px 16px; color: #9A3412">
+    <div style="font-size: 14px; font-weight: 700">약정서 특약 · 기한이익 상실</div>
+    <div style="margin-top: 6px; font-size: 13px; line-height: 1.6">1회차를 제때 갚아서 <b>2번 연달아</b> 늦는 일은 생기지 않아요. 3회차(03.31)가 마지막이라 앞당겨 갚을 돈도 없어요.<br>대신 늦어진 2회차에는 약정한 <b>지연손해금(연 5%)</b>이 붙어요 · 지금까지 27원</div>
+  </section>
+
+  <section aria-label="할 수 있는 것" style="margin: 12px 20px 0; background: #FFFFFF; border-radius: 16px; padding: 6px 18px">
+    <a href="S29-pay.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #E6E8EF; text-decoration: none; color: inherit">
+      <span style="width: 36px; height: 36px; border-radius: 18px; background: #3D4FD6; color: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 15px; font-weight: 700">₩</span>
+      <div style="flex-grow: 1"><div style="font-size: 15px; font-weight: 500">지금 갚기</div><div style="font-size: 12px; line-height: 1.5; color: #5B6070; margin-top: 2px">일부만 보내도 원장에 부분 상환으로 남아요</div></div>
+      <span style="color: #5B6070">›</span>
+    </a>
+    <a href="S22-change-write.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #E6E8EF; text-decoration: none; color: inherit">
+      <span style="width: 36px; height: 36px; border-radius: 18px; background: #E8EBFC; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3D4FD6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg>
+      </span>
+      <div style="flex-grow: 1"><div style="font-size: 15px; font-weight: 500">일정 바꾸기 요청</div><div style="font-size: 12px; line-height: 1.5; color: #5B6070; margin-top: 2px">박도윤님이 수락하면 새 일정으로 바뀌고 연체가 풀려요</div></div>
+      <span style="color: #5B6070">›</span>
+    </a>
+    <div style="display: flex; align-items: center; gap: 12px; padding: 14px 0">
+      <span style="width: 36px; height: 36px; border-radius: 18px; background: #F0F1F5; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#14161F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"></path></svg>
+      </span>
+      <div style="flex-grow: 1"><div style="font-size: 15px; font-weight: 500">사정 알리기</div><div style="font-size: 12px; line-height: 1.5; color: #5B6070; margin-top: 2px">조건은 그대로 두고 언제 갚을지만 알려요</div></div>
+      <span style="color: #5B6070">›</span>
+    </div>
+  </section>
+
+  <section aria-label="상태" style="margin: 12px 20px 0; background: #FFFFFF; border-radius: 16px; padding: 14px 18px">
+    <div style="font-size: 14px; font-weight: 700">연체는 이렇게 풀려요</div>
+    <ul style="list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.5">
+      <li style="display: flex; gap: 8px"><span aria-hidden="true" style="color: #3D4FD6; font-weight: 700">1</span><span>100,000원이 모두 확인되면 → 정상</span></li>
+      <li style="display: flex; gap: 8px"><span aria-hidden="true" style="color: #3D4FD6; font-weight: 700">2</span><span>새 일정에 둘 다 서명하면 → 정상</span></li>
+      <li style="display: flex; gap: 8px"><span aria-hidden="true" style="color: #3D4FD6; font-weight: 700">3</span><span>그 전까지는 둘 다 보는 원장에 '연체'로 남아요</span></li>
+    </ul>
+  </section>
+
+  <div style="margin: 12px 20px 0; font-size: 12px; line-height: 1.6; color: #5B6070">NOD가 따로 붙이는 연체 수수료는 없어요. 지연손해금처럼 약정서에 적힌 조건만 계산해요.</div>
+
+  <div style="flex-grow: 1"></div>
+  <div style="padding: 12px 20px 24px; background: #FFFFFF; border-top: 1px solid #E6E8EF; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+    <a href="S22-change-write.dc.html" style="display: flex; align-items: center; justify-content: center; height: 52px; border: 1px solid #D5D8E2; border-radius: 14px; background: #FFFFFF; font-size: 15px; color: #14161F; text-decoration: none">일정 바꾸기</a>
+    <a href="S29-pay.dc.html" style="display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 14px; background: #3D4FD6; font-size: 15px; font-weight: 700; color: #FFFFFF; text-decoration: none">지금 갚기</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

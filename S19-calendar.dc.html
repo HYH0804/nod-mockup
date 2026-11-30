@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<title>상환 캘린더</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D4FD6}a:hover{color:#2B3AB0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F6FA; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column">
+  <header style="display: flex; align-items: center; height: 56px; padding: 0 8px; background: #FFFFFF">
+    <a href="S03-home.dc.html" aria-label="뒤로" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14161F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <div style="font-size: 16px; font-weight: 700">상환 캘린더</div>
+    <a href="S20-alarm.dc.html" style="margin-left: auto; padding-right: 12px; font-size: 13px; text-decoration: none">알림 설정</a>
+  </header>
+
+  <section style="background: #FFFFFF; padding: 4px 20px 16px">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <button aria-label="이전 달" style="width: 36px; height: 36px; border: none; background: transparent; font-size: 18px; color: #5B6070">‹</button>
+      <div style="font-size: 17px; font-weight: 700">2026년 12월</div>
+      <button aria-label="다음 달" style="width: 36px; height: 36px; border: none; background: transparent; font-size: 18px; color: #5B6070">›</button>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px">
+      <div style="background: #E8EBFC; border-radius: 12px; padding: 10px 12px"><div style="font-size: 12px; color: #2B3AB0">이번 달 받을 돈</div><div style="font-size: 17px; font-weight: 700; margin-top: 2px">50,000원</div></div>
+      <div style="background: #FDEBDD; border-radius: 12px; padding: 10px 12px"><div style="font-size: 12px; color: #9A3412">이번 달 갚을 돈</div><div style="font-size: 17px; font-weight: 700; margin-top: 2px">50,000원</div></div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin-top: 14px; text-align: center; font-size: 12px; color: #5B6070">
+      <span style="color: #C2410C">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin-top: 6px">
+      <span></span>
+      <span></span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #14161F">1</span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #14161F">2</span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #14161F">3</span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #14161F">4</span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #14161F">5</span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #C2410C">6</span>
+      <span style="height: 42px; border-radius: 10px; background: #E8EBFC; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #14161F">7<span style="width: 6px; height: 6px; border-radius: 3px; background: #3D4FD6"></span></span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #14161F">8</span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #14161F">9</span>
+      <span style="height: 42px; border-radius: 10px; background: #FDEBDD; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #14161F">10<span style="width: 6px; height: 6px; border-radius: 3px; background: #C2410C"></span></span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #14161F">11</span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #14161F">12</span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #C2410C">13</span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #14161F">14</span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #14161F">15</span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #14161F">16</span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #14161F">17</span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #14161F">18</span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #14161F">19</span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #C2410C">20</span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #14161F">21</span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #14161F">22</span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #14161F">23</span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #14161F">24</span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #14161F">25<span style="font-size: 9px; line-height: 1; color: #5B6070">월급</span></span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #14161F">26</span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #C2410C">27</span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #14161F">28</span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #14161F">29</span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #14161F">30</span>
+      <span style="height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 14px; color: #14161F">31</span>
+      <span></span>
+      <span></span>
+    </div>
+  </section>
+
+  <section aria-label="12월 일정" style="margin: 12px 20px 0; background: #FFFFFF; border-radius: 16px; padding: 4px 16px">
+    <a href="S31-overdue.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #E6E8EF; text-decoration: none; color: inherit">
+      <span style="width: 40px; text-align: center; font-size: 13px; font-weight: 700">12.07<br><span style="font-size: 11px; font-weight: 400; color: #5B6070">월</span></span>
+      <div style="flex-grow: 1"><div style="font-size: 14px">최민재 · 3회차 받기</div><div style="font-size: 12px; color: #9A3412">2회차 미납 20,000원도 함께 확인</div></div>
+      <span style="font-size: 14px; font-weight: 700; color: #2B3AB0">+50,000</span>
+    </a>
+    <a href="S16-ledger.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #E6E8EF; text-decoration: none; color: inherit">
+      <span style="width: 40px; text-align: center; font-size: 13px; font-weight: 700">12.10<br><span style="font-size: 11px; font-weight: 400; color: #5B6070">목</span></span>
+      <div style="flex-grow: 1"><div style="font-size: 14px">정유나 · 한 번에 갚기</div><div style="font-size: 12px; color: #5B6070">D-21 · 알림 D-3, D-1, 당일</div></div>
+      <span style="font-size: 14px; font-weight: 700; color: #C2410C">−50,000</span>
+    </a>
+    <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0">
+      <span style="width: 40px; text-align: center; font-size: 13px; font-weight: 700">12.25<br><span style="font-size: 11px; font-weight: 400; color: #5B6070">금</span></span>
+      <div style="flex-grow: 1"><div style="font-size: 14px">내 월급날</div><div style="font-size: 12px; color: #5B6070">새 약속에서 상환일 추천에 써요</div></div>
+    </div>
+  </section>
+
+  <div style="flex-grow: 1"></div>
+  <div style="padding: 12px 20px 24px; font-size: 12px; line-height: 1.6; color: #5B6070; text-align: center">박도윤의 화면 · 받을 돈과 갚을 돈을 한 달에</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:844}}">
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+
+
+</body></html>

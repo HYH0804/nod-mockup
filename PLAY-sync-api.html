@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<title>NOD 두 폰 + 서버 흐름 · 눌러서 진행</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#E9EBF2;font-family:'Noto Sans KR',system-ui,sans-serif;color:#14161F}
+header{height:60px;display:flex;align-items:center;gap:12px;padding:0 20px;background:#FFF;border-bottom:1px solid #E6E8EF}
+.logo{font-weight:700;font-size:15px;white-space:nowrap}
+.chips{display:flex;gap:4px;flex-wrap:nowrap;overflow:auto;flex:1;justify-content:center}
+.chip{border:1px solid #D5D8E2;background:#FFF;border-radius:999px;padding:6px 12px;font-size:12px;color:#5B6070;cursor:pointer;white-space:nowrap;font-family:inherit}
+.chip.on{background:#3D4FD6;border-color:#3D4FD6;color:#FFF;font-weight:700}
+.chip.done{color:#2B3AB0;border-color:#C9CEF5}
+.btn{border:1px solid #D5D8E2;background:#FFF;border-radius:10px;height:36px;padding:0 12px;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.btn:disabled{opacity:.4;cursor:default}
+main{display:flex;justify-content:center;align-items:flex-start;gap:22px;padding:18px 20px 0}
+.side{display:flex;flex-direction:column;align-items:center;gap:8px}
+.who{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.who small{font-weight:400;color:#5B6070;font-size:12px}
+.turn{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:#F0F1F5;color:#8A8FA0}
+.turn.on{background:#FFF1E6;color:#C2410C}
+.phone{position:relative;border:3px solid #14161F;border-radius:34px;overflow:hidden;background:#F5F6FA;transition:border-color .2s,box-shadow .2s}
+.phone.on{border-color:#3D4FD6;box-shadow:0 0 0 5px rgba(61,79,214,.18)}
+.phone iframe{border:0;width:390px;height:844px;transform-origin:0 0;display:block;background:#F5F6FA}
+.toast{position:absolute;left:10px;right:10px;top:10px;background:rgba(20,22,31,.92);color:#FFF;border-radius:16px;padding:10px 12px;font-size:12.5px;line-height:1.5;display:flex;gap:8px;align-items:flex-start;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer;transform:translateY(-130%);transition:transform .35s}
+.toast.show{transform:translateY(0)}
+.toast b{display:block;font-size:11px;color:#AEB4FF;font-weight:700}
+.toast .go{margin-top:4px;font-size:11.5px;font-weight:700;color:#FDE68A}
+.toast.tap{outline:3px solid #F59E0B;outline-offset:2px}
+.toast .ic{width:22px;height:22px;border-radius:6px;background:#3D4FD6;flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.todo{min-height:58px;width:100%;display:flex;flex-direction:column;gap:5px;align-items:center}
+.todo .lab{font-size:11px;color:#8A8FA0}
+.todo button{border:1px solid #F59E0B;background:#FFF8EC;color:#9A3412;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:500;cursor:pointer;font-family:inherit}
+.todo .idle{font-size:12.5px;color:#8A8FA0}
+.mid{width:220px;display:flex;flex-direction:column;gap:12px;padding-top:36px}
+.card{background:#FFF;border:1px solid #D5D8E2;border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.6}
+.card h4{margin:0 0 6px;font-size:12px;color:#5B6070}
+.log div{padding:4px 0;border-top:1px solid #F0F1F5}
+.log div:first-of-type{border-top:0;font-weight:500;color:#14161F}
+.log div{color:#8A8FA0}
+.skip{border:2px solid #3D4FD6}
+.skip button{display:block;width:100%;margin-top:8px;height:40px;border-radius:10px;border:0;background:#3D4FD6;color:#FFF;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
+.skip button.sub{background:#F0F1F5;color:#14161F}
+.help{font-size:11.5px;color:#8A8FA0;line-height:1.6}
+.sig .hop{display:flex;gap:6px;align-items:flex-start;padding:5px 0;border-top:1px solid #F0F1F5}
+.sig .hop:first-of-type{border-top:0}
+.sig .n{flex:none;font-size:10.5px;font-weight:700;border-radius:6px;padding:1px 6px;background:#E8EBFF;color:#2B3AB0}
+.sig .n.drop{background:#F0F1F5;color:#8A8FA0}
+.sig .n.fcm{background:#FFF1E6;color:#C2410C}
+.sig .x{color:#8A8FA0;text-decoration:line-through}
+.sig code{font-size:11px;background:#F5F6FA;border-radius:4px;padding:0 3px}
+
+.apiwrap{width:440px;flex:none;height:calc(100vh - 78px);display:flex;flex-direction:column;background:#FFF;border:1px solid #D5D8E2;border-radius:14px;overflow:hidden}
+.aph{padding:10px 12px 8px;border-bottom:1px solid #E6E8EF}
+.aph .r1{display:flex;align-items:center;gap:8px}
+.aph h3{margin:0;font-size:13.5px;flex:1}
+.aph label{font-size:11.5px;color:#5B6070;display:flex;gap:4px;align-items:center;cursor:pointer}
+.aph .btn{height:26px;font-size:11.5px;padding:0 8px;border-radius:7px}
+.aph .lg{display:flex;flex-wrap:wrap;gap:3px;margin-top:7px}
+.aph .hp{font-size:11px;color:#8A8FA0;margin-top:6px;line-height:1.5}
+#srvst{padding:6px 12px;font-size:11.5px;background:#F5F6FA;border-bottom:1px solid #E6E8EF;color:#5B6070}
+#srvst b{color:#7C3AED}
+#flows{flex:1;overflow:auto;padding:8px 8px 40px}
+.fg{border:1px solid #E6E8EF;border-radius:10px;margin-bottom:6px;background:#FFF}
+.fg.new{border-color:#3D4FD6;box-shadow:0 0 0 3px rgba(61,79,214,.12)}
+.fh{display:flex;align-items:center;gap:5px;padding:7px 8px;cursor:pointer;font-size:12px}
+.fh .no{color:#8A8FA0;font-size:10.5px;min-width:22px}
+.fh .lb{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fh .mn{font-weight:400;color:#8A8FA0}
+.fh .cnt{font-size:10.5px;color:#8A8FA0;white-space:nowrap}
+.tag{font-size:10px;font-weight:700;border-radius:5px;padding:1px 5px;white-space:nowrap}
+.t1{background:#E8EBFF;color:#2B3AB0}.t2{background:#E6F6EF;color:#0E7A55}.t3{background:#FFF4D6;color:#8A5A00}.t4{background:#F0F1F5;color:#5B6070}.t5{background:#F3E8FF;color:#6B21A8}
+.a{font-size:10.5px;font-weight:700;border:1px solid;border-radius:5px;padding:0 4px;white-space:nowrap}
+.fb{padding:0 8px 8px}
+.fg.closed .fb{display:none}
+.fg.mini .fh{cursor:default}
+.si{opacity:0;animation:si .25s forwards}
+@keyframes si{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.stp{display:flex;align-items:center;gap:4px;padding:4px 2px;border-top:1px solid #F0F1F5;font-size:11.5px}
+.stp.has{cursor:pointer}.stp.has:hover{background:#F7F8FC}
+.stp.dim{opacity:.5}
+.stp.note{color:#5B6070;font-size:11px;padding-left:8px;border-left:2px solid #E6E8EF;margin:3px 0;border-top:0;line-height:1.5}
+.stp .ar{color:#8A8FA0;font-size:10px}
+.stp .tt{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:Consolas,monospace;font-size:11px}
+.stp.open .tt{white-space:normal}
+.stp .bd{font-size:10px}
+.kd{font-size:9.5px;font-weight:700;border-radius:4px;padding:0 4px;white-space:nowrap;background:#F0F1F5;color:#5B6070}
+.kd.http{background:#E8EBFF;color:#2B3AB0}.kd.gw{background:#F0F1F5;color:#5B6070}.kd.ok{background:#E6F6EF;color:#0E7A55}.kd.err{background:#FDECEC;color:#B42318}
+.kd.db{background:#F3E8FF;color:#6B21A8}.kd.feign{background:#E0F2FE;color:#075985}.kd.kf{background:#14161F;color:#FFF}.kd.ws{background:#E8EBFF;color:#3D4FD6}.kd.fcm{background:#FFF1E6;color:#C2410C}.kd.scr{background:#FEF3C7;color:#92400E}
+.fb pre{margin:2px 0 6px;padding:8px;background:#14161F;color:#E6E8EF;border-radius:8px;font-size:10.5px;line-height:1.5;white-space:pre-wrap;word-break:break-all;font-family:Consolas,monospace}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">NOD 두 폰 + 서버 흐름</div>
+  <nav class="chips" id="chips"></nav>
+  <button class="btn" id="undo">← 되돌리기</button>
+  <button class="btn" id="reset">처음부터</button>
+</header>
+<main>
+  <section class="side">
+    <div class="who">박도윤 <small>빌려주는 사람</small> <span class="turn" id="turnL">기다리는 중</span></div>
+    <div class="phone" id="phoneL"><iframe id="fL" title="박도윤 화면"></iframe><div class="toast" id="toastL"></div></div>
+    <div class="todo" id="todoL"></div>
+  </section>
+  <section class="mid">
+    <div class="card skip" id="skip" hidden></div>
+    <div class="card log"><h4>방금 일어난 일</h4><div id="log"></div></div>
+    <div class="card sig" id="sig"><h4>신호가 간 길 · B안</h4><div class="help">상대 폰이 바뀌는 버튼을 누르면 여기에 보여요.<br>서버는 늘 웹소켓 + FCM 둘 다 보내요. 앱이 앞에 있으면 웹소켓으로 처리하고 FCM은 무시해요. 뒤로 가면 앱이 웹소켓을 끊어서 FCM 알림창만 떠요.</div></div>
+    <div class="help">화면 안 버튼을 직접 누르면 돼요. 상대에게 영향이 가는 버튼은 노란 테두리로 보이고, 누르면 상대 폰도 같이 바뀌어요.<br>그 밖의 버튼은 그 폰만 이동해요.</div>
+  </section>
+  <section class="side">
+    <div class="who">이하린 <small>빌리는 사람</small> <span class="turn" id="turnB">기다리는 중</span></div>
+    <div class="phone" id="phoneB"><iframe id="fB" title="이하린 화면"></iframe><div class="toast" id="toastB"></div></div>
+    <div class="todo" id="todoB"></div>
+  </section>
+  <section class="apiwrap">
+    <div class="aph">
+      <div class="r1"><h3>서버 흐름 · 요청 → 응답</h3><label><input type="checkbox" id="auto" checked>새 흐름만 펼치기</label><button class="btn" id="fclear">지우기</button></div>
+      <div class="lg" id="legend"></div>
+      <div class="hp">버튼을 누르거나 화면이 열리면 그때 나가는 요청이 쌓여요. 줄을 누르면 헤더 · 본문 · SQL이 펼쳐져요. ✅ 확정 · 🟡 설계 기준(NOD_API_레퍼런스.md)</div>
+    </div>
+    <div id="srvst"></div>
+    <div id="flows"></div>
+  </section>
+</main>
+<script>
+// ---------- 화면 파일 ----------
+const FILES = ['S00-login','S00b-unlock','S01-verify','S01b-pin','S02-account','S03-home','S03b-home-borrower','S04-method','S04b-invite-sent','S05-qr-show','S06-qr-scan','S06b-invite-in','S07-terms','S07b-offer-in','S07c-counter-in','S08-negotiate','S09-deal-ended','S10-safety','S10b-safety-borrower','S11-sign','S12-doc','S13-signpad','S14-signed','S15-done','S15b-money-in','S16-ledger','S16b-ledger-partial','S17-check','S17b-check-r2','S18-receipt','S19-calendar','S20-alarm','S21-remind','S22-change-write','S23-change','S24-change-thread','S25-change-reject','S26-change-rejected','S27-change-done','S28-mark-paid','S28b-sent-outside','S29-pay','S30-pay-done','S31-overdue','S31b-overdue-lender','S32-overdue-borrower','S33-paid','S35-evidence-agent','S40-inbox','S40b-inbox-borrower'];
+const code = src => (src.split('#')[0].match(/^S\d+[a-z]?/) || [''])[0];   // 'S03b-home…' → 'S03b'
+const F = {}; FILES.forEach(f => F[code(f)] = f + '.dc.html');
+const NAME = {L:'박도윤', B:'이하린'};
+const HOME = {L:'S17', B:'S16'};               // 약속 상세: 빌려준 사람은 S17, 빌린 사람은 S16
+const ALIAS = {L:{S16:'S17', S03b:'S03', S15b:'S15', S07b:'S07c', S40b:'S40', S32:'S31b', S10b:'S10', S28b:'S28', S06b:'S04b'}, B:{S04b:'S06b', S10:'S10b', S17:'S16', S28:'S16', S03:'S03b', S15:'S15b', S07:'S07b', S40:'S40b', S31b:'S32'}};  // 상대 시점 화면으로 가는 링크는 내 시점 화면으로
+
+// ---------- 장(chapter) ----------
+const CH = [
+  {id:'join',    t:'가입',      L:'S00', B:'S00'},
+  {id:'connect', t:'연결·협상', L:'S03', B:'S03b'},
+  {id:'sign',    t:'서명',      L:'S10', B:'S10b'},
+  {id:'send',    t:'대여 송금', L:'S15', B:'S14'},
+  {id:'repay',   t:'상환',      L:'S03', B:'S03b', toast:{B:'1회차 100,000원을 앱으로 보냈어요'}, log:'⏩ 2027.01.31 · 1회차는 앱으로 갚음 → 두 사람 모두 홈에서 시작'},
+  {id:'change',  t:'약속 변경', L:'S03', B:'S03b', log:'⏩ 이하린이 약속을 바꾸고 싶어요 → 홈에서 시작'},
+  // 알림 장면: toast 값이 [문구, 누르면 갈 화면]이면 눌러야 사라지는 알림
+  {id:'alarm',   t:'기한 알림', L:'S03', B:'S03b', toast:{B:['2회차까지 3일 남았어요 · 02.28 · 박도윤님께 100,000원', 'S16']}, log:'⏩ 2027.02.25 09:00 · 2회차 D-3 알림', skip:['d1']},
+  {id:'d1', parent:'alarm', t:'D-1', L:'S03', B:'S21', log:'⏩ 02.27 09:00 · D-1 · 이하린 잠금화면에 알림 2개', skip:['d0']},
+  {id:'d0', parent:'alarm', t:'당일', L:'S03', B:'S03b', toast:{B:['오늘 2회차 갚는 날이에요 · 박도윤님께 100,000원', 'S29'], L:['오늘 이하린님 2회차 받는 날이에요 · 들어오면 바로 알려 드려요', 'S03']}, log:'⏩ 02.28 09:00 · 2회차 당일 알림', skip:['overdue']},
+  {id:'overdue', t:'연체',      L:'S03', B:'S03b', toast:{B:['2회차 100,000원이 아직 확인되지 않았어요 · 연체 2일', 'S32'], L:['이하린님 2회차가 아직 안 들어왔어요 · 연체 2일', 'S31b']}, log:'⏩ 03.02 09:00 · 기한이 지나도 2회차가 안 들어옴 → 두 사람에게 연체 알림'},
+  {id:'paid',    t:'완납',      L:'S33', B:'S33', log:'⏩ 2027.03.31 · 3회차까지 모두 갚음'},
+];
+const AFTER = ['change','alarm','d1','d0','overdue'];
+const keepCh = ch => ch === 'repay' && AFTER.includes(st.ch) ? st.ch : ch;
+const PAGE_CH = p => {
+  const n = +p.slice(1,3);
+  if (n <= 2) return 'join';
+  if (n >= 4 && n <= 9) return 'connect';
+  if (n >= 10 && n <= 14) return 'sign';
+  if (n === 15) return 'send';
+  if (n >= 22 && n <= 27) return 'change';
+  if (n === 31 || n === 32 || n === 35) return 'overdue';
+  if (n === 21) return 'd1';
+  if (n === 40) return null;
+  if (n === 33) return 'paid';
+  if (n === 3) return null;
+  return 'repay';
+};
+
+// ---------- 규칙: 누가(s) 어느 화면(at)에서 무엇(href|text)을 누르면 → 양쪽(go) ----------
+// go 값: 'S06' / 'S06#s6-wait' / 'self'(누른 링크) / 'home'(내 약속 화면) · 키: L, B, self, other
+const R = [
+  // ① 연결
+  {s:'L', at:'S03', href:'S04-method.dc.html', ch:['connect','join'], hint:'차용증 쓰기'},
+  {s:'L', at:'S04', href:'S05-qr-show.dc.html', hint:'만나서 연결 (QR)', go:{self:'S05', other:'S06'}, log:'박도윤이 QR을 띄움 → 이하린이 카메라로 찍음'},
+  {s:'B', at:'S06', href:'#s6-wait', hint:'맞아요 (박도윤님 확인)', go:{B:'S06#s6-wait'}, toast:{L:'이하린님이 연결을 확인했어요. 박도윤님 확인을 기다리고 있어요'}, log:'이하린이 상대가 박도윤인지 확인'},
+  {s:'L', at:'S05', href:'S07-terms.dc.html', need:{B:'S06#s6-wait'}, hint:'맞아요 · 조건 쓰기', go:{L:'S07', B:'S06#s6-wait'}, log:'연결 완료 → 박도윤이 조건을 씀'},
+  {s:'L', at:'S04', href:'S04b-invite-sent.dc.html', hint:'떨어져서 · 앱으로 초대 보내기', go:{L:'S04b', B:'S03b'}, toast:{B:['박도윤님이 차용증 쓰기를 요청했어요. 이하린님 수락을 기다리고 있어요', 'S06b']}, log:'박도윤이 이하린(이름·번호 입력)에게 앱 초대 → 이하린 폰에 알림'},
+  {s:'B', at:'S06b', href:'#s6b-wait', hint:'수락하고 연결하기', go:{B:'S06b#s6b-wait', L:'S04b#s4b-accepted'}, toast:{L:'이하린님이 초대를 수락했어요. 박도윤님 첫 조건을 기다리고 있어요'}, log:'이하린 수락 → 서버가 입력값 ↔ 본인인증 정보 대조 통과'},
+  {s:'L', at:'S04b', href:'S07-terms.dc.html', need:{B:'S06b#s6b-wait'}, hint:'조건 쓰러 가기', go:{L:'S07', B:'S06b#s6b-wait'}, log:'원격 연결 완료 → 박도윤이 조건을 씀'},
+  // ② 협상 · 1차(박도윤 S7) → 이하린 S7b → 2차 역제안 → 박도윤 S7c → 3차 → 이하린 S8 → …
+  {s:'L', at:'S07', href:'#s7-wait', hint:'이하린님에게 제안 보내기', go:{L:'S07#s7-wait', B:'S07b'}, toast:{B:'박도윤님이 조건을 보냈어요. 이하린님 답을 기다리고 있어요'}, log:'박도윤이 1차 조건 제안 → 이하린 폰(S7b)에 도착'},
+  {s:'L', at:'S07', href:'S10-safety.dc.html', go:{L:'S10', B:'S10'}},
+  {s:'L', at:'S07', href:'S08-negotiate.dc.html', go:{L:'S07c', B:'S07b#s7b-wait'}},
+  {s:'L', at:'S07', href:'S09-deal-ended.dc.html', go:{L:'S09', B:'S09'}},
+  // 이하린이 1차를 받음 (S7b)
+  {s:'B', at:'S07b', href:'#s7b-counter', hintAt:'', hint:'역제안', go:{B:'#s7b-counter'}},
+  {s:'B', at:'S07b', href:'#s7b-counter-cancel', go:{B:'S07b'}},
+  {s:'B', at:'S07b', href:'#s7b-send', hintAt:'s7b-counter', hint:'2차 역제안 보내기', go:{B:'S07b#s7b-wait', L:'S07c'}, toast:{L:'이하린님이 조건을 보냈어요. 박도윤님 답을 기다리고 있어요'}, log:'이하린이 2차 역제안(2회→3회, 날짜 바꿈) → 박도윤 폰(S7c)에 도착'},
+  {s:'B', at:'S07b', href:'S10-safety.dc.html', hintAt:'', hint:'이 조건으로 합의', go:{L:'S10', B:'S10'}, toast:{L:'이하린님이 조건에 합의했어요. 박도윤님 서명을 기다리고 있어요'}, log:'이하린이 1차 조건에 합의 → 두 사람 모두 서명 전 확인'},
+  {s:'B', at:'S07b', href:'S09-deal-ended.dc.html', go:{L:'S09', B:'S09'}, toast:{L:'이하린님이 협상을 끝냈어요'}, log:'이하린이 협상을 끝냄'},
+  // 박도윤이 2차 역제안을 받음 (S7c)
+  {s:'L', at:'S07c', href:'#s7c-counter', hintAt:'', hint:'역제안', go:{L:'#s7c-counter'}},
+  {s:'L', at:'S07c', href:'#s7c-counter-cancel', go:{L:'S07c'}},
+  {s:'L', at:'S07c', href:'#s7c-send', hintAt:'s7c-counter', hint:'3차 제안 보내기', go:{L:'S07c#s7c-wait', B:'S08'}, toast:{B:'박도윤님이 조건을 보냈어요. 이하린님 답을 기다리고 있어요'}, log:'박도윤이 3차 제안(남은 돈 한 번에 청구 켬) → 이하린 폰(S8)에 도착'},
+  {s:'L', at:'S07c', href:'S10-safety.dc.html', hintAt:'', hint:'이 조건으로 합의', go:{L:'S10', B:'S10'}, toast:{B:'박도윤님이 조건에 합의했어요. 이하린님 서명을 기다리고 있어요'}, log:'박도윤이 2차 조건에 합의 → 두 사람 모두 서명 전 확인'},
+  {s:'L', at:'S07c', href:'S09-deal-ended.dc.html', go:{L:'S09', B:'S09'}, toast:{B:'박도윤님이 협상을 끝냈어요'}, log:'박도윤이 협상을 끝냄'},
+  // 이하린이 3차를 받음 (S8)
+  {s:'B', at:'S08', href:'S10-safety.dc.html', hintAt:'', hint:'이 조건으로 합의', go:{L:'S10', B:'S10'}, toast:{L:'이하린님이 조건에 합의했어요. 박도윤님 서명을 기다리고 있어요'}, log:'이하린이 3차 조건에 합의 → 두 사람 모두 서명 전 확인'},
+  {s:'B', at:'S08', href:'#s8-counter', hintAt:'', hint:'역제안', go:{B:'#s8-counter'}},
+  {s:'B', at:'S08', href:'#s8-counter-cancel', go:{B:'S08'}},
+  {s:'B', at:'S08', href:'#s8-wait', hintAt:'s8-counter', hint:'4차 역제안 보내기', go:{B:'S08#s8-wait', L:'S07c'}, toast:{L:'이하린님이 조건을 보냈어요. 박도윤님 답을 기다리고 있어요'}, log:'이하린이 4차 역제안(회차 금액 5만·10만·15만) → 박도윤 폰(S7c)에 다시 도착'},
+  {s:'B', at:'S08', href:'S09-deal-ended.dc.html', go:{L:'S09', B:'S09'}, toast:{L:'이하린님이 협상을 끝냈어요'}, log:'이하린이 협상을 끝냄'},
+  // ③ 서명 (각자 진행)
+  {s:'L', at:'S10', href:'S11-sign.dc.html', hint:'확인했어요 · 서명하기'},
+  {s:'B', at:'S10b', href:'S11-sign.dc.html', hint:'확인했어요 · 서명하기'},
+  {s:'*', at:'S11', href:'S12-doc.dc.html', hint:'원문 읽고 서명하기'},
+  {s:'*', at:'S12', href:'S13-signpad.dc.html', hint:'끝까지 읽었어요'},
+  // 두 번째로 서명하는 사람 → 둘 다 체결(S14) · 먼저 서명한 사람 → 서명 대기(S13#s13-wait)
+  {s:'L', at:'S13', href:'S14-signed.dc.html', need:{B:'S13#s13-wait'}, hint:'인증하고 서명 완료', go:{L:'S14', B:'S14'}, toast:{B:'차용증이 체결됐어요 · 두 분 모두 서명했어요'}, log:'박도윤 서명 완료 → 두 사람 서명 끝 → 체결'},
+  {s:'B', at:'S13', href:'S14-signed.dc.html', need:{L:'S13#s13-wait'}, hint:'인증하고 서명 완료', go:{L:'S14', B:'S14'}, toast:{L:'차용증이 체결됐어요 · 두 분 모두 서명했어요'}, log:'이하린 서명 완료 → 두 사람 서명 끝 → 체결'},
+  {s:'L', at:'S13', href:'S14-signed.dc.html', needNot:{B:'S13#s13-wait'}, hint:'인증하고 서명 완료', go:{L:'S13#s13-wait'}, toast:{B:'박도윤님이 서명했어요. 이하린님 서명을 기다리고 있어요'}, log:'박도윤 먼저 서명 → 계약은 "서명 중" · 이하린 서명 기다림'},
+  {s:'B', at:'S13', href:'S14-signed.dc.html', needNot:{L:'S13#s13-wait'}, hint:'인증하고 서명 완료', go:{B:'S13#s13-wait'}, toast:{L:'이하린님이 서명했어요. 박도윤님 서명을 기다리고 있어요'}, log:'이하린 먼저 서명 → 계약은 "서명 중" · 박도윤 서명 기다림'},
+  // ④ 대여 송금
+  {s:'L', at:'S14', href:'S15-done.dc.html', need:{B:['S14','S15b']}, hint:'다음 · 돈 보내기 단계', go:{L:'S15'}},
+  {s:'B', at:'S14', href:'S15-done.dc.html', hint:'다음 · 돈 받기 단계', go:{B:'S15b'}, log:'이하린은 돈 받기(S15b)에서 기다림'},
+  // 모의 은행 결과: 거절 → 체결로 되돌림 / 응답 없음 → 확인 중(재송금 막음) → 1분 뒤 조회로 성공
+  {s:'L', at:'S15', href:'#s15-fail', go:{L:'S15#s15-fail', B:'S15b'}, toast:{B:'박도윤님 송금이 은행에서 거절됐어요 · 돈은 안 나갔고 약정은 그대로예요'}, log:'모의 은행 거절 → 계약 "보내는 중" → "체결"로 되돌림 (돈 안 나감)'},
+  {s:'L', at:'S15', href:'#s15-checking', go:{L:'S15#s15-checking'}, log:'모의 은행 응답 없음 → 송금 "확인 중" · 다시 보내지 않고 1분마다 결과 조회'},
+  {s:'L', at:'S15', href:'#s15-checked', hintAt:'s15-checking', hint:'1분 뒤 · 은행 답 도착', once:true, consumes:'300,000원 보내기', scroll:'송금이 끝나면', go:{L:'S15', B:'S15b#s15b-got'}, toast:{B:'박도윤님이 300,000원을 보냈어요 · 대여 실행'}, log:'1분 뒤 은행 조회 → 성공 확인 → 대여 실행 완료', skip:['repay']},
+  {s:'L', at:'S15', text:'300,000원 보내기', except:'s15-checking', exceptMsg:'은행 결과를 확인하는 중이라 다시 보낼 수 없어요', once:true, hint:'300,000원 보내기', scroll:'송금이 끝나면', go:{B:'S15b#s15b-got'}, toast:{B:'박도윤님이 300,000원을 보냈어요 · 대여 실행'}, log:'박도윤 → 이하린 300,000원 송금 (교부까지 묶임)', skip:['repay']},
+  {s:'B', at:'S15b', href:'S03b-home-borrower.dc.html', hintAt:'s15b-got', hint:'홈으로', skip:['repay']},
+  {s:'L', at:'S15', href:'S16-ledger.dc.html', go:{L:'S03'}, skip:['repay']},
+  // ⑤ 상환 · 계약 뒤 모든 일은 홈의 약속 카드에서 시작
+  {s:'L', at:'S03', href:'S17-check.dc.html', ch:['repay'], hint:'이하린 · 상환 중 약속 열기'},
+  {s:'B', at:'S03b', href:'S16-ledger.dc.html', ch:['repay','change'], hint:'박도윤 · 약속 열기'},
+  // 2회차: 이하린이 다른 은행 앱으로 80,000원 → NOD에 알림 → 박도윤이 자기 입금 내역에서 확인해 넣음 → 남은 20,000원은 앱으로
+  {s:'B', at:'S16', href:'S28b-sent-outside.dc.html', ch:['repay'], hint:'따로 보낸 돈 알리기', log:'⏩ 2027.02.26 14:02 · 이하린이 다른 은행 앱으로 박도윤 계좌에 80,000원을 직접 보냄 → NOD에 알리러 감'},
+  {s:'B', at:'S28b', href:'#s28b-wait', once:true, hint:'박도윤님에게 알리기', go:{B:'S28b#s28b-wait'}, toast:{L:['이하린님이 따로 보냈다고 했어요. 박도윤님 확인을 기다리고 있어요', 'S28']}, log:'이하린이 따로 보낸 80,000원을 알림 → 박도윤에게 확인 요청 (아직 상환 기록 아님)'},
+  {s:'L', at:'S28', href:'#s28-done', once:true, hint:'2회차에 넣기', go:{L:'S28#s28-done'}, toast:{B:['박도윤님이 02.26 입금 80,000원을 2회차에 넣었어요 · 20,000원 남음', 'S16b']}, log:'02.26 19:30 · 박도윤이 자기 입금 내역에서 80,000원을 골라 2회차에 넣음 → 이하린 원장에 반영'},
+  {s:'L', at:'S28', href:'S16b-ledger-partial.dc.html', go:{B:'S16b'}},
+  {s:'B', at:'S16b', href:'S29-pay.dc.html', hint:'남은 20,000원 갚기'},
+  {s:'B', at:'S29', href:'S30-pay-done.dc.html', hint:'20,000원 보내기', go:{B:'S30'}, toast:{L:['이하린님이 2회차 남은 20,000원을 보냈어요 · 2회차 완납', 'S17b']}, log:'02.28 20:15 · 이하린이 남은 20,000원을 앱으로 송금 → 2회차 기한 안에 완납', skip:['change','overdue','paid']},
+  // ⑥ 변경
+  {s:'B', at:'S16', href:'S22-change-write.dc.html', ch:['change'], hint:'변경 요청'},
+  {s:'*', at:'S22', href:'S23-change.dc.html', hint:'제안 보내기', go:{self:'home', other:'S23'}, toastOther:'{me}님이 약속 변경을 제안했어요. {you}님 답을 기다리고 있어요', log:'{me}가 변경 제안 → {you} 폰에 도착'},
+  {s:'*', at:'S23', href:'S27-change-done.dc.html', hint:'수락', go:{L:'S27', B:'S27'}, toastOther:'{me}님이 변경을 수락했어요 · 바뀐 약속이 적용돼요', log:'{me}가 수락 → 변경 합의 완료'},
+  {s:'*', at:'S23', href:'S25-change-reject.dc.html', hint:'거절'},
+  {s:'*', at:'S23', href:'S22-change-write.dc.html', hint:'역제안'},
+  {s:'*', at:'S25', href:'S26-change-rejected.dc.html', hint:'거절 보내기', go:{self:'home', other:'S26'}, toastOther:'{me}님이 변경 요청을 거절했어요', log:'{me}가 거절 → {you}에게 이유 전달'},
+  {s:'*', at:'S27', href:'S16-ledger.dc.html', hint:'약속으로 돌아가기', go:{self:'home'}, skip:['alarm','paid']},
+  // ⑦ 연체
+  {s:'B', at:'S32', href:'S29-pay.dc.html', hint:'지금 갚기'},
+  {s:'B', at:'S32', href:'S22-change-write.dc.html', hint:'일정 바꾸기'},
+  {s:'L', at:'S31b', href:'#s31b-sent', hintAt:'', hint:'상환 요청 보내기', once:true, go:{L:'S31b#s31b-sent'}, toast:{B:['박도윤님이 상환을 요청했어요. 이하린님 상환을 기다리고 있어요', 'S32']}, log:'박도윤이 상환 요청 → 이하린 폰에 알림 (원장에 기록)'},
+  {s:'L', at:'S31b', href:'S28-mark-paid.dc.html', hint:'따로 받았으면 회차에 넣기'},
+  // ⑥ 기한 알림 · 잠금화면(S21)에서 알림 누르기
+  {s:'B', at:'S21', href:'S29-pay.dc.html', hint:'지금 갚기'},
+  {s:'B', at:'S21', href:'S16-ledger.dc.html', text:'약속 보기', hint:'약속 보기'},
+  {s:'B', at:'S21', href:'S22-change-write.dc.html', hint:'잔액 부족 → 약속 바꾸기'},
+  {s:'L', at:'S31', href:'S35-evidence-agent.dc.html', hint:'증거 묶음 · Agent'},
+];
+
+// ---------- 상태 ----------
+let st, hist = [], logs = [];
+const $ = id => document.getElementById(id);
+const fr = {L:$('fL'), B:$('fB')};
+const other = s => s === 'L' ? 'B' : 'L';
+const file = src => src.split('#')[0];
+const BOOT = Date.now();
+function resolve(v, side, clicked) {
+  if (v === 'self') v = clicked;
+  if (v === 'home') v = HOME[side];
+  if (!v) return null;
+  if (v.startsWith('#')) return file(st[side]) + v;
+  const [c, h] = v.split('#');
+  let k = code(c);
+  if (ALIAS[side][k]) k = ALIAS[side][k];
+  return F[k] + (h ? '#' + h : '');
+}
+const WAIT = ['s6-wait','s7-wait','s7b-wait','s7c-wait','s8-wait','s13-wait','s28b-wait'];
+const isAt = (k, v) => { const [c, h] = v.split('#'); return code(st[k]) === c && (!h || st[k].split('#')[1] === h); };
+function needOk(r) {
+  if (r.needNot && Object.keys(r.needNot).some(k => [].concat(r.needNot[k]).some(v => isAt(k, v)))) return false;
+  if (!r.need) return true;
+  return Object.keys(r.need).every(k => [].concat(r.need[k]).some(v => isAt(k, v)));
+}
+const hashOf = side => st[side].split('#')[1] || '';
+function baseRules(side) {
+  const c = code(st[side]);
+  return R.filter(r => (r.s === '*' || r.s === side) && r.at === c && (!r.ch || r.ch.includes(st.ch)));
+}
+function rulesFor(side) {
+  if (WAIT.includes(st[side].split('#')[1])) return [];
+  return baseRules(side).filter(r => needOk(r) && !(r.once && st.used.includes(R.indexOf(r))) && r.except !== hashOf(side));
+}
+
+// ---------- 화면 이동 ----------
+function setSide(side, src, force) {
+  const f = fr[side], cur = st[side];
+  st[side] = src;
+  if (!force && cur && file(cur) === file(src) && f.contentDocument) {
+    const h = src.split('#')[1];
+    const el = h && f.contentDocument.getElementById(h);
+    if (el) el.scrollIntoView({block:'start', behavior:'smooth'}); else f.contentWindow.scrollTo({top:0, behavior:'smooth'});
+    mark(side);
+  } else {
+    // 캐시된 옛 화면이 뜨지 않게, 페이지를 열 때마다 새로 받아옴 (?v=열린 시각)
+    const [p, h] = src.split('#');
+    f.src = p + '?v=' + BOOT + (h ? '#' + h : '');
+  }
+}
+function go(state, msg, toasts, via) {
+  hist.push(JSON.parse(JSON.stringify(st)));
+  const before = {L:st.L, B:st.B};
+  st.skip = state.skip || null;
+  if (state.ch) st.ch = state.ch;
+  ['L','B'].forEach(s => { if (state[s] && state[s] !== before[s]) setSide(s, state[s]); });
+  // 페이지를 새로 안 읽는 쪽도 차례가 바뀌었을 수 있으니 노란 표시를 다시 그림
+  ['L','B'].forEach(s => { if (file(st[s]) === file(before[s])) { mark(s); revealHint(s); } });
+  if (toasts) ['L','B'].forEach(s => toasts[s] && toast(s, toasts[s], via));
+  if (msg) addLog(msg);
+  render();
+}
+function applyRule(r, side, href) {
+  const g = r.go || {self: href};
+  const next = {};
+  for (const k in g) {
+    const tgt = k === 'self' ? side : k === 'other' ? other(side) : k;
+    next[tgt] = resolve(g[k], tgt, href);
+  }
+  const ts = Object.assign({}, r.toast || {});
+  if (r.toastOther) ts[other(side)] = r.toastOther.replace('{me}', NAME[side]).replace('{you}', NAME[other(side)]);
+  const msg = r.log && r.log.replace('{me}', NAME[side]).replace('{you}', NAME[other(side)]);
+  // 장 이동: 화면으로 판단
+  const nl = next.L || st.L, nb = next.B || st.B;
+  const ch = PAGE_CH(code(nl)) || PAGE_CH(code(nb)) || st.ch;
+  go({L:next.L, B:next.B, skip:r.skip || st.skip, ch: keepCh(ch)}, msg, ts, 'ws');
+  apiRule(r, side, href, clickLab);
+  if (ts[other(side)]) sigCard(other(side), r.at, 'ws');
+  if (r.consumes) st.used.push(R.findIndex(x => x.at === r.at && x.text === r.consumes));
+  if (r.once) { st.used.push(R.indexOf(r)); mark(side); render(); }
+  if (r.scroll) setTimeout(() => scrollToText(side, r.scroll), 50);
+}
+
+// ---------- iframe 안 클릭 가로채기 ----------
+function hook(side) {
+  const f = fr[side], d = f.contentDocument;
+  if (!d) return;
+  try {
+    const loc = f.contentWindow.location;
+    const name = loc.pathname.split('/').pop();
+    if (name && file(st[side]) !== name) st[side] = name + loc.hash;
+  } catch (e) {}
+  const css = d.createElement('style');
+  css.textContent = '.nod-hint{outline:3px solid #F59E0B!important;outline-offset:2px;animation:nodp 1.3s infinite;cursor:pointer}@keyframes nodp{50%{outline-color:rgba(245,158,11,.2)}}';
+  d.head.appendChild(css);
+  d.addEventListener('click', e => onClick(side, e), true);
+  mark(side);
+  render();
+  revealHint(side);
+  apiOpen(side);
+}
+// 노란 버튼이 폰 화면(844px) 밖 '다음 상태' 영역에 있으면, 화면을 잠깐 보여준 뒤 그 버튼까지 내려감
+function revealHint(side) {
+  const f = fr[side], at = st[side];
+  setTimeout(() => {
+    if (st[side] !== at) return;
+    const el = f.contentDocument && f.contentDocument.querySelector('.nod-hint');
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > f.contentWindow.innerHeight) el.scrollIntoView({block:'center', behavior:'smooth'});
+  }, 1200);
+}
+function textMatch(el, t) { return el && el.textContent.replace(/\s+/g,' ').trim() === t; }
+let clickLab = '';
+function onClick(side, e) {
+  const a = e.target.closest('a[href]');
+  const href = a && a.getAttribute('href');
+  clickLab = lbl(e);
+  // 지금 상태에서 막힌 버튼 (예: 송금 확인 중에 다시 보내기)
+  for (const r of baseRules(side)) {
+    if (!r.except || r.except !== hashOf(side)) continue;
+    let hit = r.href && href === r.href;
+    if (r.text) for (let el = e.target; el && el !== e.currentTarget.body; el = el.parentElement) if (textMatch(el, r.text)) { hit = true; break; }
+    if (hit) { e.preventDefault(); toast(side, r.exceptMsg); blockedFlow(side, clickLab); return; }
+  }
+  for (const r of rulesFor(side)) {
+    let hit = false;
+    if (r.href && href === r.href) hit = true;
+    if (r.text) for (let el = e.target; el && el !== e.currentTarget.body; el = el.parentElement) if (textMatch(el, r.text)) { hit = true; break; }
+    if (hit) { e.preventDefault(); applyRule(r, side, href); return; }
+  }
+  const blocked = baseRules(side).find(r => r.href && href === r.href && !rulesFor(side).includes(r));
+  if (blocked) { e.preventDefault(); toast(side, NAME[other(side)] + '님 차례가 먼저예요 · 상대 폰을 진행해 주세요'); notTurnFlow(side, clickLab); return; }
+  if (!href) return;
+  e.preventDefault();
+  if (href.startsWith('#')) { const from = st[side]; go({[side]: file(st[side]) + href, ch: st.ch, skip: st.skip}); localFlow(side, clickLab, from, st[side]); return; }
+  if (/\.html/.test(href)) {
+    const nxt = resolve(href, side);
+    const ch = PAGE_CH(code(nxt)) || st.ch;
+    const from = st[side];
+    go({[side]: nxt, ch: keepCh(ch), skip: st.skip}, NAME[side] + ' 화면만 이동 · ' + (a.textContent.trim() || code(nxt)));
+    if (!['S28'].includes(code(nxt))) localFlow(side, clickLab, from, nxt);
+  }
+}
+function hintEls(side) {
+  const d = fr[side].contentDocument; if (!d || !d.body) return [];
+  const out = [];
+  for (const r of rulesFor(side)) {
+    if (!r.hint) continue;
+    if (r.hintAt !== undefined && (st[side].split('#')[1] || '') !== r.hintAt) continue;   // 그 패널이 열렸을 때만 노란 표시
+    let els = [];
+    if (r.href) els = [...d.querySelectorAll('a[href="' + r.href + '"]')];
+    if (r.text) els = [...d.body.querySelectorAll('*')].filter(el => textMatch(el, r.text)).slice(-1);
+    out.push({r, els});
+  }
+  return out;
+}
+function mark(side) {
+  const d = fr[side].contentDocument; if (!d || !d.body) return;
+  d.querySelectorAll('.nod-hint').forEach(el => el.classList.remove('nod-hint'));
+  hintEls(side).forEach(h => h.els.forEach(el => el.classList.add('nod-hint')));
+}
+function scrollToText(side, t) {
+  const d = fr[side].contentDocument; if (!d) return;
+  const el = [...d.body.querySelectorAll('*')].reverse().find(x => x.children.length === 0 && x.textContent.includes(t));
+  if (el) el.scrollIntoView({block:'start', behavior:'smooth'});
+}
+
+// ---------- 신호 길 (B안: 늘 웹소켓 + FCM. 앞에 있으면 웹소켓 처리 · FCM 무시, 뒤로 가면 웹소켓 끊음) ----------
+const PERSONAL = ['S04','S04b','S05','S06','S06b'];   // 계약 번호가 생기기 전 연결 단계 → kind CONNECT
+function sigCard(to, at, kind) {
+  const el = $('sig'); if (!el) return;
+  const n = NAME[to];
+  if (kind === 'fcm') {
+    el.innerHTML = '<h4>신호가 간 길 · B안</h4>' +
+      '<div class="hop"><span class="n">보냄</span><span>notification 스케줄러 → ' + n + '<br>(기한 · 연체 알림, E3)</span></div>' +
+      '<div class="hop"><span class="n drop">①</span><span class="x">웹소켓</span><span>앱이 뒤에 있거나 꺼져 있어 연결 없음 (뒤로 갈 때 <code>deactivate()</code>)</span></div>' +
+      '<div class="hop"><span class="n fcm">② FCM</span><span>OS가 알림창 표시 → 누르면 <code>openFrom</code> → 그 화면으로 이동 → GET → 라우터</span></div>';
+    return;
+  }
+  const ver = st.srv ? st.srv.ver : 1;
+  const conn = PERSONAL.includes(at);
+  const kid = '42';
+  const url = '/contracts/42';
+  el.innerHTML = '<h4>신호가 간 길 · B안</h4>' +
+    '<div class="hop"><span class="n">보냄</span><span>notification → ' + n + ' · <code>{type, ' + kid + ', v' + ver + '}</code> 두 길로</span></div>' +
+    '<div class="hop"><span class="n">① 웹소켓</span><span><code>/user/queue/notify</code> (개인 길) 먼저 도착 → onSignal → 보는 화면이면 <code>GET ' + url + '</code> → v' + ver + '로 교체 → 라우터 → 화면 · 토스트</span></div>' +
+    '<div class="hop"><span class="n drop">② FCM</span><span>늦게 도착 → 웹소켓 연결 중(<code>stomp.connected</code>)이라 무시 · 앱이 앞에 있어 OS 알림창 안 뜸</span></div>';
+}
+
+// ---------- 서버 흐름 패널 (NOD_API_레퍼런스.md 기준 · ✅ 확정 · 🟡 설계 기준) ----------
+const UID = {L:1, B:2};
+const PHONE = {L:'010-****-5678', B:'010-****-1234'};
+const ACT = {L:['L앱','#3D4FD6'], B:['B앱','#0E9F6E'], SYS:['서버','#5B6070'], gw:['gateway','#5B6070'], contract:['contract','#7C3AED'], document:['document','#0891B2'], user:['user','#4D7C0F'], pay:['payment','#C2410C'], noti:['notification','#DB2777'], kafka:['Kafka','#14161F'], bank:['모의 오픈뱅킹 (바깥)','#475569'], mbank:['모의 은행 (바깥)','#64748B'], portone:['PortOne','#9333EA'], sched:['스케줄러','#A16207']};
+const J = o => JSON.stringify(o, null, 2);
+const S = () => st.srv;
+const newSrv = () => ({ver:0, status:null, method:null, seq:0, turn:null, agreed:null, signed:{L:false, B:false}, transfer:null, inst:null, chg:null, cid:4, overdue:false, idem:1, dep:false});
+const SCH2 = [{no:1, due:'2026-12-31', amount:150000}, {no:2, due:'2027-01-31', amount:150000}];
+const SCH3 = [{no:1, due:'2027-01-31', amount:100000}, {no:2, due:'2027-02-28', amount:100000}, {no:3, due:'2027-03-31', amount:100000}];
+const NEWSCH = [{no:2, due:'2027-03-31', amount:100000}, {no:3, due:'2027-04-30', amount:100000}];
+const NEWSCH2 = [{no:2, due:'2027-03-15', amount:100000}, {no:3, due:'2027-04-15', amount:100000}];
+const SCH4 = [{no:1, due:'2027-01-31', amount:50000}, {no:2, due:'2027-02-28', amount:100000}, {no:3, due:'2027-03-31', amount:150000}];
+const NOTE = {1:'', 2:'월급날이 말일이라 3번에 나눠서, 1월부터 갚을게요', 3:'3회 분할은 좋아요. 대신 2번 연달아 늦으면 남은 돈을 한 번에 받을게요.', 4:'첫 달은 이사 비용이 있어서 적게 갚고, 뒤로 갈수록 늘릴게요.'};
+// 목업 S07(1차) · S07b(2차) · S07c(3차) · S08(4차 예시)와 같은 조건. 첫 제안 · 역제안 모두 같은 칸 전체를 보냄
+const offer = seq => ({offerId:6 + seq, seq, proposerId: seq % 2 ? 1 : 2, principal:300000,
+  installmentCount: seq === 1 ? 2 : 3, schedule: seq === 1 ? SCH2 : seq >= 4 ? SCH4 : SCH3,
+  interestRate:0, lateRate:5, acceleration: seq >= 3 ? {enabled:true, missCount:2} : {enabled:false, missCount:null},
+  prepayAllowed:true, purposeMemo:'', note: NOTE[Math.min(seq, 4)]});
+const mkInst = sch => sch.map((x, i) => ({installmentId:101 + i, no:x.no, due:x.due, amount:x.amount, paidAmount:0, status:'SCHEDULED'}));
+const unpaid = () => (S().inst || []).find(i => i.status !== 'PAID');
+const scrN = src => { const [c, h] = String(src).split('#'); return (code(c) || c) + (h ? '#' + h : ''); };
+function pendingTo(side) { const c = S().chg; return c && c.status === 'PENDING' && c.to === side ? {changeId:c.id, newSchedule:c.sch} : null; }
+function myAct(side) {
+  const v = S();
+  switch (v.status) {
+    case 'PEER_CONFIRMED': return side === 'L';
+    case 'NEGOTIATING': return v.turn === side;
+    case 'SIGNING': return !v.signed[side];
+    case 'CONCLUDED': return side === 'L';
+    case 'REPAYING': return !!pendingTo(side) || (side === 'B' ? !!unpaid() : v.overdue);
+    default: return false;
+  }
+}
+// B1 GET /contracts/42 응답 (지금 서버 상태로 만듦)
+function b1(side) {
+  const v = S();
+  const o = {contractId:42, status:v.status, myRole:side, myAction:myAct(side), version:v.ver,
+    peer: v.status === 'WAITING_PEER' ? null : {name:NAME[other(side)], phone:PHONE[other(side)]},
+    latestOffer: v.seq ? offer(v.seq) : null, agreedOfferId: v.agreed,
+    expiresAt: ['WAITING_PEER','PEER_CONFIRMED'].includes(v.status) ? (v.method === 'LINK' ? '2026-11-29T14:00:00+09:00' : '2026-11-28T14:03:00+09:00') : null};
+  if (['REPAYING','FULLY_PAID'].includes(v.status)) { o.pendingChangeToMe = pendingTo(side); o.hasOverdue = v.overdue; o.installments = v.inst; }
+  if (v.transfer) o.transfer = v.transfer;
+  return o;
+}
+// 5장 화면 고르기 표 (화면 이름은 이 목업 기준)
+function pick(side, b) {
+  const v = S(), L = side === 'L', lk = v.method === 'LINK', a = b.myAction;
+  switch (b.status) {
+    case 'WAITING_PEER': return L ? (lk ? 'S04b' : 'S05') : '— (아직 당사자 아님)';
+    case 'PEER_CONFIRMED': return L ? (lk ? 'S04b#s4b-accepted' : 'S05#peer') : (lk ? 'S06b#s6b-wait' : 'S06#s6-wait');
+    case 'NEGOTIATING':
+      if (!b.latestOffer) return L ? 'S07' : (lk ? 'S06b#s6b-wait' : 'S06#s6-wait');
+      if (a) return L ? 'S07c' : (v.seq >= 3 ? 'S08' : 'S07b');
+      return L ? (v.seq >= 3 ? 'S07c#s7c-wait' : 'S07#s7-wait') : (v.seq >= 4 ? 'S08#s8-wait' : 'S07b#s7b-wait');
+    case 'SIGNING': return a ? (L ? 'S10' : 'S10b') : 'S13#s13-wait';
+    case 'CONCLUDED': return v.transfer && v.transfer.status === 'FAILED' ? (L ? 'S15#s15-fail' : 'S14') : 'S14';
+    case 'DISBURSING': return L ? (v.transfer && v.transfer.status === 'UNKNOWN' ? 'S15#s15-checking' : 'S15') : 'S15b';
+    case 'REPAYING': if (b.pendingChangeToMe) return 'S23'; if (b.hasOverdue) return L ? 'S31b' : 'S32'; return L ? 'S17' : 'S16';
+    case 'FULLY_PAID': return 'S33';
+    case 'ENDED': return 'S09';
+    case 'CANCELLED': return L ? 'S03' : 'S03b';
+  }
+  return '?';
+}
+
+// ---------- 단계 만들기 ----------
+const hd = (side, extra) => 'Authorization: Bearer <JWT · ' + NAME[side] + '>' + (extra ? '\n' + extra : '');
+function req(side, m, p, body, svc, o = {}) {
+  return [
+    {f:side, t:'gw', k:'HTTP', title:m + ' ' + p, b:o.b, d: m + ' ' + p + '\n' + hd(side, o.h) + (o.raw ? '\n' + o.raw : body !== undefined ? '\nContent-Type: application/json\n\n' + J(body) : '')},
+    {f:'gw', t:svc, k:'라우팅', title:'JWT 검증 → ' + ACT[svc][0], d:'JWT 서명 · 만료 확인 → user id 꺼냄\nAuthorization 대신 붙여서 넘김\nX-User-Id: ' + UID[side] + (o.h ? '\n' + o.h : '') + '\n(서비스는 JWT를 다시 안 봄)'}
+  ];
+}
+const res = (svc, side, c, body, o = {}) => ({f:svc, t:side, k:String(c), title:o.title || '', d: o.raw || (body === undefined ? '(본문 없음)' : J(body))});
+const db = (svc, sql, title) => ({f:svc, t:svc, k:'DB', title, d:sql});
+const feign = (a, b, m, p, body, resp) => ({f:a, t:b, k:'Feign', title:m + ' ' + p, d:(body ? '요청\n' + J(body) + '\n\n' : '') + '응답 200\n' + J(resp)});
+const note = t => ({k:'note', title:t});
+const scr = (side, s, why) => ({f:side, t:side, k:'화면', title:'pickScreen → ' + s + (why ? ' · ' + why : '')});
+function resB1(svc, side, why) { const b = b1(side); return [res(svc, side, 200, b, {title:'B1 모양 · ' + b.status + ' · v' + b.version + ' · myAction ' + b.myAction}), scr(side, pick(side, b), why)]; }
+function kafka(from, topic, payload, to) {
+  return [
+    {f:from, t:'kafka', k:'Kafka', b:'🟡', title:'발행 ' + topic, d:'같은 트랜잭션에서 outbox 줄 INSERT → 1초 스케줄러가 발행\nkey = contract_id 42 → 같은 계약 쪽지는 순서 보장\n\n' + J(payload)},
+    {f:'kafka', t:to, k:'소비', title:topic + ' → ' + ACT[to][0], d:'processed_events에 eventId가 있으면 건너뜀 (중복 무시)\n3번 실패 → ' + topic + '.DLT'}
+  ];
+}
+function get(side, why, forced) {
+  const b = b1(side);
+  return [...req(side, 'GET', '/contracts/42', undefined, 'contract'),
+    db('contract', 'SELECT * FROM contracts WHERE id = 42\n-- 당사자 아니면 403 NOT_PARTY\nSELECT * FROM offers WHERE contract_id = 42 ORDER BY seq DESC LIMIT 1', '계약 줄 + 최신 제안 읽기'),
+    res('contract', side, 200, b, {title:'B1 · ' + b.status + ' · v' + b.version + ' · myAction ' + b.myAction}),
+    scr(side, forced || pick(side, b), why)];
+}
+// 신호 (앱이 앞에 있을 때): WS로 받고 FCM은 버림 → GET → 화면
+function signal(svc, to, type, why, forced) {
+  const body = {type, contractId:'42', version:String(S().ver)};
+  return [
+    {f:svc, t:'kafka', k:'Kafka', b:'🟡', title:'알림 요청 → notification (' + type + ')', d:'서비스 → notification 토픽 이름은 아직 미정 🟡\n\n' + J(Object.assign({userId:UID[to]}, body))},
+    {f:'kafka', t:'noti', k:'소비', title:'inbox 저장 → ' + NAME[to] + ' 폰 찾기', d:'INSERT INTO inbox (user_id, type, contract_id, version, …)\nSELECT fcm_token FROM device_tokens WHERE user_id = ' + UID[to]},
+    {f:'noti', t:to, k:'WS', title:'/user/queue/notify · ' + type, d:'STOMP MESSAGE\ndestination: /user/queue/notify\n\n' + J(body) + '\n\n앱: onSignal → 이 계약을 보는 중이면 GET'},
+    {f:'noti', t:to, k:'FCM', dim:true, title:'FCM도 같이 보냄 → 앱이 버림', d:'앱이 앞에 있고 WS 연결 중(stomp.connected) → 포그라운드 FCM 무시\n\n' + J({notification:{title:'NOD', body:'(알림 문구)'}, data:body})},
+    ...get(to, why, forced)
+  ];
+}
+// 신호 (앱이 꺼져 있을 때): WS 없음 → FCM 알림창
+function fcmSig(svc, to, type, body, target) {
+  const data = {type, contractId:'42', version:String(S().ver)};
+  return [
+    {f:svc, t:'kafka', k:'Kafka', b:'🟡', title:'알림 요청 → notification (' + type + ')', d:'토픽 이름 미정 🟡\n\n' + J(Object.assign({userId:UID[to]}, data))},
+    {f:'kafka', t:'noti', k:'소비', title:'inbox 저장 → ' + NAME[to] + ' 폰 찾기'},
+    {f:'noti', t:to, k:'WS', dim:true, title:'WS 연결 없음 (앱 꺼짐 · 뒤로 가며 deactivate())'},
+    {f:'noti', t:to, k:'FCM', title:'OS 알림창 · ' + type, d:J({token:'fcm_' + to + '…', notification:{title:'NOD', body}, data})},
+    note(NAME[to] + '이 알림을 누르면 → openFrom(data.contractId) → GET /contracts/42 → ' + target),
+  ];
+}
+
+// ---------- 패널 그리기 ----------
+let fno = 0, lastAt = 0, batchFirst = null, undoAt = 0;
+const TAGC = {'버튼':'t1', '자동':'t2', '스케줄러':'t3', '앱 안':'t4', '건너뜀':'t5'};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
+const chip = k => { const [n, c] = ACT[k] || [k, '#5B6070']; return '<span class="a" style="color:' + c + ';background:' + c + '14;border-color:' + c + '40">' + n + '</span>'; };
+function kc(k) {
+  if (/^2\d\d$/.test(k)) return 'ok';
+  if (/^[45]\d\d$/.test(k)) return 'err';
+  return {HTTP:'http', '라우팅':'gw', DB:'db', Feign:'feign', Kafka:'kf', '소비':'kf', WS:'ws', FCM:'fcm', '화면':'scr'}[k] || 'etc';
+}
+function flow(who, label, tag, steps, badge) {
+  const box = $('flows'); if (!box) return;
+  const auto = $('auto').checked, now = Date.now();
+  if (now - lastAt > 400) {
+    box.querySelectorAll('.fg.new').forEach(g => { g.classList.remove('new'); if (auto) g.classList.add('closed'); });
+    batchFirst = null;
+  }
+  lastAt = now;
+  const mini = steps.length === 1 && steps[0].k === 'note';
+  const n = steps.filter(s => s.k !== 'note').length;
+  const g = document.createElement('div');
+  g.className = 'fg new' + (mini ? ' mini closed' : '');
+  g.innerHTML = '<div class="fh"><span class="no">#' + (++fno) + '</span>' + chip(who) + '<span class="tag ' + (TAGC[tag] || 't4') + '">' + tag + '</span><span class="lb">' + esc(label) + (mini ? ' <span class="mn">— ' + esc(steps[0].title) + '</span>' : '') + '</span>' + (n ? '<span class="cnt">' + n + '단계 ▾</span>' : '') + '</div><div class="fb"></div>';
+  const fb = g.querySelector('.fb');
+  steps.forEach((s, i) => {
+    const w = document.createElement('div');
+    w.className = 'si'; w.style.animationDelay = (i * 110) + 'ms';
+    const row = document.createElement('div');
+    if (s.k === 'note') { row.className = 'stp note'; row.textContent = s.title; }
+    else {
+      const bd = s.b || (s.k === 'HTTP' ? badge : '');
+      row.className = 'stp' + (s.dim ? ' dim' : '') + (s.d ? ' has' : '');
+      row.innerHTML = chip(s.f) + (s.f !== s.t ? '<span class="ar">→</span>' + chip(s.t) : '') + '<span class="kd ' + kc(s.k) + '">' + esc(s.k) + '</span><span class="tt" title="' + esc(s.title) + '">' + esc(s.title) + '</span>' + (bd ? '<span class="bd">' + bd + '</span>' : '') + (s.d ? '<span class="ar">▸</span>' : '');
+    }
+    w.appendChild(row);
+    if (s.d) {
+      const pre = document.createElement('pre'); pre.textContent = s.d; pre.hidden = true; w.appendChild(pre);
+      row.onclick = () => { pre.hidden = !pre.hidden; row.classList.toggle('open', !pre.hidden); };
+    }
+    fb.appendChild(w);
+  });
+  g.querySelector('.fh').onclick = () => { if (!mini) g.classList.toggle('closed'); };
+  box.appendChild(g);
+  while (box.children.length > 150) box.firstChild.remove();
+  if (!batchFirst) batchFirst = g;
+  const bf = batchFirst;
+  setTimeout(() => bf.isConnected && bf.scrollIntoView({block:'start', behavior:'smooth'}), 40);
+}
+function apiState() {
+  const el = $('srvst'); if (!el || !st.srv) return;
+  const v = st.srv;
+  el.innerHTML = v.status ? '서버 지금: contracts #42 · <b>' + v.status + '</b> · version ' + v.ver + (v.turn ? ' · 차례 ' + NAME[v.turn] : '') + (v.transfer ? ' · 송금 ' + v.transfer.status : '') + (v.chg && v.chg.status === 'PENDING' ? ' · 변경 요청 #' + v.chg.id + ' 답 기다림' : '') : '서버 지금: 계약 없음';
+}
+function lbl(e) { const el = e.target.closest('a,button') || e.target; return el.textContent.replace(/\s+/g, ' ').trim().slice(0, 30) || '(버튼)'; }
+const localFlow = (side, lab, from, to) => flow(side, lab, '앱 안', [note('서버 요청 없음 · ' + scrN(from) + ' → ' + scrN(to))]);
+
+// ---------- A. 연결 ----------
+function joinFlow(m, lab) {
+  Object.assign(S(), newSrv(), {status:'WAITING_PEER', ver:1, method:m});
+  const exp = m === 'LINK' ? '2026-11-29T14:00:00+09:00' : '2026-11-28T14:03:00+09:00';
+  flow('L', lab, '버튼', [
+    ...req('L', 'POST', '/join', {method:m}, 'contract'),
+    feign('contract', 'user', 'GET', '/internal/users/1/account', null, {hasAccount:true}),
+    db('contract', "INSERT INTO contracts\n  (lender_id, status, join_token, join_method, join_expires_at, version)\nVALUES (1, 'WAITING_PEER', 'k7Qx…9fA', '" + m + "', now() + " + (m === 'LINK' ? '24시간' : '3분') + ", 1)\n→ id 42 · borrower_id는 비어 있음\n(계좌 없으면 409 NO_ACCOUNT)", 'contracts INSERT · WAITING_PEER · v1'),
+    res('contract', 'L', 200, {contractId:42, token:'k7Qx…9fA', url:'https://{도메인}/j/k7Qx…9fA', expiresAt:exp}, {title:'contractId 42 · token · url · expiresAt'}),
+    scr('L', m === 'LINK' ? 'S04b' : 'S05', m === 'LINK' ? 'OS 공유 시트로 url을 카톡에 보냄 (서버 안 거침)' : 'url을 QR 이미지로 그림'),
+  ], '✅');
+}
+function previewFlow(lab, screen) {
+  flow('B', lab, '자동', [
+    note(screen === 'S06' ? 'QR 안 url 끝에서 token 꺼냄 (https://{도메인}/j/ 뒤)' : '카톡 링크 → App Links로 NOD 앱 열림 · url 끝에서 token 꺼냄 (앱이 없으면 설치 뒤 첫 실행에서 이어받음)'),
+    ...req('B', 'GET', '/join/k7Qx…9fA/preview', undefined, 'contract'),
+    db('contract', "SELECT lender_id FROM contracts\n WHERE join_token = 'k7Qx…9fA' AND status = 'WAITING_PEER'\n   AND borrower_id IS NULL AND join_expires_at > now()\n-- 표는 안 바꿈 (B는 아직 당사자 아님)\n-- 없음 404 · 만료 409 JOIN_EXPIRED · 내 토큰 403 OWN_TOKEN", '토큰으로 줄 찾기 (읽기만)'),
+    feign('contract', 'user', 'GET', '/internal/users/1/profile', null, {name:'박도윤', phone:PHONE.L}),
+    res('contract', 'B', 200, {creatorName:'박도윤', phone:PHONE.L}, {title:'creatorName · phone'}),
+    scr('B', screen, '"박도윤님이 맞나요?"'),
+  ], '✅');
+}
+function confirmFlow(lab) {
+  Object.assign(S(), {status:'PEER_CONFIRMED', ver:2});
+  flow('B', lab, '버튼', [
+    ...req('B', 'POST', '/join/k7Qx…9fA/confirm', undefined, 'contract'),
+    db('contract', "UPDATE contracts\n   SET borrower_id = 2, status = 'PEER_CONFIRMED', version = 2\n WHERE join_token = 'k7Qx…9fA' AND status = 'WAITING_PEER'\n   AND borrower_id IS NULL AND join_expires_at > now()\n→ 1줄 (0줄이면 409 JOIN_TAKEN)", '조건부 UPDATE (먼저 온 1명만) · PEER_CONFIRMED · v2'),
+    res('contract', 'B', 200, {contractId:42}, {title:'contractId 42'}),
+    note('이제부터 B도 contractId로 GET'),
+    ...get('B'),
+    ...signal('contract', 'L', 'CONNECT_PEER_CONFIRMED'),
+  ], '✅');
+}
+function approveFlow(lab) {
+  Object.assign(S(), {status:'NEGOTIATING', ver:3, turn:'L'});
+  flow('L', lab, '버튼', [
+    ...req('L', 'POST', '/contracts/42/approve', undefined, 'contract'),
+    db('contract', "UPDATE contracts\n   SET status = 'NEGOTIATING', turn_user_id = 1, version = 3\n WHERE id = 42 AND status = 'PEER_CONFIRMED' AND lender_id = 1\n→ 1줄 (0줄이면 409 ALREADY_ANSWERED)", '조건부 UPDATE (먼저 온 1명만) · NEGOTIATING · 차례 박도윤 · v3'),
+    ...resB1('contract', 'L'),
+    ...signal('contract', 'B', 'CONNECT_CONFIRMED'),
+  ], '✅');
+}
+
+// ---------- C. 협상 ----------
+function offerFlow(side, lab) {
+  const v = S(), n = v.ver, seq = v.seq + 1, o = offer(seq), p = other(side);
+  Object.assign(v, {seq, ver:n + 1, turn:p});
+  flow(side, lab, '버튼', [
+    ...req(side, 'POST', '/contracts/42/offers', {version:n, principal:o.principal, installmentCount:o.installmentCount, schedule:o.schedule, interestRate:o.interestRate, lateRate:o.lateRate, acceleration:o.acceleration, prepayAllowed:o.prepayAllowed, purposeMemo:o.purposeMemo, note:o.note}, 'contract'),
+    note('값 검사 (틀리면 422): 회차 줄 수 = installmentCount · 금액 합 = 원금 · 금액 > 0 · 날짜 오늘 이후·순서대로 · 이자·지연손해금 ≤ 20% · 남은 돈 한 번에 청구는 3회 이상만'),
+    note('차례 모양: 본 version을 같이 보냄 → 그 사이 상대가 바꿨으면 0줄'),
+    db('contract', 'UPDATE contracts\n   SET turn_user_id = ' + UID[p] + ', version = ' + (n + 1) + '\n WHERE id = 42 AND version = ' + n + "\n   AND status = 'NEGOTIATING' AND turn_user_id = " + UID[side] + '\n→ 1줄 (0줄이면 409 VERSION_CONFLICT / 403 NOT_YOUR_TURN)\n\nINSERT INTO offers (id, contract_id, seq, proposer_id, principal, installment_count, schedule,\n                    interest_rate, late_rate, accel_enabled, accel_miss_count, prepay_allowed, purpose_memo, note)\nVALUES (' + o.offerId + ', 42, ' + seq + ', ' + UID[side] + ', 300000, ' + o.installmentCount + ", '[…]',\n        0, 5, " + o.acceleration.enabled + ', ' + o.acceleration.missCount + ", true, '', '" + o.note + "')\n-- offers는 추가만 (고치지 않음)", seq + '차 제안 · 차례 → ' + NAME[p] + ' · v' + (n + 1)),
+    ...resB1('contract', side),
+    ...signal('contract', p, 'OFFER_SENT'),
+  ], '✅');
+}
+function agreeFlow(side, lab) {
+  const v = S(), n = v.ver, oid = 6 + Math.max(v.seq, 1), p = other(side);
+  Object.assign(v, {status:'SIGNING', agreed:oid, ver:n + 1, turn:null, signed:{L:false, B:false}});
+  flow(side, lab, '버튼', [
+    ...req(side, 'POST', '/contracts/42/agree', {version:n, offerId:oid}, 'contract'),
+    note('물어보기 먼저 · 내 표는 그다음 (document가 죽으면 503, 계약 줄은 그대로)'),
+    feign('contract', 'document', 'POST', '/internal/documents', {contractId:42, offerId:oid, lenderId:1, borrowerId:2}, {h1:'9f2c…e1'}),
+    db('document', "합의 조건으로 원문 PDF 생성\nh1 = sha256(PDF) = '9f2c…e1'\nS3 PUT contracts/42/original.pdf (x-amz-checksum-sha256 = h1) → versionId '3HL4…'\n-- (contract_id, offer_id) 중복 금지: 같은 offer 재시도면 있는 h1 반환\nINSERT INTO documents (contract_id, offer_id, original_key, original_version, h1)\nVALUES (42, " + oid + ", 'contracts/42/original.pdf', '3HL4…', '9f2c…e1')", '원문 PDF → S3 + h1'),
+    db('contract', "UPDATE contracts\n   SET status = 'SIGNING', agreed_offer_id = " + oid + ", doc_h1 = '9f2c…e1', version = " + (n + 1) + '\n WHERE id = 42 AND version = ' + n + ' AND turn_user_id = ' + UID[side] + '\n→ 1줄 (최신 제안 아니면 409 NOT_LATEST_OFFER)', 'SIGNING · 합의 제안 ' + oid + ' · v' + (n + 1)),
+    ...resB1('contract', side),
+    ...signal('contract', p, 'AGREED'),
+  ], '✅');
+}
+function endFlow(side, lab) {
+  const v = S(), n = v.ver, p = other(side);
+  Object.assign(v, {status:'ENDED', ver:n + 1, turn:null});
+  flow(side, lab, '버튼', [
+    ...req(side, 'POST', '/contracts/42/end', {version:n}, 'contract'),
+    db('contract', "UPDATE contracts SET status = 'ENDED', version = " + (n + 1) + '\n WHERE id = 42 AND version = ' + n + " AND status = 'NEGOTIATING' AND turn_user_id = " + UID[side] + '\n→ 1줄', '차례 모양 · ENDED · v' + (n + 1)),
+    ...resB1('contract', side),
+    ...signal('contract', p, 'ENDED'),
+  ], '✅');
+}
+
+// ---------- D. 서명 ----------
+function docFlow(side, lab) {
+  flow(side, lab, '버튼', [
+    ...req(side, 'GET', '/contracts/42/document', undefined, 'document'),
+    db('document', 'SELECT original_key, original_version, h1 FROM documents WHERE contract_id = 42\nORDER BY id DESC LIMIT 1  -- 지금 합의한 offer 줄\n-- 당사자 아니면 403 NOT_PARTY · 합의 전이면 409 NOT_SIGNING\n-- S3 presigned GET URL 만들기 (5분, versionId 고정)', '원문 URL 만들기'),
+    res('document', side, 200, undefined, {title:'docHash + S3 presigned url', raw:J({docHash:'9f2c…e1', url:'https://…/contracts/42/original.pdf?versionId=3HL4…&X-Amz-Signature=…', expiresAt:'+5분'})}),
+    note('앱이 url로 S3에서 PDF를 직접 받아 sha256 계산 → docHash와 같을 때만 보여 주고, 서명 때 그 값을 docHash로 보냄'),
+    scr(side, 'S12', '앱 안 화면 (원문 보기)'),
+  ], '✅');
+}
+function signFlow(side, lab) {
+  const v = S(), p = other(side), second = v.signed[p], n = v.ver, iv = 'iv_01J…' + side;
+  v.signed[side] = true;
+  if (second) Object.assign(v, {status:'CONCLUDED', ver:n + 1});
+  const steps = [
+    {f:side, t:'portone', k:'SDK', title:'본인인증 창 (앱 안 PortOne SDK)', d:'휴대폰 본인인증 → 성공하면 앱이 받는 값\nidentityVerificationId: ' + iv + '\n(CI는 앱이 안 받음)'},
+    ...req(side, 'POST', '/contracts/42/sign', undefined, 'contract', {raw:'Content-Type: multipart/form-data\n\n--part signImage  (서명 PNG)\n--part data\n' + J({docHash:'9f2c…e1', identityVerificationId:iv})}),
+    note('관문 모양: version 안 보냄 · 계약 줄을 잠그고 확인'),
+    feign('contract', 'user', 'POST', '/internal/users/' + UID[side] + '/verify', {identityVerificationId:iv}, {match:true}),
+    {f:'user', t:'portone', k:'HTTP', title:'GET /identity-verifications/' + iv, d:'user 서비스가 PortOne에 직접 조회 → CI 꺼냄\n가입 때 저장한 CI와 같으면 match:true (다르면 403 IDENTITY_MISMATCH)'},
+    db('contract', 'BEGIN;\nSELECT status, doc_h1 FROM contracts WHERE id = 42 FOR UPDATE;\n-- status = SIGNING (아니면 409 NOT_SIGNING)\n-- docHash = doc_h1 (아니면 409 HASH_MISMATCH)\n-- S3 PUT contracts/42/signatures/' + UID[side] + '.png → versionId\nINSERT INTO signatures (contract_id, user_id, sign_image_key, sign_image_version) VALUES (42, ' + UID[side] + ', …);\n-- UNIQUE(contract_id, user_id) → 두 번이면 409 ALREADY_SIGNED\nSELECT count(*) FROM signatures WHERE contract_id = 42;  → ' + (second ? 2 : 1) + (second ? "\nUPDATE contracts SET status = 'CONCLUDED', version = " + (n + 1) + " WHERE id = 42;\nINSERT INTO outbox (topic, key, payload) VALUES ('contract-concluded', 42, …);" : '\n-- 1줄이면 SIGNING 그대로') + '\nCOMMIT;', second ? '서명 2줄 → CONCLUDED + outbox · v' + (n + 1) : '서명 1줄 · ' + NAME[p] + ' 기다림'),
+    ...resB1('contract', side),
+  ];
+  if (second) steps.push(
+    ...signal('contract', p, 'CONCLUDED'),
+    note('본인에게도 CONCLUDED가 가지만 응답으로 이미 S14'),
+    ...kafka('contract', 'contract-concluded', {eventId:'evt-…', contractId:42, offerId:S().agreed, h1:'9f2c…e1'}, 'document'),
+    db('document', 'S3 GET 원문 + 두 서명 이미지 (쪽지의 key · versionId)\n두 서명 이미지를 넣은 최종본 PDF 생성\nh2 = sha256(최종본)\nS3 PUT contracts/42/signed.pdf → versionId\nUPDATE documents SET signed_key = …, signed_version = …, h2 = … WHERE contract_id = 42 AND offer_id = (쪽지의 offerId)', '최종본 PDF → S3 + h2'));
+  else steps.push(...signal('contract', p, 'SIGNED', '원문 · 서명 화면 안이면 화면 유지 + 토스트'));
+  flow(side, lab, '버튼', steps, '✅');
+}
+
+// ---------- E. 송금 ----------
+function disburseStart(steps) {
+  const v = S(), n = v.ver, retry = v.transfer && v.transfer.status === 'FAILED', sch = v.agreed ? offer(v.agreed - 6).schedule : SCH3;
+  if (retry) { v.idem++; steps.push(note('실패 뒤 다시 보내기 → 새 Idempotency-Key (앞 요청은 FAILED로 끝났으니까)')); }
+  Object.assign(v, {status:'DISBURSING', ver:n + 1, transfer:{status:'REQUESTED', failReason:null}});
+  steps.push(
+    ...req('L', 'POST', '/contracts/42/disburse', undefined, 'contract', {h:'Idempotency-Key: 6f1d…-' + v.idem, b:'🟡'}),
+    db('contract', "INSERT INTO idempotency_keys (key, user_id, …)\n-- 이미 있으면 저장된 첫 응답을 그대로 돌려줌\nUPDATE contracts SET status = 'DISBURSING', version = " + (n + 1) + "\n WHERE id = 42 AND status = 'CONCLUDED' AND lender_id = 1\n→ 1줄 (아니면 409 NOT_CONCLUDED)\nINSERT INTO outbox (topic, key, payload) VALUES ('disburse-requested', 42, …)", '멱등키 저장 + 조건부 UPDATE · DISBURSING · v' + (n + 1)),
+    ...resB1('contract', 'L'),
+    ...signal('contract', 'B', 'DISBURSE_STARTED'),
+    ...kafka('contract', 'disburse-requested', {eventId:'evt-…', contractId:42, amount:300000, fromUserId:1, toUserId:2, schedule:sch}, 'pay'),
+    db('pay', "INSERT INTO transfers (contract_id, purpose, amount, status, bank_tran_id)\nVALUES (42, 'DISBURSE', 300000, 'REQUESTED', 'M2026…U0001')\n-- bank_tran_id UNIQUE → 같은 송금이 두 번 안 감", 'transfers INSERT · REQUESTED'),
+    {f:'pay', t:'bank', k:'HTTP', b:'🟡', title:'출금이체 300,000 (박도윤 → 이하린)', d:'바깥 시스템 · 오픈뱅킹 API 모양\nbank_tran_id: M2026…U0001\ntran_amt: 300000'},
+    {f:'bank', t:'mbank', k:'HTTP', title:'계정계 출금 · 입금 (원장)', d:'모의 오픈뱅킹 → 모의 은행\n우리 서비스는 이 구간을 모름'});
+}
+function okTail() {
+  const v = S(), sch = v.agreed ? offer(v.agreed - 6).schedule : SCH3;
+  v.inst = mkInst(sch);
+  const a = [
+    db('pay', "-- 한 트랜잭션 (payment 안)\nUPDATE transfers SET status = 'SUCCEEDED' WHERE bank_tran_id = 'M2026…U0001';\nINSERT INTO installments (id, contract_id, no, due, amount, paid_amount, status) VALUES\n" + v.inst.map(i => " (" + i.installmentId + ", 42, " + i.no + ", '" + i.due + "', " + i.amount + ", 0, 'SCHEDULED')").join(',\n') + ";\nINSERT INTO outbox ('transfer-result', 42, …)", 'SUCCEEDED + 회차 ' + v.inst.length + '줄 (쪽지의 schedule)'),
+    ...kafka('pay', 'transfer-result', {eventId:'evt-…', contractId:42, purpose:'DISBURSE', result:'SUCCEEDED'}, 'contract'),
+  ];
+  Object.assign(v, {status:'REPAYING', ver:v.ver + 1, transfer:{status:'SUCCEEDED', failReason:null}});
+  a.push(db('contract', "UPDATE contracts SET status = 'REPAYING', version = " + v.ver + " WHERE id = 42 AND status = 'DISBURSING'", 'REPAYING · v' + v.ver),
+    ...signal('contract', 'L', 'DISBURSED', '목업은 S15 완료 화면 → 홈'),
+    ...signal('contract', 'B', 'DISBURSED', '목업은 S15b 받음 → 홈'));
+  return a;
+}
+function disburseFlow(lab, mode) {
+  const steps = [];
+  disburseStart(steps);
+  const v = S(), n = v.ver;
+  if (mode === 'fail') {
+    Object.assign(v, {status:'CONCLUDED', ver:n + 1, transfer:{status:'FAILED', failReason:'잔액 부족'}});
+    steps.push(
+      {f:'bank', t:'pay', k:'거절', title:'은행이 확실히 거절 · 잔액 부족', d:'(모의 응답)\n' + J({rsp_code:'(거절 코드)', rsp_message:'잔액 부족'})},
+      db('pay', "UPDATE transfers SET status = 'FAILED', fail_reason = '잔액 부족' WHERE bank_tran_id = 'M2026…U0001';\nINSERT INTO outbox ('transfer-result', 42, …)", 'FAILED'),
+      ...kafka('pay', 'transfer-result', {eventId:'evt-…', contractId:42, purpose:'DISBURSE', result:'FAILED', failReason:'잔액 부족'}, 'contract'),
+      db('contract', "UPDATE contracts SET status = 'CONCLUDED', version = " + (n + 1) + " WHERE id = 42 AND status = 'DISBURSING'\n-- 돈은 안 나감 · 약정은 그대로", '되돌림 → CONCLUDED · v' + (n + 1)),
+      ...signal('contract', 'L', 'DISBURSE_FAILED'),
+      ...signal('contract', 'B', 'DISBURSE_FAILED', '목업은 S15b + 토스트'));
+  } else if (mode === 'checking') {
+    v.transfer = {status:'UNKNOWN', failReason:null};
+    steps.push(
+      {f:'bank', t:'pay', k:'응답 없음', title:'제한 시간 안에 답이 안 옴 (타임아웃)', d:'돈이 나갔는지 모름 → 다시 보내면 두 번 나갈 수 있음'},
+      db('pay', "UPDATE transfers SET status = 'UNKNOWN' WHERE bank_tran_id = 'M2026…U0001'\n-- 결과 쪽지 안 보냄 · 재송금 금지 · 1분마다 조회", '확인 중 (UNKNOWN)'),
+      note('계약은 DISBURSING 그대로 · L 앱은 transfer.status = UNKNOWN을 보고 "확인 중" 표시'),
+      ...get('L'));
+  } else {
+    steps.push({f:'bank', t:'pay', k:'성공', title:'처리 완료 · 300,000 나감'}, ...okTail());
+  }
+  flow('L', lab, '버튼', steps, '🟡');
+}
+function checkedFlow() {
+  flow('SYS', '1분 뒤 · 은행 답 확인', '스케줄러', [
+    {f:'sched', t:'pay', k:'1분', title:'payment 확인 중 정리 스케줄러 (ShedLock)', d:"SELECT * FROM transfers WHERE status = 'UNKNOWN'\n-- 여러 서버 중 하나만 돎 (ShedLock)\n-- 30분 넘게 모르면 운영자 알람"},
+    {f:'pay', t:'bank', k:'HTTP', b:'🟡', title:'이체결과조회 (bank_tran_id M2026…U0001)'},
+    {f:'bank', t:'pay', k:'성공', title:'처리 완료 · 300,000 나감'},
+    ...okTail(),
+  ], '🟡');
+}
+function blockedFlow(side, lab) {
+  flow(side, lab, '앱 안', [
+    note('송금 "확인 중"이라 앱이 버튼을 막음 → 요청 안 보냄'),
+    note('혹시 다시 보내도 같은 Idempotency-Key → 서버는 저장된 첫 응답(DISBURSING)을 그대로 돌려줌 · 송금 줄을 새로 안 만듦'),
+  ]);
+}
+
+// ---------- F. 갚기 ----------
+function ensureInst() { const v = S(); if (!v.inst) v.inst = mkInst(SCH3); return v.inst; }
+function claimFlow(side, lab) {
+  ensureInst();
+  const i = unpaid() || S().inst[1];
+  flow('B', lab, '버튼', [
+    ...req('B', 'POST', '/installments/' + i.installmentId + '/claim', {amount:80000, sentAt:'2027-02-26'}, 'pay', {b:'🟡'}),
+    db('pay', 'INSERT INTO outside_claims (installment_id, user_id, amount, sent_at)\nVALUES (' + i.installmentId + ", 2, 80000, '2027-02-26')\n-- 회차는 그대로 (기록만) · 빌린 사람 아니면 403 NOT_PARTY\n-- 표 이름 🟡", '기록만 (아직 상환 아님)'),
+    res('pay', 'B', 200, {ok:true}, {title:'ok'}),
+    scr('B', 'S28b#s28b-wait', '앱 안 (박도윤 확인 기다림)'),
+    ...signal('pay', 'L', 'OUTSIDE_CLAIMED', '토스트 → 누르면 S28', '토스트만 (보는 화면 유지)'),
+  ], '🟡');
+}
+function depositsFlow() {
+  flow('L', 'S28 열림 · 내 입금 내역', '자동', [
+    note('(미리 일어난 일) 02.26 14:10쯤 payment 10분 스케줄러가 박도윤 계좌를 조회해 둠'),
+    {f:'sched', t:'pay', k:'10분', title:'입금 확인 스케줄러 (ShedLock)'},
+    {f:'pay', t:'bank', k:'HTTP', b:'🟡', title:'거래내역조회 · 박도윤 계좌'},
+    db('pay', "INSERT INTO external_deposits (id, user_id, amount, sender_name, received_at, remaining, bank_tran_id)\nVALUES (31, 1, 80000, '이하린', '2027-02-26 14:02', 80000, '…')\nON CONFLICT (bank_tran_id) DO NOTHING  -- 같은 입금이 두 번 안 들어감", 'external_deposits #31'),
+    ...req('L', 'GET', '/deposits?contractId=42', undefined, 'pay', {b:'🟡'}),
+    db('pay', 'SELECT * FROM external_deposits WHERE user_id = 1 AND remaining > 0', '남은 금액 있는 입금'),
+    res('pay', 'L', 200, {items:[{depositId:31, amount:80000, senderName:'이하린', receivedAt:'2027-02-26T14:02:00+09:00', remaining:S().dep ? 0 : 80000}]}, {title:'items 1건'}),
+    scr('L', 'S28', '입금 내역에서 고르기'),
+  ], '🟡');
+}
+function applyFlow(side, lab) {
+  ensureInst();
+  const v = S(), i = unpaid() || v.inst[1], id = i.installmentId;
+  i.paidAmount += 80000; i.status = i.paidAmount >= i.amount ? 'PAID' : 'PARTIAL'; v.dep = true;
+  flow('L', lab, '버튼', [
+    ...req('L', 'POST', '/installments/' + id + '/apply', {depositId:31, amount:80000}, 'pay', {b:'🟡'}),
+    db('pay', '-- 한 트랜잭션 (payment 안 · Feign 없음)\nSELECT * FROM external_deposits WHERE id = 31 FOR UPDATE;\n-- 입금 잔액보다 크면 422\nUPDATE external_deposits SET remaining = 0 WHERE id = 31;\nSELECT * FROM installments WHERE id = ' + id + ' FOR UPDATE;\n-- 남은 금액보다 크면 422 AMOUNT_EXCEEDED\nINSERT INTO payments (installment_id, amount, source) VALUES (' + id + ", 80000, 'OUTSIDE');\nUPDATE installments SET paid_amount = " + i.paidAmount + ", status = '" + i.status + "' WHERE id = " + id + ';', i.no + '회차에 넣기 · ' + i.status),
+    res('pay', 'L', 200, {installmentId:id, status:i.status, paidAmount:i.paidAmount}, {title:i.status + ' · ' + i.paidAmount.toLocaleString()}),
+    scr('L', 'S28#s28-done'),
+    ...signal('pay', 'B', 'DEPOSIT_APPLIED', '토스트 → 누르면 S16b', '토스트만 (보는 화면 유지)'),
+  ], '🟡');
+}
+function payFlow(side, lab) {
+  ensureInst();
+  const v = S(), i = unpaid() || v.inst[v.inst.length - 1], id = i.installmentId, amt = (i.amount - i.paidAmount) || i.amount;
+  v.idem++;
+  const steps = [
+    ...req('B', 'POST', '/installments/' + id + '/pay', {amount:amt}, 'pay', {h:'Idempotency-Key: 9a3e…-' + v.idem, b:'🟡'}),
+    note('쪽지 없음 · 송금 기록과 회차 기록이 같은 payment 안'),
+    db('pay', 'SELECT * FROM installments WHERE id = ' + id + ' FOR UPDATE;\n-- 남은 ' + amt + ' ≥ 요청 (넘으면 422 AMOUNT_EXCEEDED)\nINSERT INTO transfers (contract_id, purpose, installment_no, amount, status, bank_tran_id)\nVALUES (42, \'REPAY\', ' + i.no + ', ' + amt + ', \'REQUESTED\', \'M2027…U0002\')', '회차 잠금 + transfers REQUESTED'),
+    {f:'pay', t:'bank', k:'HTTP', b:'🟡', title:'출금이체 ' + amt.toLocaleString() + ' (이하린 → 박도윤)'},
+    {f:'bank', t:'mbank', k:'HTTP', title:'계정계 출금 · 입금 (원장)'},
+    {f:'bank', t:'pay', k:'성공', title:'처리 완료', d:'거절이면 회차 그대로 · 무응답이면 UNKNOWN → 확인 중 (빌려주기와 같음)'},
+  ];
+  i.paidAmount = i.amount; i.status = 'PAID';
+  steps.push(db('pay', "-- 같은 트랜잭션\nUPDATE transfers SET status = 'SUCCEEDED' WHERE bank_tran_id = 'M2027…U0002';\nINSERT INTO payments (installment_id, amount, source) VALUES (" + id + ', ' + amt + ", 'APP');\nUPDATE installments SET paid_amount = " + i.amount + ", status = 'PAID' WHERE id = " + id + ';', i.no + '회차 PAID'),
+    res('pay', 'B', 200, {installmentId:id, status:'PAID', paidAmount:i.amount}, {title:'PAID · ' + i.amount.toLocaleString()}),
+    scr('B', 'S30', '보내는 중 → 결과'),
+    ...signal('pay', 'L', 'PAID', '토스트 → 누르면 S17b', '토스트만 (보는 화면 유지)'));
+  flow('B', lab, '버튼', steps, '🟡');
+}
+function remindFlow(side, lab) {
+  ensureInst();
+  const i = unpaid() || S().inst[1];
+  flow('L', lab, '버튼', [
+    ...req('L', 'POST', '/installments/' + i.installmentId + '/remind', undefined, 'pay', {b:'🟡'}),
+    db('pay', 'INSERT INTO repay_requests (installment_id, requester_id, created_at)\nVALUES (' + i.installmentId + ', 1, now())\n-- 원장에 남음 (증거) · 빌려준 사람 아니면 403 NOT_CREATOR', 'repay_requests 기록'),
+    res('pay', 'L', 200, {ok:true}, {title:'ok'}),
+    scr('L', 'S31b#s31b-sent'),
+    ...signal('pay', 'B', 'REMIND_SENT', '토스트 → 누르면 S32', '토스트만 (보는 화면 유지)'),
+  ], '🟡');
+}
+
+// ---------- G. 약속 변경 ----------
+function changeFlow(side, lab) {
+  const v = S(), p = other(side), pend = pendingTo(side), id = ++v.cid;
+  const steps = pend ? [
+    ...req(side, 'POST', '/changes/' + pend.changeId + '/counter', {newSchedule:NEWSCH2}, 'contract', {b:'🟡'}),
+    db('contract', "UPDATE change_requests SET status = 'COUNTERED' WHERE id = " + pend.changeId + " AND status = 'PENDING'\n→ 1줄 (0줄이면 409 ALREADY_ANSWERED)\nINSERT INTO change_requests (id, contract_id, proposer_id, prev_id, new_schedule, status)\nVALUES (" + id + ', 42, ' + UID[side] + ', ' + pend.changeId + ", '[…]', 'PENDING')", '역제안 · 앞 요청 COUNTERED · 새 줄 #' + id),
+    res('contract', side, 200, {changeId:id, status:'PENDING'}, {title:'changeId ' + id}),
+  ] : [
+    ...req(side, 'POST', '/contracts/42/changes', {newSchedule:NEWSCH}, 'contract', {b:'🟡'}),
+    db('contract', "SELECT status FROM contracts WHERE id = 42;  -- REPAYING (아니면 409 NOT_REPAYING)\nSELECT 1 FROM change_requests WHERE contract_id = 42 AND status = 'PENDING';  -- 있으면 409 CHANGE_PENDING\nINSERT INTO change_requests (id, contract_id, proposer_id, new_schedule, status)\nVALUES (" + id + ', 42, ' + UID[side] + ", '[…]', 'PENDING')", '변경 요청 INSERT #' + id + ' · PENDING'),
+    res('contract', side, 200, {changeId:id, status:'PENDING'}, {title:'changeId ' + id}),
+  ];
+  v.chg = {id, status:'PENDING', to:p, sch: pend ? NEWSCH2 : NEWSCH};
+  steps.push(scr(side, HOME[side], '응답으로 약속 화면'), ...signal('contract', p, 'CHANGE_PROPOSED'));
+  flow(side, lab, '버튼', steps, '🟡');
+}
+function acceptFlow(side, lab) {
+  const v = S(), c = v.chg || {id:5, sch:NEWSCH}, p = other(side);
+  const steps = [
+    ...req(side, 'POST', '/changes/' + c.id + '/accept', undefined, 'contract', {b:'🟡'}),
+    db('contract', "UPDATE change_requests SET status = 'ACCEPTED' WHERE id = " + c.id + " AND status = 'PENDING'\n→ 1줄 (0줄이면 409 ALREADY_ANSWERED)\nINSERT INTO outbox ('change-accepted', 42, …)", '조건부 UPDATE (먼저 온 1명만) · ACCEPTED + outbox'),
+    res('contract', side, 200, {changeId:c.id, status:'ACCEPTED'}, {title:'ACCEPTED'}),
+    scr(side, 'S27', '변경 완료'),
+  ];
+  v.chg = null;
+  if (v.inst) c.sch.forEach(x => { const i = v.inst.find(y => y.no === x.no); if (i) i.due = x.due; });
+  steps.push(...kafka('contract', 'change-accepted', {eventId:'evt-…', contractId:42, changeId:c.id, newSchedule:c.sch}, 'pay'),
+    db('pay', c.sch.map(x => "UPDATE installments SET due = '" + x.due + "' WHERE contract_id = 42 AND no = " + x.no + " AND status <> 'PAID';").join('\n'), '남은 회차 새 날짜'),
+    ...signal('contract', p, 'CHANGE_ACCEPTED', 'type이 CHANGE_ACCEPTED라 완료 화면', 'S27'));
+  flow(side, lab, '버튼', steps, '🟡');
+}
+function rejectFlow(side, lab) {
+  const v = S(), c = v.chg || {id:5}, p = other(side);
+  const steps = [
+    ...req(side, 'POST', '/changes/' + c.id + '/reject', {reason:'다음 달은 어려워요'}, 'contract', {b:'🟡'}),
+    db('contract', "UPDATE change_requests SET status = 'REJECTED', reject_reason = '다음 달은 어려워요'\n WHERE id = " + c.id + " AND status = 'PENDING'\n→ 1줄 (0줄이면 409 ALREADY_ANSWERED)", 'REJECTED + 이유 저장'),
+    res('contract', side, 200, {changeId:c.id, status:'REJECTED'}, {title:'REJECTED'}),
+    scr(side, HOME[side], '응답으로 약속 화면'),
+  ];
+  v.chg = null;
+  steps.push(...signal('contract', p, 'CHANGE_REJECTED', 'type이 CHANGE_REJECTED라 거절 안내', 'S26'));
+  flow(side, lab, '버튼', steps, '🟡');
+}
+
+// ---------- 그 밖 ----------
+const openFlow = (side, lab) => flow(side, lab, '버튼', get(side), '✅');
+function lockTap(side, lab) {
+  flow('B', lab, '자동', [
+    note('잠금화면 FCM 알림 누름 → 앱 켜짐 → openFrom(data.contractId = "42")'),
+    note('앱이 WS 다시 연결 (STOMP CONNECT → SUBSCRIBE /user/queue/notify)'),
+    ...get('B', '알림 버튼이 고른 화면', scrN(st.B)),
+  ], '✅');
+}
+function notTurnFlow(side, lab) {
+  flow(side, lab, '앱 안', [
+    note('지금은 상대 차례 → 앱이 막음 (myAction = false)'),
+    res('contract', side, 403, {code:'NOT_YOUR_TURN', message:'지금은 상대 차례예요'}, {title:'만약 보냈다면 서버 답'}),
+  ]);
+}
+function homeFlow(side) {
+  const v = S();
+  const items = v.status && v.status !== 'CANCELLED' ? [{contractId:42, status:v.status, myRole:side, myAction:myAct(side), peerName:NAME[other(side)], principal:300000, nextDue:(unpaid() || {}).due || null}] : [];
+  flow(side, '홈 열림 · 약속 목록', '자동', [
+    ...req(side, 'GET', '/me/contracts', undefined, 'contract', {b:'🟡'}),
+    db('contract', 'SELECT … FROM contracts\n WHERE (lender_id = ' + UID[side] + ' OR borrower_id = ' + UID[side] + ")\n   AND status <> 'CANCELLED'", '내 계약 목록'),
+    res('contract', side, 200, {items}, {title:'items ' + items.length + '건'}),
+    scr(side, side === 'L' ? 'S03' : 'S03b', '홈 카드'),
+  ], '🟡');
+}
+function apiStart() {
+  $('flows').innerHTML = ''; fno = 0; lastAt = 0;
+  const s = [];
+  ['L','B'].forEach(x => s.push(
+    ...req(x, 'PUT', '/me/device-token', {fcmToken:'fcm_' + x + '…'}, 'noti'),
+    db('noti', 'INSERT INTO device_tokens (user_id, fcm_token) VALUES (' + UID[x] + ", 'fcm_" + x + "…')\nON CONFLICT (fcm_token) DO UPDATE SET user_id = " + UID[x] + '  -- 다른 사람에게 묶여 있으면 옮김', 'device_tokens upsert'),
+    res('noti', x, 204, undefined, {title:'No Content'}),
+    {f:x, t:'noti', k:'WS', title:'STOMP CONNECT → SUBSCRIBE /user/queue/notify', d:'gateway를 거쳐 notification으로 웹소켓 연결\n\nCONNECT\nAuthorization: Bearer <JWT · ' + NAME[x] + '>\n\nSUBSCRIBE\ndestination: /user/queue/notify\n→ user ' + UID[x] + ' 신호만 받는 개인 길'}));
+  flow('SYS', '두 앱 켬 · 푸시 토큰 등록 + 웹소켓 연결', '자동', s, '✅');
+}
+// 페이지가 열릴 때 앱이 스스로 부르는 GET
+function apiOpen(side) {
+  if (!st.srv || Date.now() - undoAt < 1500) return;
+  const c = code(st[side]);
+  if (c === 'S03' || c === 'S03b') homeFlow(side);
+  if (c === 'S28') depositsFlow();
+}
+// 토스트 · 알림창을 눌렀을 때
+function apiTap(s, nxt, via, ta) {
+  if (ta === 'preview') { previewFlow('카톡 링크 누름', 'S06b'); return; }
+  if (via === 'fcm') {
+    flow(s, '알림창 누름', '자동', [note('OS 알림창 탭 → 앱 켜짐 → openFrom(data.contractId = "42")'), note('WS 다시 연결 (CONNECT → SUBSCRIBE)'), ...get(s, '알림이 고른 화면', scrN(nxt))], '✅');
+    return;
+  }
+  if (code(nxt) === 'S28') return;   // 열릴 때 F3(입금 내역)이 따로 찍힘
+  flow(s, '토스트 누름', '앱 안', [note('신호 받을 때 이미 GET함 → 앱 안 이동 · ' + scrN(nxt))]);
+}
+// 버튼 → 서버 흐름 (키: 화면 + 누른 링크/글자)
+const AR = {
+  'S04 S05-qr-show.dc.html': (s, l) => { joinFlow('QR', l); previewFlow('카메라로 QR 찍음', 'S06'); },
+  'S04 S04b-invite-sent.dc.html': (s, l) => { joinFlow('LINK', l); tApi.B = 'preview'; },
+  'S06 #s6-wait': (s, l) => confirmFlow(l),
+  'S06b #s6b-wait': (s, l) => confirmFlow(l),
+  'S05 S07-terms.dc.html': (s, l) => approveFlow(l),
+  'S04b S07-terms.dc.html': (s, l) => approveFlow(l),
+  'S07 #s7-wait': offerFlow, 'S07b #s7b-send': offerFlow, 'S07c #s7c-send': offerFlow, 'S08 #s8-wait': offerFlow,
+  'S07 S10-safety.dc.html': agreeFlow, 'S07b S10-safety.dc.html': agreeFlow, 'S07c S10-safety.dc.html': agreeFlow, 'S08 S10-safety.dc.html': agreeFlow,
+  'S07 S09-deal-ended.dc.html': endFlow, 'S07b S09-deal-ended.dc.html': endFlow, 'S07c S09-deal-ended.dc.html': endFlow, 'S08 S09-deal-ended.dc.html': endFlow,
+  'S11 S12-doc.dc.html': docFlow,
+  'S13 S14-signed.dc.html': signFlow,
+  'S15 #s15-fail': (s, l) => disburseFlow(l, 'fail'),
+  'S15 #s15-checking': (s, l) => disburseFlow(l, 'checking'),
+  'S15 #s15-checked': () => checkedFlow(),
+  'S15 300,000원 보내기': (s, l) => disburseFlow(l, 'ok'),
+  'S03 S17-check.dc.html': openFlow, 'S03b S16-ledger.dc.html': openFlow, 'S27 S16-ledger.dc.html': openFlow,
+  'S28b #s28b-wait': claimFlow, 'S28 #s28-done': applyFlow, 'S29 S30-pay-done.dc.html': payFlow,
+  'S22 S23-change.dc.html': changeFlow, 'S23 S27-change-done.dc.html': acceptFlow, 'S25 S26-change-rejected.dc.html': rejectFlow,
+  'S31b #s31b-sent': remindFlow,
+  'S21 S29-pay.dc.html': lockTap, 'S21 S16-ledger.dc.html': lockTap, 'S21 S22-change-write.dc.html': lockTap,
+  'S31 S35-evidence-agent.dc.html': (s, l) => flow(s, l, '앱 안', [note('증거 묶음 Agent 화면 · Agent 쪽 API는 이 문서 범위 밖 (보류)')]),
+};
+function apiRule(r, side, href, lab) {
+  const fn = AR[r.at + ' ' + (r.href || r.text)];
+  lab = r.hint || lab || href;
+  if (fn) fn(side, lab, r); else localFlow(side, lab, r.at, st[side]);
+}
+// 장 건너뛰기 → 서버 상태를 그 장면에 맞춤 + 그 사이 서버가 한 일
+function apiJump(c) {
+  const v = S();
+  const repay = () => { Object.assign(v, newSrv(), {status:'REPAYING', ver:9, method:'QR', seq:3, agreed:9, signed:{L:true, B:true}, transfer:{status:'SUCCEEDED', failReason:null}, inst:mkInst(SCH3)}); v.inst[0].paidAmount = 100000; v.inst[0].status = 'PAID'; };
+  const sch = (kind, due) => [
+    {f:'sched', t:'pay', k:'09:00', title:'기한 알림 스케줄러 (ShedLock · 하나만 돎)'},
+    db('pay', "SELECT * FROM installments WHERE due = '" + due + "' AND status IN ('SCHEDULED','PARTIAL');\nINSERT INTO alert_log (installment_id, kind) VALUES (102, '" + kind + "')\n-- UNIQUE(installment_id, kind) → 같은 알림 두 번 안 감", '2회차 · alert_log ' + kind)];
+  switch (c.id) {
+    case 'join':
+      Object.assign(v, newSrv());
+      flow('SYS', c.t + ' 장면으로', '건너뜀', [note('서버 상태 초기화 · 계약 없음'), note('S00 OAuth 로그인 · S01 PortOne 본인인증 · S02 계좌 연결은 user 서비스 (레퍼런스 범위 밖)')]); break;
+    case 'connect':
+      Object.assign(v, newSrv());
+      flow('SYS', c.t + ' 장면으로', '건너뜀', [note('서버 상태 초기화 · 계약 없음 · 두 사람 홈에서 시작')]); break;
+    case 'sign':
+      Object.assign(v, newSrv(), {status:'SIGNING', ver:7, method:'QR', seq:3, agreed:9});
+      flow('SYS', c.t + ' 장면으로', '건너뜀', [note('서버 상태를 맞춤: 3차 제안(offer 9)에 합의 → SIGNING · v7 · 두 사람 아직 서명 전')]); break;
+    case 'send':
+      Object.assign(v, newSrv(), {status:'CONCLUDED', ver:8, method:'QR', seq:3, agreed:9, signed:{L:true, B:true}});
+      flow('SYS', c.t + ' 장면으로', '건너뜀', [note('서버 상태를 맞춤: 두 사람 서명 끝 → CONCLUDED · v8')]); break;
+    case 'repay':
+      repay();
+      flow('SYS', '⏩ 01.31 · 1회차 상환', '건너뜀', [
+        note('그 사이 일어난 일 (요약)'),
+        {f:'B', t:'gw', k:'HTTP', b:'🟡', title:'POST /installments/101/pay {amount:100000}'},
+        note('→ payment 안에서 회차 잠금 → 모의 오픈뱅킹 출금이체 → 같은 트랜잭션에 101 PAID (쪽지 없음)'),
+        {f:'noti', t:'L', k:'FCM', title:'PAID → 박도윤 (앱 꺼져 있었음)'},
+        note('서버 지금: REPAYING · 1회차 PAID · 2·3회차 SCHEDULED')]); break;
+    case 'change':
+      if (v.status !== 'REPAYING') repay();
+      flow('SYS', c.t + ' 장면으로', '건너뜀', [note('REPAYING 그대로 · 이하린이 약속 화면에서 변경 요청을 쓰러 감')]); break;
+    case 'alarm':
+      if (v.status !== 'REPAYING') repay();
+      flow('SYS', '02.25 09:00 · 2회차 D-3', '스케줄러', [...sch('D3', '2027-02-28 (오늘+3)'), ...fcmSig('pay', 'B', 'DUE_ALERT', '2회차까지 3일 남았어요', 'S16')], '🟡'); break;
+    case 'd1':
+      if (v.status !== 'REPAYING') repay();
+      flow('SYS', '02.27 09:00 · 2회차 D-1', '스케줄러', [...sch('D1', '2027-02-28 (오늘+1)'), ...fcmSig('pay', 'B', 'DUE_ALERT', '내일 2회차 갚는 날이에요', 'S21 잠금화면 알림')], '🟡'); break;
+    case 'd0':
+      if (v.status !== 'REPAYING') repay();
+      flow('SYS', '02.28 09:00 · 2회차 당일', '스케줄러', [...sch('D0', '2027-02-28 (오늘)'), ...fcmSig('pay', 'B', 'DUE_ALERT', '오늘 2회차 갚는 날이에요', 'S29'), ...fcmSig('pay', 'L', 'DUE_ALERT', '오늘 이하린님 2회차 받는 날이에요', 'S03')], '🟡'); break;
+    case 'overdue':
+      if (v.status !== 'REPAYING') repay();
+      v.overdue = true; if (v.inst[1].status !== 'PAID') v.inst[1].status = 'OVERDUE';
+      flow('SYS', '03.02 09:00 · 2회차 연체', '스케줄러', [
+        {f:'sched', t:'pay', k:'09:00', title:'연체 스케줄러 (ShedLock)'},
+        db('pay', "UPDATE installments SET status = 'OVERDUE'\n WHERE due < '2027-03-02' AND status IN ('SCHEDULED','PARTIAL');  → 102\nINSERT INTO alert_log (installment_id, kind) VALUES (102, 'OVERDUE')\n-- 처음 한 번만 (UNIQUE)", '2회차 OVERDUE'),
+        ...fcmSig('pay', 'B', 'OVERDUE', '2회차 100,000원이 아직 확인되지 않았어요', 'S32'),
+        ...fcmSig('pay', 'L', 'OVERDUE', '이하린님 2회차가 아직 안 들어왔어요', 'S31b')], '🟡'); break;
+    case 'paid': {
+      repay();
+      v.inst.forEach(i => { i.paidAmount = i.amount; i.status = 'PAID'; });
+      const steps = [note('3회차까지 앱으로 갚음 (F1 흐름과 같음) → 마지막 회차 PAID'),
+        db('pay', "UPDATE installments SET status = 'PAID' WHERE id = 103;\nSELECT count(*) FROM installments WHERE contract_id = 42 AND status <> 'PAID';  → 0\nINSERT INTO outbox ('all-paid', 42, …)", '남은 회차 0 → all-paid'),
+        ...kafka('pay', 'all-paid', {eventId:'evt-…', contractId:42}, 'contract')];
+      Object.assign(v, {status:'FULLY_PAID', ver:10});
+      steps.push(db('contract', "UPDATE contracts SET status = 'FULLY_PAID', version = 10 WHERE id = 42 AND status = 'REPAYING'", 'FULLY_PAID · v10'),
+        ...signal('contract', 'L', 'FULLY_PAID'), ...signal('contract', 'B', 'FULLY_PAID'));
+      flow('SYS', '⏩ 03.31 · 완납', '건너뜀', steps, '🟡'); break;
+    }
+  }
+}
+
+// ---------- 표시 ----------
+const tt = {};
+const tTo = {}, tVia = {}, tApi = {};
+function toast(side, msg, via) {
+  const el = $('toast' + side);
+  const [m, to] = [].concat(msg);           // ['문구', 'S32'] → 누르면 S32로
+  tTo[side] = to || null; tVia[side] = via || null; tApi[side] = null;
+  el.innerHTML = '<div class="ic">NOD</div><div style="flex:1"><b>' + (via === 'ws' ? 'NOD · 앱 안 토스트 (웹소켓 신호)' : via === 'fcm' ? 'NOD · FCM 알림창 (앱 꺼짐)' : 'NOD · 안내') + '</b>' + m + (to ? '<div class="go">눌러서 열기 ›</div>' : '') + '</div>';
+  el.classList.toggle('tap', !!to);
+  el.classList.add('show');
+  clearTimeout(tt[side]);
+  if (!to) tt[side] = setTimeout(() => el.classList.remove('show'), 6000);   // 이동할 곳이 있는 알림은 누를 때까지 남김
+  render();
+}
+['L','B'].forEach(s => $('toast' + s).onclick = () => {
+  $('toast' + s).classList.remove('show');
+  const to = tTo[s]; tTo[s] = null;
+  if (!to) { render(); return; }
+  const nxt = resolve(to, s);
+  go({[s]: nxt, ch: keepCh(PAGE_CH(code(nxt)) || st.ch), skip: st.skip}, NAME[s] + '이 알림을 눌러 ' + code(nxt) + ' 화면으로');
+  apiTap(s, nxt, tVia[s], tApi[s]);
+});
+function addLog(m) { logs.unshift(m); logs = logs.slice(0, 6); $('log').innerHTML = logs.map(x => '<div>' + x + '</div>').join(''); }
+function render() {
+  const cur = PAGE_CH(code(st.L)) && PAGE_CH(code(st.L)) !== 'repay' ? PAGE_CH(code(st.L)) : (PAGE_CH(code(st.B)) || st.ch);
+  const shown = AFTER.includes(st.ch) && cur === 'repay' ? st.ch : cur === 'join' || !cur ? (code(st.L)==='S03' && code(st.B)==='S03b' ? 'connect' : st.ch) : cur;
+  const sc = CH.find(c => c.id === shown);
+  const idx = CH.findIndex(c => c.id === (sc && sc.parent || shown));
+  $('chips').innerHTML = CH.map((c, i) => c.parent ? '' : '<button class="chip' + (i === idx ? ' on' : i < idx ? ' done' : '') + '" data-i="' + i + '">' + CH.slice(0, i + 1).filter(x => !x.parent).length + ' ' + c.t + '</button>').join('');
+  $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => jump(+b.dataset.i));
+  ['L','B'].forEach(s => {
+    const hs = hintEls(s).filter(h => h.els.length);
+    const al = !!tTo[s];
+    $('turn' + s).textContent = hs.length || al ? '지금 차례' : '기다리는 중';
+    $('turn' + s).classList.toggle('on', hs.length > 0 || al);
+    $('phone' + s).classList.toggle('on', hs.length > 0 || al);
+    const box = $('todo' + s);
+    box.innerHTML = '<div class="lab">' + code(st[s]) + ' · ' + (al ? '위에 뜬 알림을 눌러 보세요' : hs.length ? '눌러 보세요' : '상대 차례이거나 자유롭게 둘러보기') + '</div>';
+    if (hs.length) {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;justify-content:center';
+      hs.forEach(h => {
+        const b = document.createElement('button');
+        b.textContent = '👆 ' + h.r.hint;
+        b.onclick = () => h.els[0].scrollIntoView({block:'center', behavior:'smooth'});
+        row.appendChild(b);
+      });
+      box.appendChild(row);
+    }
+  });
+  const sk = $('skip');
+  if (st.skip) {
+    sk.hidden = false;
+    sk.innerHTML = '<h4 style="margin:0;font-size:12px;color:#5B6070">시간을 넘겨 다음 장면으로</h4>' +
+      st.skip.map((id, i) => { const c = CH.find(x => x.id === id); return '<button class="' + (i ? 'sub' : '') + '" data-id="' + id + '">' + (c.log || c.t).replace('⏩ ', '⏩ ') + '</button>'; }).join('');
+    sk.querySelectorAll('button').forEach(b => b.onclick = () => jump(CH.findIndex(c => c.id === b.dataset.id)));
+  } else sk.hidden = true;
+  $('undo').disabled = !hist.length;
+  apiState();
+}
+function jump(i) {
+  const c = CH[i];
+  ['L','B'].forEach(s => { tTo[s] = null; $('toast' + s).classList.remove('show'); });
+  const SYS = ['alarm','d0','overdue'].includes(c.id);   // 시스템 알림(E3)은 앱이 꺼져 있다고 보고 FCM 알림창
+  go({L: F[c.L], B: F[c.B], ch: c.id, skip: c.skip}, c.log || ('⏩ ' + c.t + ' 장면으로'), c.toast, SYS ? 'fcm' : null);
+  apiJump(c);
+  if (c.toast && SYS) sigCard(c.toast.B ? 'B' : 'L', null, 'fcm');
+  render();
+}
+function fit() {
+  const s = Math.min((innerHeight - 60 - 18 - 30 - 70 - 16) / 844, (innerWidth - 40 - 220 - 440 - 66 - 12) / 780, 1);
+  ['L','B'].forEach(k => {
+    fr[k].style.transform = 'scale(' + s + ')';
+    $('phone' + k).style.width = (390 * s + 6) + 'px';
+    $('phone' + k).style.height = (844 * s + 6) + 'px';
+    $('todo' + k).style.width = (390 * s) + 'px';
+  });
+}
+['L','B'].forEach(s => fr[s].addEventListener('load', () => hook(s)));
+$('undo').onclick = () => {
+  if (!hist.length) return;
+  const p = hist.pop();
+  const cur = {L:st.L, B:st.B};
+  st = p;
+  ['L','B'].forEach(s => { const want = p[s]; p[s] = cur[s]; setSide(s, want); });
+  undoAt = Date.now();
+  addLog('↩ 되돌림'); render();
+  flow('SYS', '↩ 되돌림', '앱 안', [note('두 화면 + 서버 상태를 한 단계 전으로 되돌림 (시연용 · 실제 서버엔 없는 기능)')]);
+};
+$('reset').onclick = () => start();
+function start() {
+  hist = []; logs = [];
+  st = {L:'', B:'', ch:'connect', skip:null, used:[], srv:newSrv()};
+  apiStart();
+  setSide('L', F.S03, true); setSide('B', F.S03b, true);
+  addLog('두 사람 모두 홈 화면 · 박도윤이 차용증을 쓰려 해요');
+  render();
+}
+$('fclear').onclick = () => { $('flows').innerHTML = ''; };
+$('legend').innerHTML = ['L','B','gw','contract','document','user','pay','noti','kafka','bank','mbank','portone','sched'].map(chip).join('');
+addEventListener('resize', fit);
+fit(); start();
+// file:// 로 열면 브라우저가 iframe 안을 못 건드리게 막아서 두 폰 동기화가 안 됨 → 경고
+if (!/^https?:$/.test(location.protocol)) {
+  const b = document.createElement('div');
+  b.style.cssText = 'position:fixed;inset:0 0 auto 0;z-index:99;background:#C2410C;color:#fff;padding:10px 16px;font:600 14px/1.5 sans-serif;text-align:center';
+  b.innerHTML = '파일로 직접 열면 두 폰이 같이 안 움직여요. <a style="color:#fff" href="http://localhost:8765/PLAY-sync-api.html">http://localhost:8765/PLAY-sync-api.html</a> 로 열어 주세요 (python -m http.server 8765 --directory mockup)';
+  document.body.appendChild(b);
+}
+</script>
+</body></html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<title>다시 열기 · 간편 비밀번호</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D4FD6}a:hover{color:#2B3AB0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column">
+  <header style="display: flex; align-items: center; height: 56px; padding: 0 20px">
+    <div style="font-size: 22px; font-weight: 700; letter-spacing: 1px; color: #3D4FD6">NOD</div>
+  </header>
+  <div style="padding: 36px 24px 0; text-align: center">
+    <div style="font-size: 15px; color: #5B6070">박도윤님</div>
+    <h1 style="margin: 6px 0 0; font-size: 22px; line-height: 1.4; font-weight: 700">간편 비밀번호를 눌러 주세요</h1>
+    <div aria-label="입력한 자리수" style="display: flex; gap: 14px; justify-content: center; margin-top: 28px"><span style="width: 14px; height: 14px; border-radius: 7px; background: #3D4FD6"></span><span style="width: 14px; height: 14px; border-radius: 7px; background: #3D4FD6"></span><span style="width: 14px; height: 14px; border-radius: 7px; background: #E6E8EF"></span><span style="width: 14px; height: 14px; border-radius: 7px; background: #E6E8EF"></span><span style="width: 14px; height: 14px; border-radius: 7px; background: #E6E8EF"></span><span style="width: 14px; height: 14px; border-radius: 7px; background: #E6E8EF"></span></div>
+    <div style="margin-top: 16px; font-size: 12px; color: #5B6070">5번 틀리면 휴대폰 본인인증으로 다시 열어요</div>
+  </div>
+  <div style="flex-grow: 1"></div>
+  <a href="S03-home.dc.html" style="margin: 0 24px 12px; gap: 8px; display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 14px; border: 1px solid #D5D8E2; color: #14161F; font-size: 14px; font-weight: 700; text-decoration: none">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3D4FD6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 11v3M8 11a4 4 0 0 1 8 0v1M5 11a7 7 0 0 1 14 0v2M9 16c0 2 1 4 3 5M15 15c0 3-1 5-2 6"></path></svg>
+    지문으로 열기
+  </a>
+  <div aria-label="숫자 키패드" style="display: grid; grid-template-columns: repeat(3, 1fr); padding: 0 24px"><div style="height: 56px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500; color: #14161F">1</div><div style="height: 56px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500; color: #14161F">2</div><div style="height: 56px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500; color: #14161F">3</div><div style="height: 56px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500; color: #14161F">4</div><div style="height: 56px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500; color: #14161F">5</div><div style="height: 56px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500; color: #14161F">6</div><div style="height: 56px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500; color: #14161F">7</div><div style="height: 56px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500; color: #14161F">8</div><div style="height: 56px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500; color: #14161F">9</div><div style="height: 56px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; color: #14161F">지문</div><div style="height: 56px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500; color: #14161F">0</div><div style="height: 56px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; color: #14161F">⌫</div></div>
+  <div style="padding: 8px 24px 24px; text-align: center"><a href="S01-verify.dc.html" style="font-size: 13px; color: #5B6070">비밀번호를 잊었어요 · 본인인증으로 다시 정하기</a></div>
+</div>
+<div aria-label="S0b 예외 상태" style="width: 390px; box-sizing: border-box; margin-top: 24px; padding: 20px 24px 24px; background: #F5F6FA; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column; gap: 12px">
+  <div style="font-size: 12px; font-weight: 700; color: #5B6070">예외 상태 · 상황에 따라 표시</div>
+    <div style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+      <div style="font-size: 15px; font-weight: 700">비밀번호를 5번 틀렸어요</div>
+      <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">다른 사람이 여는 걸 막으려고 잠갔어요. 본인 명의 휴대폰으로 인증하면 비밀번호를 다시 정할 수 있어요.</div>
+      <a href="S01-verify.dc.html" style="margin-top: 12px; height: 44px; border-radius: 12px; background: #3D4FD6; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; text-decoration: none">휴대폰 본인인증</a>
+    </div>
+    <div style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+      <div style="font-size: 15px; font-weight: 700">다른 폰에서 로그인했어요</div>
+      <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">이 계정은 한 번에 폰 한 대에서만 열려요. 내가 한 게 아니라면 본인인증하고 비밀번호를 바꿔 주세요.</div>
+      <a href="S01-verify.dc.html" style="margin-top: 12px; height: 44px; border-radius: 12px; background: #F0F1F5; color: #14161F; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; text-decoration: none">본인인증하고 이 폰에서 열기</a>
+    </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:844}}">
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+
+
+</body></html>

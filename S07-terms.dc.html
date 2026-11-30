@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<title>조건 정하기</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D4FD6}a:hover{color:#2B3AB0}
+</style>
+</helmet>
+<div style="width: 390px; height: 1880px; box-sizing: border-box; background: #F5F6FA; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column">
+  <header style="display: flex; align-items: center; height: 56px; padding: 0 8px; background: #FFFFFF">
+    <a href="#s7-leave" aria-label="뒤로" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14161F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <div style="font-size: 16px; font-weight: 700">조건 제안하기</div>
+  </header>
+  <ol aria-label="계약 단계" style="list-style: none; margin: 0; padding: 4px 20px 12px; background: #FFFFFF; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+    <li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 2px; background: #3D4FD6"></span><span style="font-size: 12px; font-weight: 400; color: #5B6070">✓ 1 연결</span></li>
+    <li aria-current="step" style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 2px; background: #3D4FD6"></span><span style="font-size: 12px; font-weight: 700; color: #14161F">2 협상</span></li>
+    <li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 2px; background: #E6E8EF"></span><span style="font-size: 12px; font-weight: 400; color: #5B6070">3 서명</span></li>
+    <li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 2px; background: #E6E8EF"></span><span style="font-size: 12px; font-weight: 400; color: #5B6070">4 송금</span></li>
+  </ol>
+  <div style="margin: 12px 20px 0; background: #E8EBFC; color: #2B3AB0; border-radius: 12px; padding: 10px 14px; font-size: 13px; line-height: 1.6"><b>이하린</b>님과 연결됐어요 · 실명 인증됨<br>내가 먼저 제안하고, 상대는 <b>이 화면과 같은 칸</b>을 고쳐서 다시 제안할 수 있어요.</div>
+
+  <div style="padding: 12px 20px; display: flex; flex-direction: column; gap: 12px">
+    <section style="background: #FFFFFF; border-radius: 16px; padding: 18px">
+      <label for="amt" style="font-size: 13px; color: #5B6070">빌려줄 돈 (원금)</label>
+      <div style="display: flex; align-items: baseline; gap: 6px; margin-top: 6px; border-bottom: 2px solid #3D4FD6; padding-bottom: 6px">
+        <input id="amt" value="300,000" style="border: none; outline: none; font-family: inherit; font-size: 28px; font-weight: 700; width: 100%; color: #14161F; padding: 0">
+        <span style="font-size: 20px; font-weight: 700">원</span>
+      </div>
+      <div style="font-size: 12px; color: #5B6070; margin-top: 6px">삼십만 원</div>
+      <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #E6E8EF; display: flex; justify-content: space-between; align-items: center; font-size: 13px">
+        <div><div style="color: #5B6070">보낼 계좌</div><div style="margin-top: 2px; font-weight: 500">모의은행 110-***-482910</div></div>
+        <div style="text-align: right"><div style="color: #5B6070">잔액</div><div style="margin-top: 2px; font-weight: 500">1,240,000원</div></div>
+      </div>
+      <div style="margin-top: 8px; font-size: 12px; line-height: 1.6; color: #5B6070; word-break: keep-all">둘 다 서명한 뒤 4단계(송금)에서 이 계좌로 보내요. 지금은 돈이 나가지 않아요.</div>
+    </section>
+
+    <section aria-label="갚는 방식과 상환표" style="background: #FFFFFF; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+      <div>
+        <div style="font-size: 13px; color: #5B6070; margin-bottom: 8px">갚는 방식</div>
+        <div role="radiogroup" aria-label="갚는 방식" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <button role="radio" aria-checked="false" style="height: 44px; border: 1px solid #D5D8E2; border-radius: 12px; background: #FFFFFF; font-family: inherit; font-size: 15px; color: #14161F">한 번에</button>
+          <button role="radio" aria-checked="true" style="height: 44px; border: 2px solid #3D4FD6; border-radius: 12px; background: #E8EBFC; font-family: inherit; font-size: 15px; font-weight: 700; color: #2B3AB0">나눠서</button>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <div><div style="font-size: 15px">몇 번에 나눌까요</div><div style="font-size: 12px; color: #5B6070; margin-top: 2px">2~12회 · 직접 입력</div></div>
+        <div style="display: flex; align-items: center; gap: 6px"><button aria-label="한 회 줄이기" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid #D5D8E2; background: #FFFFFF; font-family: inherit; font-size: 18px; color: #14161F; padding: 0">−</button><span style="border: 1px solid #D5D8E2; background: #FFFFFF; color: #14161F; min-width: 56px; height: 40px; box-sizing: border-box; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px">2회</span><button aria-label="한 회 늘리기" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid #D5D8E2; background: #FFFFFF; font-family: inherit; font-size: 18px; color: #14161F; padding: 0">+</button></div>
+      </div>
+      <div style="border-top: 1px solid #E6E8EF; padding-top: 14px; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 15px; font-weight: 700">회차별 날짜 · 금액</span><span style="font-size: 12px; color: #5B6070">2회 · 칸 2개</span></div>
+        <div style="display: grid; grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr); gap: 6px; font-size: 11px; color: #5B6070"><span>회차</span><span>상환일</span><span style="text-align: right">이번 회 원금</span></div><div style="display: grid; grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: center; font-size: 14px"><span style="color: #5B6070">1회</span><input aria-label="1회 상환일" value="2026.12.31" style="border: 1px solid #D5D8E2; background: #FFFFFF; color: #14161F; border-radius: 10px; height: 40px; padding: 0 8px; font-family: inherit; font-size: 14px; width: 100%; box-sizing: border-box"><input aria-label="1회 원금" value="150,000" style="border: 1px solid #D5D8E2; background: #FFFFFF; color: #14161F; border-radius: 10px; height: 40px; padding: 0 8px; font-family: inherit; font-size: 14px; width: 100%; box-sizing: border-box; text-align: right"></div><div style="display: grid; grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: center; font-size: 14px"><span style="color: #5B6070">2회</span><input aria-label="2회 상환일" value="2027.01.31" style="border: 1px solid #D5D8E2; background: #FFFFFF; color: #14161F; border-radius: 10px; height: 40px; padding: 0 8px; font-family: inherit; font-size: 14px; width: 100%; box-sizing: border-box"><input aria-label="2회 원금" value="150,000" style="border: 1px solid #D5D8E2; background: #FFFFFF; color: #14161F; border-radius: 10px; height: 40px; padding: 0 8px; font-family: inherit; font-size: 14px; width: 100%; box-sizing: border-box; text-align: right"></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; background: #EAF7EF; color: #15803D; border-radius: 10px; padding: 8px 10px; font-size: 12px"><span>합계 300,000원 = 원금 300,000원</span><b>남은 금액 0원 ✓</b></div>
+        <div style="font-size: 12px; line-height: 1.6; color: #5B6070; word-break: keep-all">몇 번에 나눌지 정하면 그만큼 칸이 바로 생겨요(늘리면 아래에 빈 칸 추가, 줄이면 마지막 칸부터 빠짐). 회차마다 상환일과 원금을 직접 적고, 합계가 원금과 같아야 보낼 수 있어요. 한 번에를 고르면 칸이 1개(원금 고정, 상환일만 적기)예요.</div>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border-radius: 16px; padding: 18px">
+      <div style="font-size: 13px; color: #5B6070; margin-bottom: 8px">상환 받을 계좌</div>
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <div><div style="font-size: 15px; font-weight: 500">모의은행 110-***-482910</div><div style="font-size: 12px; color: #5B6070">예금주 박도윤 · 실명 확인됨</div></div>
+        <button style="height: 44px; padding: 0 12px; border: none; background: transparent; color: #3D4FD6; font-family: inherit; font-size: 14px">변경</button>
+      </div>
+    </section>
+
+    <section aria-label="추가 조건" style="background: #FFFFFF; border-radius: 16px; padding: 6px 18px">
+      <div style="padding-top: 12px; display: flex; justify-content: space-between; align-items: center"><span style="font-size: 13px; color: #5B6070">추가 조건 · 차용증에 흔히 넣는 것</span><span style="font-size: 11px; color: #2B3AB0; background: #E8EBFC; border-radius: 999px; padding: 3px 8px">선택</span></div>
+      <div style="padding: 12px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px"><div><div style="font-size: 15px">이자</div><div style="font-size: 12px; color: #5B6070; margin-top: 2px">켜면 연 %로 정해요 · 최대 연 20%</div></div><span role="switch" aria-checked="false" style="flex-shrink: 0; position: relative; width: 44px; height: 26px; border-radius: 13px; background: #D5D8E2"><span style="position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 10px; background: #FFFFFF"></span></span></div>
+      <div style="border-top: 1px solid #E6E8EF; padding: 12px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px"><div><div style="font-size: 15px">늦게 갚으면</div><div style="font-size: 12px; color: #5B6070; margin-top: 2px">지연손해금 · 직접 정해도 연 20%까지</div></div><span style="flex-shrink: 0; font-size: 14px; color: #5B6070">법정 연 5% <span aria-hidden="true">›</span></span></div>
+      <div style="border-top: 1px solid #E6E8EF; padding: 12px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px"><div><div style="font-size: 15px; color: #8A8FA0">남은 돈 한 번에 청구</div><div style="font-size: 12px; color: #8A8FA0; margin-top: 2px">기한이익상실 · 3회 이상 나눌 때 쓸 수 있어요</div></div><span role="switch" aria-checked="false" aria-disabled="true" style="opacity: .4; flex-shrink: 0; position: relative; width: 44px; height: 26px; border-radius: 13px; background: #D5D8E2"><span style="position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 10px; background: #FFFFFF"></span></span></div>
+      <div style="border-top: 1px solid #E6E8EF; padding: 12px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px"><div><div style="font-size: 15px">미리 갚기</div><div style="font-size: 12px; color: #5B6070; margin-top: 2px">언제든 일부·전부 · 수수료 없음</div></div><span style="flex-shrink: 0; font-size: 14px; color: #5B6070">항상 허용 <span aria-hidden="true">🔒</span></span></div>
+      <div style="border-top: 1px solid #E6E8EF; padding: 12px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px"><div><div style="font-size: 15px">용도 메모</div><div style="font-size: 12px; color: #5B6070; margin-top: 2px">예) 이사 보증금 · 차용증에 그대로 적혀요</div></div><span style="flex-shrink: 0; font-size: 14px; color: #5B6070">적기 <span aria-hidden="true">›</span></span></div>
+    </section>
+
+    <section aria-label="상환표 미리보기" style="background: #FFFFFF; border-radius: 16px; padding: 18px">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px">
+        <div style="font-size: 15px; font-weight: 700">상환표 미리보기 · 이자 포함</div>
+        <span style="font-size: 11px; color: #2B3AB0; background: #E8EBFC; border-radius: 999px; padding: 3px 8px">조건 바꾸면 바로 다시 계산</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 1.4fr 1fr 0.7fr 1fr; gap: 8px 6px; font-size: 13px">
+        <span style="font-size: 12px; color: #5B6070">회차</span><span style="font-size: 12px; color: #5B6070; text-align: right">원금</span><span style="font-size: 12px; color: #5B6070; text-align: right">이자</span><span style="font-size: 12px; color: #5B6070; text-align: right">갚을 돈</span>
+        <span>1회 · 12.31</span><span style="text-align: right">150,000</span><span style="text-align: right">0</span><span style="text-align: right; font-weight: 700">150,000</span>
+        <span>2회 · 01.31</span><span style="text-align: right">150,000</span><span style="text-align: right">0</span><span style="text-align: right; font-weight: 700">150,000</span>
+      </div>
+      <div style="border-top: 1px solid #E6E8EF; margin-top: 10px; padding-top: 10px; display: flex; flex-direction: column; gap: 4px; font-size: 13px">
+        <div style="display: flex; justify-content: space-between; color: #5B6070"><span>총 이자</span><span>0원</span></div>
+        <div style="display: flex; justify-content: space-between; font-size: 15px; font-weight: 700"><span>총 갚을 돈</span><span>300,000원</span></div>
+        <div style="display: flex; justify-content: space-between; color: #5B6070"><span>다 갚는 날</span><span>2027.01.31</span></div>
+      </div>
+      <div style="margin-top: 10px; font-size: 12px; color: #5B6070">이 표가 그대로 약정서에 들어가요 · 끝전은 마지막 회차에</div>
+    </section>
+  </div>
+
+  <div style="flex-grow: 1"></div>
+  <div style="padding: 12px 20px 24px; background: #FFFFFF; border-top: 1px solid #E6E8EF">
+    <a href="#s7-wait" style="display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 16px; background: #3D4FD6; color: #FFFFFF; font-size: 17px; font-weight: 700; text-decoration: none">이하린님에게 제안 보내기</a>
+  </div>
+</div>
+<div aria-label="S7 다음 상태" style="width: 390px; box-sizing: border-box; margin-top: 24px; padding: 20px 24px 24px; background: #F5F6FA; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column; gap: 12px">
+  <div style="font-size: 12px; font-weight: 700; color: #5B6070">동선 · 제안을 보낸 뒤 같은 화면에서 이어져요</div>
+
+  <div style="font-size: 12px; font-weight: 700; color: #3D4FD6">② 답 기다리는 중</div>
+  <div id="s7-wait" style="background: #FFFFFF; border: 2px solid #3D4FD6; border-radius: 16px; padding: 16px 18px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 14px; border: 3px solid #E8EBFC; border-top-color: #3D4FD6; box-sizing: border-box; flex-shrink: 0"></span>
+      <div>
+        <div style="font-size: 15px; font-weight: 700">이하린님이 제안을 보고 있어요</div>
+        <div style="margin-top: 2px; font-size: 13px; color: #5B6070">1차 제안 · 300,000원 · 2회 · 무이자 · 18:31</div>
+      </div>
+    </div>
+    <div style="margin-top: 12px; font-size: 12px; color: #5B6070">상대가 답하면 이 화면이 바로 바뀌어요</div>
+    <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px">
+      <a href="S10-safety.dc.html" style="height: 44px; border-radius: 12px; background: #3D4FD6; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; text-decoration: none">상대가 동의 → 서명 전 안전 확인</a>
+      <a href="S08-negotiate.dc.html" style="height: 44px; border-radius: 12px; background: #E8EBFC; color: #2B3AB0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; text-decoration: none">상대가 바꿔서 제안 → 조건 협상</a>
+      <a href="S09-deal-ended.dc.html" style="height: 44px; border-radius: 12px; background: #F0F1F5; color: #14161F; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; text-decoration: none">상대가 그만둠 → 협상 종료</a>
+    </div>
+  </div>
+
+  <div style="margin-top: 8px; font-size: 12px; font-weight: 700; color: #5B6070">예외 · 입력 단계</div>
+  <div style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+    <div style="font-size: 15px; font-weight: 700; color: #C2410C">잔액보다 큰 돈은 제안할 수 없어요</div>
+    <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">원금 칸 아래에 표시 · 보낼 계좌 잔액 1,240,000원. 보내기 버튼이 꺼져요.</div>
+  </div>
+  <div style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+    <div style="font-size: 15px; font-weight: 700; color: #C2410C">이자는 연 20%까지만 정할 수 있어요</div>
+    <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">이자제한법 최고이자율 · 이자·지연손해금 칸에서 20% 넘게 입력하면 막혀요.</div>
+  </div>
+  <div style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+    <div style="font-size: 15px; font-weight: 700">2회 → 3회로 늘리면</div>
+    <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 6px"><div style="display: grid; grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr); gap: 6px; font-size: 11px; color: #5B6070"><span>회차</span><span>상환일</span><span style="text-align: right">이번 회 원금</span></div><div style="display: grid; grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: center; font-size: 13px"><span style="color: #5B6070">1회</span><input aria-label="1회 상환일" value="2026.12.31" style="border: 1px solid #D5D8E2; background: #FFFFFF; color: #14161F; border-radius: 10px; height: 34px; padding: 0 8px; font-family: inherit; font-size: 13px; width: 100%; box-sizing: border-box"><input aria-label="1회 원금" value="150,000" style="border: 1px solid #D5D8E2; background: #FFFFFF; color: #14161F; border-radius: 10px; height: 34px; padding: 0 8px; font-family: inherit; font-size: 13px; width: 100%; box-sizing: border-box; text-align: right"></div><div style="display: grid; grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: center; font-size: 13px"><span style="color: #5B6070">2회</span><input aria-label="2회 상환일" value="2027.01.31" style="border: 1px solid #D5D8E2; background: #FFFFFF; color: #14161F; border-radius: 10px; height: 34px; padding: 0 8px; font-family: inherit; font-size: 13px; width: 100%; box-sizing: border-box"><input aria-label="2회 원금" value="150,000" style="border: 1px solid #D5D8E2; background: #FFFFFF; color: #14161F; border-radius: 10px; height: 34px; padding: 0 8px; font-family: inherit; font-size: 13px; width: 100%; box-sizing: border-box; text-align: right"></div><div style="display: grid; grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: center; font-size: 13px"><span style="color: #5B6070">3회</span><input aria-label="3회 상환일" placeholder="날짜 고르기" style="border: 1px dashed #3D4FD6; background: #F3F5FE; color: #14161F; border-radius: 10px; height: 34px; padding: 0 8px; font-family: inherit; font-size: 13px; width: 100%; box-sizing: border-box"><input aria-label="3회 원금" placeholder="금액 적기" style="border: 1px dashed #3D4FD6; background: #F3F5FE; color: #14161F; border-radius: 10px; height: 34px; padding: 0 8px; font-family: inherit; font-size: 13px; width: 100%; box-sizing: border-box; text-align: right"></div><div style="display: flex; justify-content: space-between; align-items: center; background: #FFF4ED; color: #C2410C; border-radius: 10px; padding: 8px 10px; font-size: 12px"><span>3회 칸이 비어 있어요</span><b>보내기 꺼짐</b></div></div>
+    <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">적어둔 1·2회는 그대로 두고 3회 빈 칸만 아래에 생겨요. 앱이 금액을 대신 나눠 주지 않아요. 날짜·금액을 직접 적고 합계를 원금에 맞추면 보낼 수 있어요. 줄이면 마지막 칸부터 지워져요.</div>
+  </div>
+  <div style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+    <div style="font-size: 15px; font-weight: 700; color: #C2410C">회차 금액 합이 원금과 달라요</div>
+    <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 6px"><div style="display: grid; grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr); gap: 6px; font-size: 11px; color: #5B6070"><span>회차</span><span>상환일</span><span style="text-align: right">이번 회 원금</span></div><div style="display: grid; grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: center; font-size: 13px"><span style="color: #5B6070">1회</span><input aria-label="1회 상환일" value="2026.12.31" style="border: 1px solid #D5D8E2; background: #FFFFFF; color: #14161F; border-radius: 10px; height: 34px; padding: 0 8px; font-family: inherit; font-size: 13px; width: 100%; box-sizing: border-box"><input aria-label="1회 원금" value="120,000" style="border: 2px solid #C2410C; background: #FFF4ED; color: #C2410C; font-weight: 700; border-radius: 10px; height: 34px; padding: 0 8px; font-family: inherit; font-size: 13px; width: 100%; box-sizing: border-box; text-align: right"></div><div style="display: grid; grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: center; font-size: 13px"><span style="color: #5B6070">2회</span><input aria-label="2회 상환일" value="2027.01.31" style="border: 1px solid #D5D8E2; background: #FFFFFF; color: #14161F; border-radius: 10px; height: 34px; padding: 0 8px; font-family: inherit; font-size: 13px; width: 100%; box-sizing: border-box"><input aria-label="2회 원금" value="150,000" style="border: 1px solid #D5D8E2; background: #FFFFFF; color: #14161F; border-radius: 10px; height: 34px; padding: 0 8px; font-family: inherit; font-size: 13px; width: 100%; box-sizing: border-box; text-align: right"></div><div style="display: flex; justify-content: space-between; align-items: center; background: #FFF4ED; color: #C2410C; border-radius: 10px; padding: 8px 10px; font-size: 12px"><span>합계 270,000원 / 원금 300,000원</span><b>남은 금액 30,000원</b></div></div>
+    <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">남은 금액이 0원이 될 때까지 보내기 버튼이 꺼져요. 서버도 같은 검사를 해요(422 INVALID_SCHEDULE).</div>
+  </div>
+  <div style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+    <div style="font-size: 15px; font-weight: 700; color: #C2410C">상환일은 앞 회차보다 뒤여야 해요</div>
+    <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">2회차 날짜를 1회차보다 앞으로 고르면 그 칸이 빨갛게 표시돼요. 회차 수는 2~12회, 남은 돈 한 번에 청구는 3회 이상일 때만 켤 수 있어요.</div>
+  </div>
+  <div style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+    <div style="font-size: 15px; font-weight: 700; color: #C2410C">1회 상환일은 내일 이후로 골라 주세요</div>
+    <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">오늘이나 지난 날짜는 달력에서 고를 수 없어요.</div>
+  </div>
+
+  <div style="margin-top: 8px; font-size: 12px; font-weight: 700; color: #5B6070">예외 · 연결</div>
+  <div id="s7-leave" style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+    <div style="font-size: 15px; font-weight: 700">쓰던 조건을 버리고 나갈까요?</div>
+    <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">이하린님과의 연결이 끊기고, 상대 화면에도 ‘연결이 취소됐어요’가 떠요.</div>
+    <div style="margin-top: 12px; display: flex; gap: 8px">
+      <div style="flex: 2; height: 44px; border-radius: 12px; background: #3D4FD6; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700">계속 쓰기</div>
+      <a href="S03-home.dc.html" style="flex: 1; height: 44px; border-radius: 12px; background: #F0F1F5; color: #14161F; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; text-decoration: none">나가기</a>
+    </div>
+  </div>
+  <div style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+    <div style="font-size: 15px; font-weight: 700">이하린님이 연결을 끊었어요</div>
+    <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">쓰던 조건은 임시 저장돼요. 다시 연결하면 이어서 보낼 수 있어요.</div>
+    <div style="margin-top: 12px; display: flex; gap: 8px">
+      <a href="S04-method.dc.html" style="flex: 1; height: 44px; border-radius: 12px; background: #3D4FD6; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; text-decoration: none">다시 연결하기</a>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:1880}}">
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+
+
+</body></html>

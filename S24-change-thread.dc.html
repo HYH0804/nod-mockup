@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>변경 협의 기록</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D4FD6}a:hover{color:#2B3AB0}
+</style>
+</helmet>
+<div style="width: 390px; height: 1020px; box-sizing: border-box; background: #F5F6FA; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column">
+  <header style="display: flex; align-items: center; height: 56px; padding: 0 8px; background: #FFFFFF">
+    <a href="S16-ledger.dc.html" aria-label="뒤로" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14161F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <div style="font-size: 16px; font-weight: 700">변경 협의</div>
+  </header>
+
+  <section style="background: #FFFFFF; padding: 8px 20px 18px">
+    <div style="display: flex; gap: 6px">
+      <span style="font-size: 12px; font-weight: 500; color: #2B3AB0; background: #E8EBFC; border-radius: 999px; padding: 3px 10px">협의 중 · 2번째 제안</span>
+      <span style="font-size: 12px; color: #5B6070; background: #F5F6FA; border-radius: 999px; padding: 3px 10px">내 차례</span>
+    </div>
+    <h1 style="margin: 10px 0 0; font-size: 21px; line-height: 1.45; font-weight: 700">박도윤님이 다른 조건으로<br>역제안했어요</h1>
+    <div style="margin-top: 4px; font-size: 13px; color: #5B6070">02.23 09:30까지 답하기 · 지나면 원래 약속 유지</div>
+  </section>
+
+  <section aria-label="조건 비교" style="margin: 12px 20px 0; background: #FFFFFF; border-radius: 16px; padding: 16px 18px">
+    <div style="display: grid; grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); font-size: 12px; color: #5B6070; padding-bottom: 8px; border-bottom: 1px solid #E6E8EF">
+      <span>회차</span><span>원래</span><span>내 제안</span><span style="color: #2B3AB0; font-weight: 700">상대 제안</span>
+    </div>
+    <div style="display: grid; grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); font-size: 12px; line-height: 1.5; padding: 10px 0; border-bottom: 1px solid #E6E8EF">
+      <span style="font-size: 13px">2회차</span><span style="color: #5B6070">02.28<br>100,000</span><span style="color: #5B6070">02.28 72,000<br>03.05 28,000</span><span style="color: #2B3AB0; font-weight: 700">02.28 50,000<br>03.15 50,000</span>
+    </div>
+    <div style="display: grid; grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); font-size: 12px; line-height: 1.5; padding: 10px 0">
+      <span style="font-size: 13px">3회차</span><span style="color: #5B6070">03.31<br>100,000</span><span style="color: #5B6070">03.31<br>100,000</span><span style="color: #5B6070">03.31<br>100,000</span>
+    </div>
+    <div style="margin-top: 4px; font-size: 12px; color: #5B6070">세 안 모두 총액 200,000원 · 이자 없음</div>
+  </section>
+
+  <section aria-label="협의 기록" style="margin: 12px 20px 0; background: #FFFFFF; border-radius: 16px; padding: 16px 18px">
+    <div style="font-size: 14px; font-weight: 700; margin-bottom: 10px">주고받은 기록</div>
+    <ol style="list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 2px solid #E6E8EF; display: flex; flex-direction: column; gap: 12px; font-size: 13px">
+      <li><div style="font-weight: 500">내 제안 · 72,000원 먼저, 나머지 03.05</div><div style="color: #5B6070; line-height: 1.6">02.20 21:10 · 내가 보냄</div></li>
+      <li><div style="font-weight: 500">박도윤 · 읽음</div><div style="color: #5B6070">02.20 21:42</div></li>
+      <li><div style="font-weight: 500; color: #2B3AB0">박도윤 역제안 · 절반은 02.28, 나머지 03.15</div><div style="color: #5B6070; line-height: 1.6">02.21 09:30 · "한 번에 한 달은 부담돼서, 반만 먼저 보내 줘."</div></li>
+      <li><div style="font-weight: 500">지금 · 내가 답할 차례</div><div style="color: #5B6070">수락 · 다시 제안 · 원래대로 중 하나</div></li>
+    </ol>
+    <div style="margin-top: 10px; font-size: 12px; color: #5B6070">이 기록은 지우거나 고칠 수 없고, 증거 타임라인에 같이 남아요.</div>
+  </section>
+
+  <section style="margin: 12px 20px 0; background: #FFFFFF; border-radius: 16px; padding: 14px 18px">
+    <div style="font-size: 14px; font-weight: 700">수락하면 이렇게 돼요</div>
+    <ol style="margin: 8px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.7; color: #3A3F55">
+      <li>변경 합의서에 둘 다 서명 (만나서 QR 또는 원격 링크)</li>
+      <li>장부 일정과 자동이체 날짜가 바뀐 조건으로 바뀜</li>
+      <li>원래 차용증에 변경 이력으로 붙어서 함께 보관</li>
+    </ol>
+  </section>
+
+
+  <div style="margin: 12px 20px 0; font-size: 12px; line-height: 1.6; color: #5B6070">'다시 제안'을 누르면 같은 제안 화면(S22)이 열려요. 합의가 안 되면 원래 약속 그대로예요.</div>
+
+  <div style="flex-grow: 1"></div>
+  <div style="padding: 12px 20px 24px; background: #FFFFFF; border-top: 1px solid #E6E8EF; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <a href="S16-ledger.dc.html" style="display: flex; align-items: center; justify-content: center; height: 52px; border: 1px solid #D5D8E2; border-radius: 14px; background: #FFFFFF; font-size: 14px; color: #14161F; text-decoration: none">원래대로</a>
+    <a href="S22-change-write.dc.html" style="display: flex; align-items: center; justify-content: center; height: 52px; border: 1px solid #D5D8E2; border-radius: 14px; background: #FFFFFF; font-size: 14px; color: #14161F; text-decoration: none">다시 제안</a>
+    <a href="S27-change-done.dc.html" style="display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 14px; background: #3D4FD6; font-size: 14px; font-weight: 700; color: #FFFFFF; text-decoration: none">수락·서명</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1020}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

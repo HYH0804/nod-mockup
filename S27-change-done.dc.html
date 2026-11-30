@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<title>변경 합의 완료</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D4FD6}a:hover{color:#2B3AB0}
+</style>
+</helmet>
+<div style="width: 390px; height: 1040px; box-sizing: border-box; background: #F5F6FA; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column">
+  <header style="display: flex; align-items: center; height: 56px; padding: 0 8px; background: #FFFFFF">
+    <a href="S16-ledger.dc.html" aria-label="닫기" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14161F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </a>
+    <div style="font-size: 16px; font-weight: 700">변경 합의 완료</div>
+  </header>
+
+  <div style="padding: 20px 20px 0">
+    <div style="width: 48px; height: 48px; border-radius: 24px; background: #E3F5EA; display: flex; align-items: center; justify-content: center">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F8A4C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+    </div>
+    <h1 style="margin: 12px 0 0; font-size: 21px; line-height: 1.45; font-weight: 700">2회차 일정이 바뀌었어요</h1>
+    <div style="margin-top: 4px; font-size: 13px; color: #5B6070">박도윤 · 이하린 둘 다 서명 · 02.21 10:12</div>
+    <div style="margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap">
+      <span style="font-size: 11px; font-weight: 700; color: #2B3AB0; background: #E8EBFC; border-radius: 999px; padding: 3px 9px">박도윤 역제안 수락 · 내가 확인 후 서명</span>
+      <span style="font-size: 11px; color: #5B6070; background: #EEF0F5; border-radius: 999px; padding: 3px 9px">첫 제안에 바로 수락돼도 같은 화면</span>
+    </div>
+  </div>
+
+  <section aria-label="바뀐 일정" style="margin: 16px 20px 0; background: #FFFFFF; border-radius: 16px; padding: 16px 18px">
+    <div style="display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr); font-size: 12px; color: #5B6070; padding-bottom: 8px; border-bottom: 1px solid #E6E8EF">
+      <span>회차</span><span>이전</span><span>바뀐 뒤</span>
+    </div>
+    <div style="display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr); font-size: 13px; padding: 10px 0; border-bottom: 1px solid #E6E8EF">
+      <span>2회차</span><span style="text-decoration: line-through; color: #5B6070">02.28 · 100,000</span><span style="color: #2B3AB0; font-weight: 700">02.28 · 50,000</span>
+    </div>
+    <div style="display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr); font-size: 13px; padding: 10px 0; border-bottom: 1px solid #E6E8EF">
+      <span>2-2회차</span><span style="color: #5B6070">없음</span><span style="color: #2B3AB0; font-weight: 700">03.15 · 50,000</span>
+    </div>
+    <div style="display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr); font-size: 13px; padding: 10px 0">
+      <span>3회차</span><span style="color: #5B6070">03.31 · 100,000</span><span style="color: #5B6070">변경 없음</span>
+    </div>
+    <div style="margin-top: 4px; font-size: 12px; color: #5B6070">총액 200,000원 그대로 · 이자 없음</div>
+  </section>
+
+  <section aria-label="자동으로 반영된 것" style="margin: 12px 20px 0; background: #FFFFFF; border-radius: 16px; padding: 16px 18px">
+    <div style="font-size: 14px; font-weight: 700">자동으로 반영된 것</div>
+    <ul style="margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.5">
+      <li>✓ 장부·캘린더 일정</li>
+      <li>✓ 자동이체 날짜 (02.28 50,000 · 03.15 50,000)</li>
+      <li>✓ 상환 알림 다시 예약 (D-3 · 당일)</li>
+      <li>✓ 원래 차용증에 <b>변경 합의서 #1</b>로 첨부 · 해시 기록</li>
+    </ul>
+  </section>
+
+  <section aria-label="증거로 남은 것" style="margin: 12px 20px 0; background: #FFFFFF; border-radius: 16px; padding: 16px 18px">
+    <div style="font-size: 14px; font-weight: 700">증거로 남은 것</div>
+    <div style="margin-top: 8px; font-size: 13px; line-height: 1.7; color: #5B6070">변경 합의서 · 양쪽 서명과 본인인증 기록 · 주고받은 제안 기록 (원본 차용증과 함께 보관, 지우거나 고칠 수 없어요)</div>
+  </section>
+
+  <div style="margin: 12px 20px 0; background: #E8EBFC; color: #2B3AB0; border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 1.6">
+    빌린 사람이 빚을 인정한 기록이 남아 <b>소멸시효가 다시 계산돼요.</b>
+  </div>
+
+  <div style="flex-grow: 1"></div>
+  <div style="padding: 12px 20px 24px; background: #FFFFFF; border-top: 1px solid #E6E8EF; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+    <a href="S14-signed.dc.html" style="display: flex; align-items: center; justify-content: center; text-decoration: none; height: 52px; border: 1px solid #D5D8E2; border-radius: 14px; background: #FFFFFF; font-size: 15px; color: #14161F">변경 합의서 보기</a>
+    <a href="S16-ledger.dc.html" style="display: flex; align-items: center; justify-content: center; text-decoration: none; height: 52px; border-radius: 14px; background: #3D4FD6; font-size: 15px; font-weight: 700; color: #FFFFFF">약속으로 돌아가기</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:1040}}">
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+
+
+</body></html>

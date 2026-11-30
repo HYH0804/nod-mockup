@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<title>만나서 연결 · QR 찍기</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D4FD6}a:hover{color:#2B3AB0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #14161F; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #FFFFFF; display: flex; flex-direction: column">
+  <header style="display: flex; align-items: center; height: 56px; padding: 0 8px">
+    <a href="S03-home.dc.html" aria-label="닫기" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </a>
+    <div style="font-size: 16px; font-weight: 700">만나서 연결</div>
+  </header>
+  <ol aria-label="계약 단계" style="list-style: none; margin: 0; padding: 4px 20px 12px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+    <li aria-current="step" style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 2px; background: #FFFFFF"></span><span style="font-size: 12px; font-weight: 700; color: #FFFFFF">1 연결</span></li>
+    <li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 2px; background: #3A3E4D"></span><span style="font-size: 12px; color: #B8BDCB">2 협상</span></li>
+    <li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 2px; background: #3A3E4D"></span><span style="font-size: 12px; color: #B8BDCB">3 서명</span></li>
+    <li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 2px; background: #3A3E4D"></span><span style="font-size: 12px; color: #B8BDCB">4 송금</span></li>
+  </ol>
+
+  <div style="padding: 4px 24px 0; text-align: center">
+    <div style="font-size: 13px; color: #B8BDCB">빌리는 사람 · 이하린의 화면</div>
+    <h1 style="margin: 8px 0 0; font-size: 22px; line-height: 1.4; font-weight: 700">상대 화면의 QR을<br>네모 안에 맞춰 주세요</h1>
+  </div>
+
+  <div style="position: relative; margin: 24px auto 0; width: 280px; height: 280px; border-radius: 24px; background: #2A2E3D; overflow: hidden">
+    <div style="position: absolute; left: 60px; top: 60px; width: 160px; height: 160px; background: #FFFFFF; border-radius: 8px; opacity: .9"></div>
+    <svg width="280" height="280" viewBox="0 0 280 280" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 0; top: 0">
+      <path d="M40 80V48a8 8 0 0 1 8-8h32M200 40h32a8 8 0 0 1 8 8v32M240 200v32a8 8 0 0 1-8 8h-32M80 240H48a8 8 0 0 1-8-8v-32"></path>
+    </svg>
+    <div style="position: absolute; left: 40px; right: 40px; top: 138px; height: 3px; border-radius: 2px; background: #6E7DF0"></div>
+  </div>
+
+  <section aria-label="근접 확인 진행" style="margin: 24px 24px 0; background: #FFFFFF; color: #14161F; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <span style="width: 24px; height: 24px; border-radius: 12px; background: #3D4FD6; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+      </span>
+      <div style="flex-grow: 1; font-size: 14px"><b>QR 확인</b> <span style="color: #5B6070">· 박도윤 · 실명 인증됨</span></div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px">
+      <span style="width: 24px; height: 24px; border-radius: 12px; border: 2px solid #C2410C; box-sizing: border-box; flex-shrink: 0"></span>
+      <div style="flex-grow: 1">
+        <div style="font-size: 14px"><b>블루투스 신호</b> <span style="color: #9A3412">· 조금 더 가까이 대 주세요</span></div>
+        <div aria-hidden="true" style="margin-top: 8px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px">
+          <span style="height: 6px; border-radius: 3px; background: #3D4FD6"></span>
+          <span style="height: 6px; border-radius: 3px; background: #3D4FD6"></span>
+          <span style="height: 6px; border-radius: 3px; background: #3D4FD6"></span>
+          <span style="height: 6px; border-radius: 3px; background: #E6E8EF"></span>
+          <span style="height: 6px; border-radius: 3px; background: #E6E8EF"></span>
+        </div>
+        <div style="margin-top: 6px; font-size: 12px; color: #5B6070">두 폰을 거의 맞대 주세요</div><!-- 근접 기준 RSSI 값은 팀 실측으로 확정 -->
+      </div>
+    </div>
+  </section>
+
+  <div style="margin: 14px 24px 0; font-size: 13px; line-height: 1.6; color: #B8BDCB">
+    QR에서 읽은 번호를 보내는 폰의 신호만 찾아요. 신호가 기준을 넘어야 다음 단계로 가요.
+  </div>
+
+  <div style="flex-grow: 1"></div>
+  <div style="padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 8px">
+    <div style="text-align: center; font-size: 12px; color: #B8BDCB">신호가 기준을 넘으면 자동으로 넘어가요 · 여러 번 실패하면 상대가 앱으로 초대를 보낼 수 있어요</div>
+  </div>
+</div>
+<div aria-label="S6 다음 상태" style="width: 390px; box-sizing: border-box; margin-top: 24px; padding: 20px 24px 24px; background: #F5F6FA; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column; gap: 12px">
+  <div style="font-size: 12px; font-weight: 700; color: #5B6070">동선 · 신호 통과 뒤 같은 화면에서 이어져요</div>
+
+  <div style="font-size: 12px; font-weight: 700; color: #3D4FD6">② 연결됨 · 상대 확인</div>
+  <div style="background: #FFFFFF; border: 2px solid #3D4FD6; border-radius: 16px; padding: 16px 18px">
+    <div style="font-size: 15px; font-weight: 700">박도윤님과 연결됐어요</div>
+    <dl style="margin: 12px 0 0; display: grid; grid-template-columns: 72px minmax(0, 1fr); row-gap: 6px; font-size: 14px">
+      <dt style="color: #5B6070">이름</dt><dd style="margin: 0; font-weight: 700">박도윤</dd>
+      <dt style="color: #5B6070">생년월일</dt><dd style="margin: 0">1999.**.**</dd>
+      <dt style="color: #5B6070">휴대폰</dt><dd style="margin: 0">010-****-2280</dd>
+    </dl>
+    <div style="margin-top: 10px; font-size: 12px; line-height: 1.6; color: #5B6070; word-break: keep-all">실명 인증됨 · 근접 확인 18:29:02. 박도윤님이 지정한 상대(이하린 · 010-****-5531)와 내 본인인증 정보가 일치해서 연결됐어요.</div>
+    <div style="margin-top: 12px; display: flex; gap: 8px">
+      <a href="#s6-cancel" style="flex: 1; height: 44px; border-radius: 12px; background: #F0F1F5; color: #14161F; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; text-decoration: none">아니에요</a>
+      <a href="#s6-wait" style="flex: 2; height: 44px; border-radius: 12px; background: #3D4FD6; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; text-decoration: none">맞아요</a>
+    </div>
+  </div>
+
+  <div style="margin-top: 8px; font-size: 12px; font-weight: 700; color: #3D4FD6">③ 조건 기다리는 중</div>
+  <div id="s6-wait" style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 14px; border: 3px solid #E8EBFC; border-top-color: #3D4FD6; box-sizing: border-box; flex-shrink: 0"></span>
+      <div>
+        <div style="font-size: 15px; font-weight: 700">박도윤님이 조건을 쓰는 중이에요</div>
+        <div style="margin-top: 2px; font-size: 13px; color: #5B6070">제안이 오면 바로 이 화면이 바뀌어요</div>
+      </div>
+    </div>
+    <a href="S07b-offer-in.dc.html" style="margin-top: 12px; height: 44px; border-radius: 12px; background: #3D4FD6; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; text-decoration: none">제안 도착 → 조건 확인</a>
+  </div>
+
+  <div style="margin-top: 8px; font-size: 12px; font-weight: 700; color: #5B6070">예외</div>
+  <div id="s6-cancel" style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+    <div style="font-size: 15px; font-weight: 700">상대가 연결을 취소했어요</div>
+    <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">상대가 ‘아니에요’를 눌렀거나 QR 시간이 지났어요. 상대 화면의 새 QR을 다시 찍어 주세요.</div>
+    <div style="margin-top: 12px; height: 44px; border-radius: 12px; background: #3D4FD6; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700">다시 찍기</div>
+  </div>
+  <div id="s6-mismatch" style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+    <div style="font-size: 15px; font-weight: 700">연결할 수 없어요</div>
+    <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">이 QR은 다른 사람에게 온 거예요. 상대가 입력한 이름·번호가 내 본인인증 정보와 달라요. 상대에게 내 이름과 번호를 다시 확인해 달라고 하세요.</div>
+    <div style="margin-top: 6px; font-size: 12px; color: #8A8FA0">누구에게 온 QR인지는 보여 주지 않아요</div>
+    <div style="margin-top: 12px; height: 44px; border-radius: 12px; background: #F0F1F5; color: #14161F; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700">닫기</div>
+  </div>
+  <div style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+    <div style="font-size: 15px; font-weight: 700">카메라 대신 블루투스로 찾기</div>
+    <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">QR이 잘 안 찍히면 근처에서 나를 찾는 차용증을 블루투스로 찾아요. 나에게 온 것만 떠요.</div>
+    <div style="margin-top: 10px; display: flex; align-items: center; gap: 10px; border: 1px solid #D5D8E2; border-radius: 12px; padding: 10px 12px; font-size: 14px">
+      <span style="width: 32px; height: 32px; border-radius: 16px; background: #E8EBFC; color: #3D4FD6; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0">박</span>
+      <span style="flex-grow: 1"><b>박도윤님</b><span style="color: #5B6070"> · 아주 가까움</span></span>
+      <a href="#s6-wait" style="font-size: 13px; font-weight: 700; text-decoration: none">연결</a>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:844}}">
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+
+
+</body></html>

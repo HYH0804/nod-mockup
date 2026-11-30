@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<title>간편 비밀번호 정하기</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3D4FD6}a:hover{color:#2B3AB0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column">
+  <header style="display: flex; align-items: center; height: 56px; padding: 0 20px">
+    <div style="font-size: 22px; font-weight: 700; letter-spacing: 1px; color: #3D4FD6">NOD</div>
+    <div style="font-size: 13px; color: #5B6070; margin-left: auto">2 / 3</div>
+  </header>
+  <div style="padding: 8px 24px 0">
+    <h1 style="margin: 0; font-size: 24px; line-height: 1.4; font-weight: 700">앱을 열 때 쓸<br>비밀번호 6자리</h1>
+    <p style="margin: 12px 0 0; font-size: 15px; line-height: 1.6; color: #5B6070">다음부터는 본인인증 대신 이 비밀번호로 열어요.</p>
+  </div>
+  <div aria-label="입력한 자리수" style="display: flex; gap: 14px; justify-content: center; margin-top: 28px"><span style="width: 14px; height: 14px; border-radius: 7px; background: #3D4FD6"></span><span style="width: 14px; height: 14px; border-radius: 7px; background: #3D4FD6"></span><span style="width: 14px; height: 14px; border-radius: 7px; background: #3D4FD6"></span><span style="width: 14px; height: 14px; border-radius: 7px; background: #3D4FD6"></span><span style="width: 14px; height: 14px; border-radius: 7px; background: #3D4FD6"></span><span style="width: 14px; height: 14px; border-radius: 7px; background: #3D4FD6"></span></div>
+  <div style="margin-top: 14px; text-align: center; font-size: 13px; font-weight: 500; color: #2B3AB0">한 번 더 눌러 확인했어요 ✓</div>
+  <div style="margin: 20px 24px 0; display: flex; align-items: center; gap: 12px; border: 1px solid #D5D8E2; border-radius: 14px; padding: 14px 16px; font-size: 14px">
+    <span style="flex-grow: 1"><b>지문·얼굴로도 열기</b><br><span style="font-size: 12px; color: #5B6070">폰에 등록된 생체정보를 써요. NOD는 생체정보를 저장하지 않아요.</span></span>
+    <span aria-hidden="true" style="width: 44px; height: 26px; border-radius: 13px; background: #3D4FD6; position: relative; flex-shrink: 0"><span style="position: absolute; right: 3px; top: 3px; width: 20px; height: 20px; border-radius: 10px; background: #FFFFFF"></span></span>
+  </div>
+  <div style="flex-grow: 1"></div>
+  <div aria-label="숫자 키패드" style="display: grid; grid-template-columns: repeat(3, 1fr); padding: 0 24px"><div style="height: 56px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500; color: #14161F">1</div><div style="height: 56px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500; color: #14161F">2</div><div style="height: 56px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500; color: #14161F">3</div><div style="height: 56px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500; color: #14161F">4</div><div style="height: 56px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500; color: #14161F">5</div><div style="height: 56px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500; color: #14161F">6</div><div style="height: 56px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500; color: #14161F">7</div><div style="height: 56px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500; color: #14161F">8</div><div style="height: 56px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500; color: #14161F">9</div><div style="height: 56px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; color: #14161F">지문</div><div style="height: 56px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500; color: #14161F">0</div><div style="height: 56px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; color: #14161F">⌫</div></div>
+  <div style="padding: 8px 24px 24px">
+    <a href="S02-account.dc.html" style="display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 16px; background: #3D4FD6; color: #FFFFFF; font-size: 17px; font-weight: 700; text-decoration: none">다음 · 계좌 연결</a>
+  </div>
+</div>
+<div aria-label="S1b 예외 상태" style="width: 390px; box-sizing: border-box; margin-top: 24px; padding: 20px 24px 24px; background: #F5F6FA; font-family: 'Noto Sans KR', system-ui, sans-serif; color: #14161F; display: flex; flex-direction: column; gap: 12px">
+  <div style="font-size: 12px; font-weight: 700; color: #5B6070">예외 상태 · 입력값에 따라 표시</div>
+    <div style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+      <div style="font-size: 15px; font-weight: 700">쉬운 비밀번호는 쓸 수 없어요</div>
+      <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">111111, 123456처럼 같은 숫자나 연속된 숫자, 생년월일(990412)은 막아요.</div>
+      <div style="margin-top: 12px; height: 44px; border-radius: 12px; background: #F0F1F5; color: #14161F; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; text-decoration: none">다시 정하기</div>
+    </div>
+    <div style="background: #FFFFFF; border: 1px solid #D5D8E2; border-radius: 16px; padding: 16px 18px">
+      <div style="font-size: 15px; font-weight: 700">두 번 누른 비밀번호가 달라요</div>
+      <div style="margin-top: 6px; font-size: 13px; line-height: 1.6; color: #5B6070; word-break: keep-all">처음부터 다시 6자리를 눌러 주세요.</div>
+      <div style="margin-top: 12px; height: 44px; border-radius: 12px; background: #F0F1F5; color: #14161F; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; text-decoration: none">다시 정하기</div>
+    </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:844}}">
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+
+
+</body></html>
