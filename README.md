@@ -4,3 +4,5 @@
 
 - https://hyh0804.github.io/nod-mockup/PLAY-sync-api.html
 - https://hyh0804.github.io/nod-mockup/PLAY-sync.html
+- https://hyh0804.github.io/nod-mockup/impl-flow.html
+- https://hyh0804.github.io/nod-mockup/impl-flow-front.html

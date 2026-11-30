@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOD 구현 흐름 · QR 연결 → 체결</title>
+<style>
+:root{--ink:#14161F;--sub:#5B6070;--mute:#8A8FA0;--line:#E1E4EC;--bg:#F5F6FA;--card:#fff;--acc:#3D4FD6;--accbg:#E8EBFC;--warn:#8A5A00;--warnbg:#FFF2CC;--bad:#C0362C;--badbg:#FDECEA;--ok:#1F7A4D;--okbg:#E3F5EC;--add:#7A3FC0;--addbg:#F1E8FC;--blu:#1F5F99;--blubg:#EAF3FB}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;font-size:14px;line-height:1.65}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 24px;position:sticky;top:0;z-index:5}
+h1{font-size:18px;margin:0}
+.tabs{display:flex;gap:6px;margin-top:10px}
+.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px;cursor:pointer;font:inherit;font-size:13px;color:var(--sub)}
+.tab.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+main{max-width:1320px;margin:0 auto;padding:18px 24px 80px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.muted{color:var(--sub);font-size:13px}
+pre.code{background:#f4f5f7;border-radius:8px;padding:10px 12px;font-size:12.5px;overflow-x:auto;white-space:pre}
+.badge{display:inline-block;font-size:11px;border-radius:6px;padding:0 6px;margin-left:4px;vertical-align:1px}
+.b-add{background:var(--addbg);color:var(--add)}
+.b-star{background:var(--warnbg);color:var(--warn)}
+.stages{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.stg{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.stg>span{font-size:12px;color:var(--sub);margin-right:2px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 10px;font:inherit;font-size:12px;cursor:pointer;color:var(--sub)}
+.pill.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.pill.done{background:var(--accbg);color:var(--acc);border-color:var(--accbg)}
+.navrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:6px 0 14px}
+.navrow button{font:inherit;padding:7px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.navrow button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.navrow button:disabled{opacity:.4;cursor:default}
+.when{font-size:12px;color:var(--sub)}
+.verline{margin-top:6px;font-size:12.5px;padding:5px 10px;border-radius:6px;background:rgba(127,127,127,.10);display:inline-block}
+.verline code{font-size:11.5px}
+.stitle{font-size:20px;font-weight:700;margin:2px 0 2px}
+.act{font-size:14px;color:var(--sub)}
+.act b{color:var(--ink)}
+/* 폰 */
+.phones{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ph{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.ph.chg{border:2px solid var(--acc)}
+.phh{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-bottom:6px}
+.phh b{color:var(--ink)}
+.scrrow{display:flex;align-items:stretch;gap:8px}
+.scr{flex:1;border-radius:12px;padding:8px 10px;background:var(--bg);font-size:12px}
+.scr .c{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--sub)}
+.scr .t{font-weight:700;font-size:13px}
+.scr.now{background:var(--accbg)}
+.scr.now .t{color:var(--acc)}
+.arrow{align-self:center;color:var(--mute);font-size:18px}
+.how{margin-top:6px;font-size:12px;color:var(--sub)}
+.how b{color:var(--acc)}
+.mem{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px;font-size:12px}
+.mem>span{display:inline-block;background:var(--okbg);color:var(--ok);border-radius:6px;padding:0 6px;margin-right:6px;font-size:11px}
+.mem code{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.mem .to{color:var(--acc);font-weight:700}
+/* 요청 */
+.req{background:#1E2030;color:#E7E9F5;border-radius:12px;padding:10px 14px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;white-space:pre-wrap;margin:0}
+.req .m{color:#9FB2FF;font-weight:700}
+.sum{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px;font-size:12px}
+h3{font-size:15px;margin:18px 0 8px}
+h3 small{font-weight:400;color:var(--sub);font-size:12px;margin-left:6px}
+/* 로직 카드 */
+.lg{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.lg.wr{grid-template-columns:28px minmax(0,1fr) minmax(0,1.1fr)}
+.lg .n{width:24px;height:24px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.lg .t{font-weight:700}
+.kind{font-size:11px;border-radius:6px;padding:0 7px;margin-right:6px;font-weight:500}
+.k-check{background:var(--accbg);color:var(--acc)}
+.k-ask{background:var(--addbg);color:var(--add)}
+.k-write{background:var(--warnbg);color:var(--warn)}
+.k-resp{background:var(--okbg);color:var(--ok)}
+.k-msg{background:var(--blubg);color:var(--blu)}
+.k-app{background:var(--bg);color:var(--sub)}
+.k-s3{background:var(--addbg);color:var(--add);outline:1px dashed var(--add)}
+.cmp{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;margin:6px 0}
+.cv{background:var(--bg);border-radius:8px;padding:5px 9px}
+.cv b{font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+.cv span{display:block;font-size:11.5px;color:var(--sub)}
+.op{align-self:center;font-weight:700;color:var(--acc)}
+.ln{font-size:13px;margin-top:3px}
+.ln i{font-style:normal;color:var(--sub);display:inline-block;min-width:56px;font-size:12px}
+.ln.f{color:var(--bad)}
+.ln.f i{color:var(--bad)}
+.tx{border:2px dashed #E0C46A;border-radius:14px;padding:8px 8px 0;margin-bottom:8px}
+.txh{font-size:12px;color:var(--warn);margin:0 0 6px 4px;font-weight:700}
+/* 옆 참조 패널 */
+.refs{display:flex;flex-direction:column;gap:6px;border-left:3px solid var(--bg);padding-left:10px}
+.rf{background:#FBFBFD;border:1px solid var(--line);border-radius:8px;padding:5px 7px;overflow-x:auto}
+.rfh{font-size:11.5px;color:var(--sub);margin-bottom:3px}
+.rfh b{font-family:ui-monospace,Consolas,monospace;color:var(--ink);font-size:12px}
+.rk{display:inline-block;font-size:10.5px;border-radius:5px;padding:0 5px;margin-right:5px;font-weight:700}
+.rk-tbl{background:var(--warnbg);color:var(--warn)}
+.rk-app{background:var(--okbg);color:var(--ok)}
+.rk-srv{background:var(--addbg);color:var(--add)}
+.rk-req,.rk-res,.rk-hdr{background:#1E2030;color:#E7E9F5}
+.rk-ext{background:var(--blubg);color:var(--blu)}
+.rk-db{background:var(--bg);color:var(--sub);border:1px solid var(--line)}
+.rf table{font-size:11.5px}
+.rf th,.rf td{padding:2px 6px}
+.rf th.h{color:var(--warn);background:var(--warnbg);font-weight:700}
+.rf td.h{background:var(--warnbg);color:var(--warn);font-weight:700}
+.rf tr.new td{background:var(--okbg)}
+.rf tr.new td.h{background:#C9EBD8;color:var(--ok)}
+.rf td.none{color:var(--mute);text-align:center;font-family:inherit}
+.kv th{background:transparent;color:var(--sub);font-family:ui-monospace,Consolas,monospace;font-weight:400;width:1%;white-space:nowrap}
+.kv td{white-space:normal}
+.kv tr.h th{color:var(--warn);font-weight:700}
+.kv tr.h td{background:var(--warnbg);color:var(--warn);font-weight:700}
+/* 표 */
+.tbls{display:grid;grid-template-columns:1fr;gap:10px}
+.tw{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;overflow-x:auto}
+.tw .h{font-size:12px;margin-bottom:4px}
+.tw .h b{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.tw .h span{color:var(--sub)}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{border:1px solid var(--line);padding:4px 7px;text-align:left;white-space:nowrap}
+th{background:var(--bg);font-weight:500;color:var(--sub);font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
+td{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.tw td.c{background:var(--warnbg);color:var(--warn);font-weight:700}
+.tw tr.new td{background:var(--okbg)}
+td.e{color:var(--mute)}
+.legend{font-size:12px;color:var(--sub);margin-bottom:6px}
+.legend span{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin:0 4px 0 10px}
+.chip{font-size:12px;padding:1px 8px;border-radius:999px;background:var(--accbg);color:var(--acc);white-space:nowrap;font-weight:500}
+.chip.s{background:var(--warnbg);color:var(--warn)}
+.chip.k{background:var(--blubg);color:var(--blu)}
+.chip.a{background:var(--okbg);color:var(--ok)}
+.exc{background:#fff;border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:10px;padding:8px 12px;margin-bottom:8px}
+.exc .t{font-weight:700;font-size:13px}
+.exc div{font-size:13px;color:var(--sub)}
+.note{background:var(--addbg);border-radius:10px;padding:8px 12px;font-size:13px;color:#4B2A78;margin-bottom:8px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:1000px){.lg.wr{grid-template-columns:28px minmax(0,1fr)}.lg.wr .refs{grid-column:2;border-left:0;padding-left:0}}
+@media(max-width:860px){.phones,.cols2{grid-template-columns:1fr}}
+.rf tr.dim td{color:var(--mute);background:transparent;font-weight:400}
+.rf td.c,.tw td.c{background:var(--warnbg);color:var(--warn);font-weight:700}
+s.old{color:var(--mute);font-weight:400;margin-right:3px}
+tr.del td{background:var(--badbg)!important;color:var(--bad)!important;text-decoration:line-through}
+td.o{text-decoration:none!important;width:1%}
+.opb{font-size:10px;border-radius:4px;padding:0 5px;font-family:inherit;font-weight:700}
+.op-i{background:var(--ok);color:#fff}.op-u{background:var(--warn);color:#fff}.op-d{background:var(--bad);color:#fff}
+details.same{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:10px}
+details.same summary{cursor:pointer;font-size:13px;color:var(--sub)}
+.life{font-size:11px}
+.life th.st{cursor:pointer;text-align:center;min-width:64px}
+.life th.st:hover{background:var(--accbg);color:var(--acc)}
+.life td{padding:2px 5px}
+.life td.lb{font-family:ui-monospace,Consolas,monospace;background:#fff;position:sticky;left:0;z-index:1;white-space:normal;min-width:150px;max-width:220px}
+.life td.lb small{display:block;color:var(--mute);font-family:inherit;font-size:10.5px;line-height:1.35}
+.life .lv{max-width:96px;overflow:hidden;text-overflow:ellipsis}
+.life td.lx{background:repeating-linear-gradient(45deg,#F2F3F7,#F2F3F7 4px,#fff 4px,#fff 8px)}
+.life td.li{background:var(--okbg);color:var(--ok);font-weight:700}
+.life td.lu{background:var(--warnbg);color:var(--warn);font-weight:700}
+.life td.ld{background:var(--badbg);color:var(--bad);font-weight:700}
+.life td.ls{color:var(--mute)}
+.life tr.grp td{background:var(--bg);font-weight:700;font-family:inherit;font-size:12px}
+.del-rule{font-size:12.5px;margin-top:6px;color:var(--sub)}
+.del-rule b{color:var(--bad)}
+
+.sy h3{margin:0 0 6px;font-size:15px}
+.sy p{margin:4px 0}
+.sy table td{white-space:normal;font-family:inherit;font-size:12.5px}
+.sy .cmpc{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;background:#fff}
+.sy .cmpc b.k{display:inline-block;min-width:44px;color:var(--sub);font-weight:500}
+.sy .flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.sy .flow span{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:3px 9px;font-size:12.5px}
+.sy .flow i{color:var(--mute);font-style:normal}
+.sy .diff td:first-child{white-space:nowrap}
+.sy .now{background:var(--warnbg)}
+.spec h4{margin:0 0 2px;font-size:15px;font-family:ui-monospace,Consolas,monospace}
+.spec td{white-space:normal;font-family:inherit;font-size:12.5px}
+.spec td:first-child,.spec td:nth-child(2){font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
+.fk{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:0 6px;margin-right:4px;font-family:inherit;white-space:nowrap}
+.fk-req{background:#E8EBFC;color:#3D4FD6}.fk-res{background:#E3F5EC;color:#1F7A4D}.fk-sig{background:#FFF2CC;color:#8A5A00}.fk-msg{background:#F1E8FC;color:#7A3FC0}.fk-in{background:#F5F6FA;color:#5B6070}
+.flow td{white-space:normal;font-family:inherit;font-size:12.5px;vertical-align:top}
+.flow td.who{font-weight:700;white-space:nowrap}
+.flow td.what{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.flow td.memo{color:var(--sub);font-size:12px}
+.flow tr.fk-res-row td{background:#F6FBF8}.flow tr.fk-sig-row td{background:#FFFBEF}
+.ln.fl{margin-top:4px}.ln.fl b{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.hk{margin-bottom:2px}
+@media(max-width:900px){.flow td.memo,.flow th:last-child{display:none}.flow td.who{white-space:normal}}
+.kv th .kd{font-weight:400;font-size:11px;color:var(--sub);margin-top:2px;line-height:1.35}
+</style>
+</head>
+<body>
+<header>
+  <h1>NOD 구현 흐름 · QR 연결 → 차용증 체결</h1>
+  <div class="muted">박도윤 = 빌려주는 사람(L, user 1) · 이하린 = 빌리는 사람(B, user 2) · 계약 42번 · 300,000원</div>
+  <div class="tabs">
+    <button class="tab on" data-v="scn" onclick="view('scn')">① 시간순 시나리오</button>
+    <button class="tab" data-v="life" onclick="view('life')">② 칸 생애</button>
+    <button class="tab" data-v="spec" onclick="view('spec')">③ 표 명세</button>
+    <button class="tab" data-v="sync" onclick="view('sync')">④ 두 폰 맞추기</button>
+    <button class="tab" data-v="ver" onclick="view('ver')">⑤ version 따라가기</button>
+    <button class="tab" data-v="read" onclick="view('read')">보는 법</button>
+  </div>
+</header>
+<main>
+  <section id="v-scn"></section>
+  <section id="v-life" hidden></section>
+  <section id="v-spec" hidden></section>
+  <section id="v-sync" hidden></section>
+  <section id="v-ver" hidden></section>
+  <section id="v-read" hidden></section>
+</main>
+<script>
+/* ───────── 화면 이름 ───────── */
+const SCR={
+ 'S03':['홈','진행 중인 계약 목록'],
+ 'S03b':['홈 (빌리는 사람)','진행 중인 계약 목록'],
+ 'S04':['연결 방법 고르기','만나서 QR / 링크 보내기 (카톡)'],
+ 'S05':['QR 보여주기 / 링크 보냄','상대가 QR을 찍거나 링크를 누르길 기다려요'],
+ 'S05#peer':['상대 확인','"이하린님이 맞나요?" 맞아요 / 아니에요'],
+ 'S06':['QR 찍기 · 상대 확인','"박도윤님이 맞나요?"'],
+ 'S06#peer':['내 확인 끝 · 기다림','박도윤님도 확인하면 같이 넘어가요'],
+ 'S06#wait':['연결됨 · 기다림','박도윤님이 조건을 쓰고 있어요'],
+ 'S07':['조건 정하기 (첫 제안)','원금·회차 수 → 회차별 상환일·원금 직접 입력·특약'],
+ 'S07#wait':['제안 보냄 · 기다림','이하린님 답을 기다려요'],
+ 'S07b':['받은 제안','수락 · 역제안 · 끝내기'],
+ 'S07b#counter':['역제안 쓰기','조건을 고쳐서 다시 보내요'],
+ 'S07b#wait':['역제안 보냄 · 기다림','박도윤님 답을 기다려요'],
+ 'S07c':['받은 역제안','합의 · 다시 제안 · 끝내기'],
+ 'S10':['서명 전 안전 확인','합의한 조건 · 주의사항'],
+ 'S10b':['서명 전 안전 확인 · 빌리는 사람','합의한 조건 · 주의사항'],
+ 'S11':['양쪽 확인·서명','두 사람 서명 진행 상황'],
+ 'S12':['전자 차용증 원문','제1~8조 · 문서 지문'],
+ 'S13':['서명하기 · 본인인증','손글씨 서명 + 휴대폰 본인인증'],
+ 'S13#wait':['내 서명 끝 · 기다림','상대 서명을 기다려요'],
+ 'S14':['체결 증명','두 사람 서명 완료 · 문서 지문']
+};
+/* ───────── 표 모양 ───────── */
+const T={
+ users:{svc:'user',key:'id',cols:['id','name','phone','ci','pin_hash','created_at']},
+ linked_accounts:{svc:'user',key:'user_id',cols:['user_id','bank','account_masked','fintech_num']},
+ device_tokens:{svc:'notification',key:'fcm_token',cols:['user_id','fcm_token','updated_at']},
+ contracts:{svc:'contract',key:'id',cols:['id','lender_id','borrower_id','status','turn_user_id','join_token','join_method','join_expires_at','agreed_offer_id','doc_h1','version']},
+ offers:{svc:'contract',key:'id',cols:['id','contract_id','seq','proposer_id','principal','installment_count','schedule','interest_rate','late_rate','accel','prepay_allowed','purpose_memo','note','created_at']},
+ documents:{svc:'document',key:'id',cols:['id','contract_id','offer_id','lender_id','borrower_id','h1','h2','original_key','original_version','signed_key','signed_version']},
+ signatures:{svc:'contract',key:'id',cols:['id','contract_id','user_id','doc_hash','sign_image_key','sign_image_version','signed_at']},
+ outbox_ct:{name:'outbox',svc:'contract',key:'event_id',cols:['event_id','topic','key','payload','sent_at']},
+ processed_nt:{name:'processed_events',svc:'notification',key:'event_id',cols:['event_id','processed_at']},
+ processed_doc:{name:'processed_events',svc:'document',key:'event_id',cols:['event_id','processed_at']}
+};
+/* ───────── 도우미 ───────── */
+const C=(a,as,op,b,bs)=>({a,as,op,b,bs});
+const lg=(k,t,o={})=>Object.assign({k,t},o);
+const KN={check:'검사',ask:'물어보기 (Feign)',write:'쓰기',resp:'응답',msg:'쪽지',app:'앱',s3:'파일 저장 (S3)'};
+/* 옆 참조: R = 이 요청 전의 표, RN = 이 줄을 쓴 뒤의 표, M = 표가 아닌 값(메모리·요청·헤더 등) */
+const R=(name,where,hl=[],o={})=>Object.assign({r:'t',name,where,hl,at:'prev'},o);
+const RN=(name,where,hl=[],o={})=>Object.assign({r:'t',name,where,hl,at:'now'},o);
+const M=(kind,title,rows)=>({r:'m',kind,title,rows});
+// 응답 · 요청 본문은 항상 전체 칸을 보여줌. 1 = 이번 단계에서 바뀐/봐야 할 칸 (강조)
+const OFFER={101:'{ offerId: 101, seq: 1, proposerId: 1, principal: 300000, installmentCount: 2, schedule: [ {no:1, due:"2026-12-19", amount:150000}, {no:2, due:"2027-01-19", amount:150000} ], interestRate: 0, lateRate: 5, acceleration: {enabled:false, missCount:null}, prepayAllowed: true, purposeMemo: "", note: "" }',
+ 102:'{ offerId: 102, seq: 2, proposerId: 2, principal: 300000, installmentCount: 3, schedule: [ {no:1, due:"2026-12-19", amount:100000}, {no:2, due:"2027-01-19", amount:100000}, {no:3, due:"2027-02-19", amount:100000} ], interestRate: 0, lateRate: 5, acceleration: {enabled:false, missCount:null}, prepayAllowed: true, purposeMemo: "", note: "월급날이 말일이라 3번에 나눠서 갚을게요" }'};
+const SCH2='[ {no:1, due:"2026-12-19", amount:150000}, {no:2, due:"2027-01-19", amount:150000} ]';
+const SCH3='[ {no:1, due:"2026-12-19", amount:100000}, {no:2, due:"2027-01-19", amount:100000}, {no:3, due:"2027-02-19", amount:100000} ]';
+const PEERV={L:'{ name: "이하린", phone: "010-****-4321" }',B:'{ name: "박도윤", phone: "010-****-5678" }'};
+// B1 모양 = GET /contracts/{id} 응답. 승인 이후 계약 API 응답은 전부 이 모양 (칸은 그대로, 값만 바뀜)
+const B1=(o,hl=[])=>M('res','응답 본문 · B1 모양 (전체)',[
+ ['contractId','42'],['status',o.status],['myRole',o.role],['myAction',String(o.act)],['version',String(o.v)],
+ ['peer',PEERV[o.role]],['latestOffer',o.offer?OFFER[o.offer]:'null'],['agreedOfferId',o.agreed?String(o.agreed):'null'],
+ ['expiresAt',o.exp||'null']].map(r=>hl.includes(r[0])?[r[0],r[1],1]:r));
+const OFFERREQ=(v,n,hl=[])=>[['version',String(v)],['principal','300000'],['installmentCount',String(n)],['schedule',n===2?SCH2:SCH3],['interestRate','0'],['lateRate','5'],['acceleration','{ enabled: false, missCount: null }'],['prepayAllowed','true'],['purposeMemo','""'],['note',n===2?'""':'"월급날이 말일이라 3번에 나눠서 갚을게요"']].map(r=>hl.includes(r[0])?[r[0],r[1],1]:r);
+const APPDOC={"auth.jwt.sub": "로그인 토큰 안의 내 user id. 서버가 이 값(X-User-Id)으로 myRole · myAction을 계산", "auth.jwt.exp": "토큰 만료 시각. 지나기 전에 auth.freshToken()이 새 토큰으로 바꿈", "auth.refreshToken": "새 JWT를 받을 때 서버에 내는 값", "fcmToken": "이 폰의 FCM 주소. 앱이 뒤에 있을 때 서버가 알림창을 보내는 데 씀", "api.post(\"/me/device-token\", { fcmToken })": "fcmToken을 서버에 등록하는 요청", "headers.Authorization": "모든 요청에 붙는 \"Bearer <JWT>\". 서버가 내가 누구인지 확인", "nav": "지금 열린 화면과 그 화면에 넘긴 계약 id. 이 id로 GET /contracts/{id} 주소가 정해짐", "nav.navigate": "화면 이동 함수 호출. 첫 인자 = 화면 이름, 둘째 = route.params", "qrValue": "QR 그림에 넣는 문자열. 상대가 읽으면 token이 나옴", "expiresAt": "QR 만료 시각 (서버 응답)", "remainSec": "화면에 보이는 남은 초. 표시용 (서버에 안 보냄)", "Contract.data": "계약 화면이 서버에서 받아 들고 있는 값 (GET /contracts/{id} 응답). QR 단계부터 체결까지 이 하나로 그림", "scanned": "카메라가 읽은 QR 원문", "token": "QR 원문 값. preview GET · confirm POST 주소에 씀 (B는 아직 계약 번호를 모름)", "preview.creatorName": "확인 전 미리보기로 받은 QR 만든 사람 이름", "preview.phone": "미리보기의 가린 전화번호", "events.on(\"changed\", id => …)": "화면이 열릴 때 등록한 함수. emit(\"changed\", contractId)가 오면 실행되고, 내 화면 id면 load()", "load()": "이 화면의 GET을 다시 부름. 주소는 화면이 열릴 때 정해진 url", "view": "화면 안에서 지금 그리는 상태 이름 (기획서 화면 번호). TABLE[status][myRole][myAction]으로 고름", "s": "onSignal이 받은 신호 본문 (웹소켓 메시지를 JSON.parse한 값)", "events.emit": "앱 안의 \"changed\" 이벤트 발생. 인자 = contractId. 듣고 있는 화면이 다시 GET", "s.version": "신호에 실린 번호. 앱은 안 씀 (로그용)", "toast": "화면 위에 잠깐 뜨는 안내. 상대가 바꿨을 때만 띄움", "setData 조건": "GET 응답을 data에 넣을지 정하는 조건. 늦게 온 옛 응답을 버림", "version": "data가 바뀔 때마다 1씩 오르는 번호", "peerName": "상대 이름. 상대가 확인해야 채워짐", "peerPhone": "상대 가린 전화번호", "contractId": "계약 번호. QR · 링크를 만드는 순간(POST /join) 생기고 끝까지 같음", "myRole": "서버가 준 \"L\" / \"B\". TABLE에 넘김", "data.status": "TABLE이 읽는 값: 계약 단계 (WAITING_PEER / PEER_CONFIRMED / NEGOTIATING / SIGNING / CONCLUDED …)", "m.data": "FCM 메시지에 실린 값 (모두 문자열)", "m.data (openFrom(m)이 받은 값)": "누른 알림에 실린 값. contractId로 Contract 화면을 엶", "stomp.connected": "웹소켓이 붙어 있나. true면 FCM onMessage는 무시", "if (!stomp.connected)": "onMessage 안의 조건. 웹소켓이 끊겼을 때만 onSignal 호출", "OS 알림창": "앱이 뒤에 있을 때 OS가 띄우는 알림. 앱 코드가 안 돎", "messaging().onMessage": "앱이 앞에 있을 때 FCM이 오면 도는 함수", "Contract.data.version": "계약이 바뀔 때마다 1씩 오르는 번호. 제안 POST에 넣어 409 충돌을 막고, 늦게 온 옛 GET을 버릴 때만 씀. 화면 고르기와 무관", "Contract.data.latestOffer": "가장 최근 제안 (낸 사람, 원금, 횟수). 받은 제안 화면에 그림", "Contract.data.status": "계약 단계 (status 값)", "Contract.data.agreedOfferId": "합의된 제안 id. 이걸로 차용증 PDF를 만듦", "form.principal": "입력한 원금. POST 본문으로 감", "form.installmentCount": "입력한 상환 횟수", "form.schedule": "입력한 상환 일정 (날짜 · 금액)", "form, editing": "보낸 뒤 입력칸을 비우고 입력 중 표시를 끔", "editing": "입력 중인가. true면 상대 신호가 와도 화면을 안 바꾸고 토스트만", "pdfBytes": "응답 url(S3 presigned)로 받은 차용증 PDF 원본. 화면 표시 · 해시 계산용", "docHash": "앱이 직접 계산한 sha256(pdfBytes). 서명 POST에 넣어 \"내가 본 문서 = 서버 문서\" 증명", "res.docHash": "서버가 응답 JSON으로 준 h1", "res.url": "S3 원문 presigned GET 주소. 5분 유효, versionId 고정", "docHash === res.docHash": "둘이 같아야 PDF를 보여 줌 (받는 중 바뀌지 않았나)", "readToEnd": "PDF를 끝까지 스크롤했나. true여야 다음 버튼이 켜짐", "signImage": "손글씨 서명 그림 (PNG 파일). 서명 POST multipart로 보내면 서버가 S3에 올림", "agree": "서명 화면 동의 체크 2개", "identity.impUid": "PortOne 본인인증 결과 id. 서버가 이걸로 CI를 직접 조회", "signImage, agree, identity": "서명 POST가 끝나 메모리에서 비움", "AppState": "앱이 앞(active)인지 뒤(background)인지", "AppState.addEventListener(\"change\")": "앱 상태가 바뀔 때 도는 함수. active면 reload + 웹소켓 재연결", "Contract.data.myRole": "서버가 준 내 역할 \"L\" / \"B\"", "Contract.data.myAction": "지금 내가 누를 버튼이 있나 (서버 needsAction 결과)", "data.myAction": "TABLE이 읽는 값: 내가 할 일이 있나 (true / false)", "data.latestOffer": "NEGOTIATING에서 제안이 있나. null이면 첫 제안 화면 (S07 / S06#wait)"};
+const RK={tbl:'표',app:'앱 메모리',srv:'서버 메모리',req:'요청',res:'응답',hdr:'요청 헤더',ext:'외부 조회',db:'DB 결과'};
+const HDR=u=>M('hdr','gateway가 JWT 서명을 확인한 뒤 붙여 넘긴 헤더',[['X-User-Id',String(u),1]]);
+const H=(fc,f,tc,t,d,refs)=>({fc,f,tc,t,d,refs});
+function sigHops(evt,eid,obx,to,toName,ver,svc,tail,wsOff){
+ return [
+  H('s',svc+' 내보내기 작업','k','Kafka','1초마다 outbox에서 sent_at이 빈 줄('+eid+')을 꺼내 Kafka 토픽에 보내고 sent_at을 채워요. 키가 계약 42라서 같은 계약 쪽지는 순서대로 가요.',[RN(obx,eid,['event_id','key','sent_at'])]),
+  H('k','Kafka','s','notification','@KafkaListener가 쪽지를 받아요. processed_events에서 '+eid+'를 찾아요. 있으면 이미 처리한 쪽지라 버리고, 없으면 한 줄 넣고 계속해요.',[RN('processed_nt',eid,['event_id'])]),
+  H('s','notification','s','notification · 웹소켓 세션 찾기','<b>① 웹소켓 길.</b> 리스너가 <code>messagingTemplate.convertAndSendToUser("'+to+'", "/queue/notify", 신호)</code>를 불러요. Spring이 앞에 /user를 붙여 /user/queue/notify로 만들고, 세션 목록에서 user '+to+'의 열린 세션(0단계에 앱이 연 웹소켓)을 찾아요.'+(wsOff?' <b>지금은 세션이 없어요</b> (앱이 뒤로 가며 끊음) → ① 은 아무 데도 안 가고 버려져요. ② FCM만 남아요.':''),[M('srv','notification 메모리 · 열린 웹소켓 세션',[['user '+to,wsOff?'없음 (stomp.deactivate()로 끊김)':'세션 '+(to===1?'ws-L1':'ws-B1')+' · /user/queue/notify 구독 중',1]])])
+ ].concat(wsOff?[]:[
+  H('s','notification','a',toName+' 앱 · stomp 구독 콜백','<b>① 이미 열린 웹소켓으로 내려보내기.</b> 찾은 세션의 연결로 MESSAGE 프레임 1개를 보내요. 새 연결을 만들지 않아요. 0.1초 안에 도착하고, 앱에선 0단계에 걸어 둔 <code>stomp.subscribe("/user/queue/notify", m =&gt; onSignal(JSON.parse(m.body)))</code>가 돌아요. 본문은 { type, contractId, version } 3개뿐이에요.',[M('req','① STOMP MESSAGE 프레임 (세션 '+(to===1?'ws-L1':'ws-B1')+')',[['destination','/user/queue/notify'],['type',evt,1],['contractId','42',1],['version',String(ver),1]])])
+ ]).concat([
+  H('s','notification','s','notification · FCM 토큰 찾기','<b>② FCM 길.</b> user '+to+'('+toName+')의 device_tokens 줄을 전부 찾아요. 폰이 두 대면 두 줄이에요.',[R('device_tokens',r=>r.user_id===to,['user_id','fcm_token'])]),
+  H('s','notification','a',toName+' 폰 (Google FCM 거쳐)','토큰 줄마다 <code>firebaseMessaging.send(Message)</code>로 Google FCM 서버에 보내요. FCM → 폰 OS → 앱이 앞이면 <code>messaging().onMessage</code>, 뒤면 OS 알림창. 서버는 앱이 켜졌는지 안 보고 항상 보내요. 앱은 웹소켓이 붙어 있으면 이건 무시해요. 보통 1~2초 늦게 와요.',[M('req','② FCM 메시지',[['token (받는 기기)',to===1?'fcm_L…':'fcm_B…'],['type',evt,1],['contractId','"42"',1],['version','"'+ver+'" (FCM data 값은 문자열)',1]])])
+ ]).concat(tail||[]);
+}
+/* ───────── 시나리오 ───────── */
+const STEPS=[
+/* 0 */{st:'준비',time:'그 전 (가입 때)',who:'-',title:'출발점: 두 사람 모두 가입 끝',
+ ver:'아직 version 붙은 줄이 없어요.',
+ act:'버튼을 누르기 전 상태예요. 두 사람 모두 S01 본인인증 · S02 계좌 연결 · 로그인을 마쳤어요.',
+ scr:{L:[null,'S03','앱을 켜면 홈'],B:[null,'S03b','앱을 켜면 홈']},
+ store:{L:['계약 없음'],B:['계약 없음']},
+ mut:db=>{
+  db.users=[{id:1,name:'박도윤',phone:'010-****-5678',ci:'CI_A(88바이트)',pin_hash:'(해시)',created_at:'11.20 가입'},{id:2,name:'이하린',phone:'010-****-4321',ci:'CI_B(88바이트)',pin_hash:'(해시)',created_at:'11.21 가입'}];
+  db.linked_accounts=[{user_id:1,bank:'국민',account_masked:'123-***-789',fintech_num:'FT…001'},{user_id:2,bank:'신한',account_masked:'110-***-456',fintech_num:'FT…002'}];
+  db.device_tokens=[{user_id:1,fcm_token:'fcm_L…',updated_at:'로그인 때'},{user_id:2,fcm_token:'fcm_B…',updated_at:'로그인 때'}];
+ },
+ show:['users','linked_accounts','device_tokens'],
+ logic:[
+  lg('app','users 줄은 가입 때 생겨요',{d:'S01 휴대폰 본인인증(PortOne) 결과로 이름·번호·CI를 받아 users에 저장해요. CI는 사람 1명당 평생 하나인 값이라, 서명할 때 "지금 폰 든 사람 = 가입한 사람"인지 이 값으로 대조해요.',refs:[RN('users',undefined,['name','phone','ci'])]}),
+  lg('app','linked_accounts는 계좌 연결 때 생겨요',{d:'S02에서 오픈뱅킹으로 계좌를 연결하면 핀테크 번호(fintech_num)를 받아 저장해요. QR을 띄울 때 "연결 계좌가 있나"를 이 표로 확인해요.',refs:[RN('linked_accounts',undefined,['user_id','fintech_num'])]}),
+  lg('app','로그인하면 JWT를 받아 앱 메모리에 둬요',{d:'user 서비스가 JWT(로그인 1번당 1개)를 발급해요. 안에 user id가 들어 있어요. 이후 모든 요청 헤더에 이 JWT를 붙여요.',refs:[M('app','L 앱 메모리 · auth (로그인 모듈)',[['auth.jwt.sub','"1" (user id)',1]]),M('app','B 앱 메모리 · auth (로그인 모듈)',[['auth.jwt.sub','"2" (user id)',1]])]}),
+  lg('app','로그인 직후 앱이 notification 서버에 웹소켓을 열어 둬요',{d:'앱이 <code>stomp.activate()</code>로 notification 서버에 웹소켓 1개를 열어요 (gateway는 그대로 통과). ① <b>CONNECT</b> 프레임 헤더에 <code>Authorization: Bearer &lt;JWT&gt;</code> → notification의 ChannelInterceptor가 JWT를 확인하고 이 세션의 주인 = user 1로 기록해요. ② <b>SUBSCRIBE /user/queue/notify</b> → "이 세션은 내 개인 큐를 듣는다". 이 연결은 앱이 끊기 전까지 계속 열려 있고, 이후 서버가 보내는 신호는 전부 <b>이 이미 열린 연결</b>로 내려와요. 앱이 POST · GET을 보내는 HTTP와는 별개의 연결이에요.',why:'서버는 앱 주소를 몰라서 먼저 연결을 못 열어요. 그래서 앱이 미리 열어 두고, 서버는 user id로 그 세션을 찾아 보내요. 앱이 뒤로 가면 stomp.deactivate()로 끊고, 앞으로 오면 다시 열어요.',refs:[M('req','STOMP CONNECT · SUBSCRIBE (L 앱 → notification)',[['Authorization','Bearer <L의 JWT> → user 1',1],['SUBSCRIBE destination','/user/queue/notify',1]]),M('srv','notification 메모리 · 열린 웹소켓 세션 (SimpUserRegistry)',[['user 1','세션 ws-L1 · /user/queue/notify 구독',1],['user 2','세션 ws-B1 · /user/queue/notify 구독',1]]),M('app','L 앱 메모리 · stomp',[['stomp.connected','true',1]])]}),
+  lg('app','device_tokens는 앱 설치 1개당 1줄이에요',{d:'FCM 토큰은 "이 폰에 깔린 이 앱"마다 Firebase가 발급해요. 앱은 로그인 직후 · onNewToken(토큰이 새로 나왔을 때) · 앱 켤 때 마지막 등록이 오래됐으면 PUT /me/device-token으로 보내고, 로그아웃 때 DELETE로 지워요.',why:'재설치·데이터 삭제·새 폰 복원 때 토큰이 바뀌고, 같은 폰에서 계정을 바꾸면 토큰 주인이 바뀌어서예요. 폰 두 대면 줄도 2개라 user_id는 중복 허용, fcm_token만 중복 금지예요.',refs:[M('app','L 앱 메모리 · messaging().getToken() 결과',[['fcmToken','"fcm_L…"',1]]),RN('device_tokens',undefined,['user_id','fcm_token'])]})
+ ],
+ notes:['설계 md D4에 반영됨: PUT /me/device-token (로그인 직후 · onNewToken · 오래됐을 때), DELETE /me/device-token (로그아웃)']
+},
+/* 1 */{st:'연결',time:'14:00:00',who:'L',title:'L이 QR을 띄움 → 계약 줄이 바로 생김',
+ ver:'contracts 42 <b>INSERT → 1</b> (status WAITING_PEER)',
+ act:'<b>박도윤</b>이 홈 → "만나서 연결" → <b>QR 보여주기</b>를 눌렀어요. 이 순간 계약 줄이 생기고, QR에 담기는 토큰은 그 줄의 join_token 칸이에요. 비대면이면 같은 버튼 자리에 "링크 보내기"가 있고 method만 LINK예요.',
+ scr:{L:['S04','S05','응답 받고 QR 그림'],B:['S03b','S03b','그대로']},
+ store:{L:['계약 42 · v1 · WAITING_PEER · myAction false'],B:['계약 없음']},
+ req:{m:'POST',p:'/join',b:'{ method: "QR" } (링크면 "LINK") · 헤더 Authorization: Bearer <L의 JWT>)'},
+ sum:['check','ask','write','resp'],
+ logic:[
+  lg('check','누가 보냈나',{cmp:C('user id = 1','X-User-Id 헤더','→','lender_id에 넣을 값','contracts'),d:'gateway가 JWT 서명·만료를 확인하고 그 안의 user id를 헤더로 넘겨요. contract는 JWT를 다시 검사하지 않고 이 헤더를 믿어요.',fail:'JWT가 없거나 만료 → gateway에서 401',refs:[M('app','L 앱 메모리 · auth',[['auth.jwt.sub','"1"',1]]),HDR(1)]}),
+  lg('ask','연결 계좌가 있나',{cmp:C('user 1','X-User-Id','?','linked_accounts에 user 1 줄','user 서비스 표'),why:'체결 뒤 바로 송금해야 하는데 계좌가 없으면 거기서 막혀요. 시작할 때 미리 막아요.',fail:'없음 → 409 "계좌를 먼저 연결해 주세요" / user 서비스가 2초 안에 답 없음 → 503, 아무것도 안 만듦',refs:[M('req','Feign 요청 (contract → user)',[['GET','/internal/users/1/account']]),R('linked_accounts',1,['user_id','fintech_num']),M('res','user 서비스 응답',[['hasAccount','true',1]])]}),
+  lg('write','계약 줄 넣기 (QR 토큰 포함)',{d:'추측할 수 없는 랜덤 값(32바이트)을 join_token으로 만들어 contracts에 1줄 넣어요. join_expires_at = 지금 + 3분 (링크면 24시간). <code>INSERT INTO contracts (lender_id, status, join_token, join_method, join_expires_at, version) VALUES (1, \'WAITING_PEER\', \'k7Qx…9fA\', \'QR\', 14:03:00, 1)</code> → id 42. <b>version은 1로 시작</b>해요. borrower_id는 아직 비어 있어요.',why:'QR용 표를 따로 두지 않아서, 연결 단계부터 체결까지 계약 줄 하나 · GET 하나로 화면을 그려요. 토큰이 번호처럼 순서가 있으면 남이 맞혀서 연결할 수 있어서 랜덤으로 만들어요 (join_token UNIQUE).',refs:[M('srv','contract 메모리 (이 요청 처리 중)',[['join_token','SecureRandom 32바이트 → k7Qx…9fA',1],['now','14:00:00'],['join_expires_at','now + 3분 = 14:03:00 (LINK면 + 24시간)',1]]),RN('contracts',42,['lender_id','status','join_token','join_method','join_expires_at','version'])]}),
+  lg('resp','응답',{d:'앱이 "https://{도메인}/j/{token}"을 QR 이미지로 그려 S05에 띄워요 (LINK면 같은 url을 OS 공유 시트로 카톡에 보내요). 화면은 처음부터 계약 화면(Contract 42)이에요.',refs:[M('res','응답 본문',[['contractId','42',1],['token','k7Qx…9fA',1],['url','https://{도메인}/j/k7Qx…9fA',1],['expiresAt','"2026-11-28T14:03:00+09:00"']]),M('app','L 앱 메모리 · Contract 화면 (S05)',[['nav','Contract { id: "42" } (응답 contractId로 이동)',1],['qrValue','"https://{도메인}/j/k7Qx…9fA" → QR 그림',1],['Contract.data','null → 화면이 열리며 load() = GET /contracts/42 → WAITING_PEER · L · myAction false · v1'],['view','TABLE[WAITING_PEER][L][false] → "S05"',1]])]})
+ ],
+ mut:db=>{db.contracts=[{id:42,lender_id:1,borrower_id:'',status:'WAITING_PEER',turn_user_id:'',join_token:'k7Qx…9fA',join_method:'QR',join_expires_at:'14:03:00',agreed_offer_id:'',doc_h1:'',version:1}];},
+ show:['contracts'],
+ other:'B 폰은 아무것도 안 받아요. QR은 화면에만 있고, 계약 줄에 B는 아직 없어요.',
+ exc:[['3분이 지나면','서버는 아무것도 안 해요(지우는 스케줄러 없음). 읽을 때 · POST 때 join_expires_at &gt; now()로 판단해요. 만료된 WAITING_PEER 줄은 GET에서 CANCELLED로 보여요. L 앱은 남은 시간이 0이 되면 "새 QR" 버튼을 보여 주고, 누르면 POST /join로 새 줄을 받아요.'],['L이 QR을 여러 번 띄움','누를 때마다 새 계약 줄이 생겨요. 옛 줄은 만료돼 CANCELLED로 보이고, 홈 목록에서는 숨겨요.'],['링크로 보냄 (비대면)','같은 요청에 method LINK. 만료가 24시간인 것만 다르고 2~4단계는 똑같아요. 앱이 없던 B는 스토어 설치 뒤 첫 실행에서 토큰을 이어받아요 (지연 딥링크). 링크가 다른 사람에게 넘어가도 4단계에서 L이 이름을 보고 거절해요.']],
+ notes:['connect_tokens 표 없음 — contracts.join_token · join_expires_at으로 대신해요. 설계 md D3에 반영됨.']
+},
+/* 2 */{st:'연결',time:'14:00:20',who:'B',title:'B가 QR을 찍음',
+ ver:'contracts 42 = 1 그대로 (읽기만)',
+ act:'<b>이하린</b>이 홈 → "QR 찍기"로 카메라를 열고 박도윤 폰의 QR을 찍었어요.',
+ scr:{L:['S05','S05','그대로'],B:['S03b','S06','응답 받고 상대 확인 화면']},
+ store:{L:['계약 42 · v1 · WAITING_PEER'],B:['계약 없음 · S06 메모리: token k7Qx…9fA, 상대 박도윤']},
+ req:{m:'GET',p:'/join/k7Qx…9fA/preview',b:'(헤더 Authorization: Bearer <B의 JWT>)'},
+ sum:['check','check','check','check','ask','resp'],
+ logic:[
+  lg('check','토큰이 있나',{cmp:C('k7Qx…9fA','주소 안 값 (카메라가 읽은 QR)','=','contracts.join_token','contract 표'),fail:'없음 → 404 "올바른 QR이 아니에요"',refs:[M('app','B 앱 메모리 · 카메라 onCodeScanned',[['token','"k7Qx…9fA" (앞 "https://{도메인}/j/"를 떼어 냄. 링크를 눌러 열려도 같음)',1]]),R('contracts',42,['join_token'],{cols:['id','lender_id','join_token']})]}),
+  lg('check','아직 유효한가',{cmp:C('14:00:20','contract 서버 시각','<','14:03:00','contracts.join_expires_at'),why:'앱 시각은 사용자가 바꿀 수 있어서 서버 시각으로만 봐요.',fail:'지남 → 409 "QR이 만료됐어요. 새 QR을 보여 달라고 하세요"',refs:[M('srv','contract 메모리',[['now()','14:00:20',1]]),R('contracts',42,['join_expires_at'],{cols:['id','join_expires_at']})]}),
+  lg('check','아직 아무도 안 잡았나',{cmp:C('status = WAITING_PEER · borrower_id 빈칸','contracts','=','참',''),fail:'아님 → 409 "이미 연결된 QR이에요"',refs:[R('contracts',42,['status','borrower_id'],{cols:['id','status','borrower_id']})]}),
+  lg('check','내가 만든 QR이 아닌가',{cmp:C('lender_id = 1','contracts','≠','user id = 2','X-User-Id 헤더'),fail:'같음 → 403 "내 QR은 찍을 수 없어요"',refs:[R('contracts',42,['lender_id'],{cols:['id','lender_id']}),HDR(2)]}),
+  lg('ask','QR 주인 이름 가져오기',{d:'user 서비스에 user 1의 이름·가린 번호를 물어봐요 (Feign).',refs:[M('req','Feign 요청 (contract → user)',[['GET','/internal/users/1/profile']]),R('users',1,['name','phone'],{cols:['id','name','phone']})]}),
+  lg('resp','응답 (표는 안 바꿈)',{d:'B 앱이 S06 "박도윤님이 맞나요?"를 띄워요.',why:'눈앞 사람이 맞는지 사람이 확인한 뒤에 연결을 확정해요. 그래서 찍기(GET)와 확정(POST)을 나눠요. B는 아직 당사자가 아니라 계약 번호를 모르고, 토큰 주소로만 불러요.',refs:[M('res','응답 본문',[['creatorName','박도윤',1],['phone','010-****-5678']]),M('app','B 앱 메모리 · S06 화면',[['token','"k7Qx…9fA" (확정 POST 주소에 다시 씀)',1],['preview.creatorName','"박도윤"',1],['Contract.data','없음 (아직 당사자가 아니라 GET /contracts/42를 못 읽음)']])]})
+ ],
+ mut:db=>{},
+ show:['contracts'],
+ other:'읽기만 해서 표가 안 바뀌어요. L 폰도 그대로예요.',
+ exc:[['남이 QR 사진을 찍어 둠','토큰은 3분 뒤 만료되고, 한 번 잡히면 다시 못 써요. 사진으로 먼저 확정해도 L 화면에는 그 사람 이름이 떠서 L이 알아챌 수 있어요.']],
+ notes:['GET /join/{token}/preview — 설계 md D4에 반영됨.']
+},
+/* 3 */{st:'연결',time:'14:00:30',who:'B',title:'B가 "맞아요" → B가 계약에 들어감, L 확인 기다림',
+ ver:'contracts 42 <b>1 → 2</b> (PEER_CONFIRMED) · 쪽지에 2',
+ act:'<b>이하린</b>이 S06에서 <b>맞아요 (박도윤)</b>를 눌렀어요. borrower_id가 채워지고, 박도윤이 확인해야 협상으로 넘어가요.',
+ scr:{L:['S05','S05#peer','개인 웹소켓 신호 → GET → TABLE'],B:['S06','S06#peer','응답 → GET → TABLE']},
+ store:{L:['v1 · WAITING_PEER','v2 · PEER_CONFIRMED · myAction true'],B:['계약 없음','v2 · PEER_CONFIRMED · myAction false']},
+ req:{m:'POST',p:'/join/k7Qx…9fA/confirm',b:'(본문 없음 · B의 JWT)'},
+ sum:['write','write','resp','msg'],
+ logic:[
+  {tx:'contract 서비스 · 한 트랜잭션',items:[
+   lg('write','B 확인 = 줄 선점 (조건부 수정 하나로 검사까지)',{d:'2단계 검사 4개를 따로 다시 하지 않고 UPDATE의 WHERE에 다 넣어요. <code>UPDATE contracts SET borrower_id = 2, status = \'PEER_CONFIRMED\', version = version + 1 WHERE join_token = \'k7Qx…9fA\' AND status = \'WAITING_PEER\' AND borrower_id IS NULL AND lender_id &lt;&gt; 2 AND join_expires_at &gt; now()</code> → <b>version 1 → 2</b>.',cmp:C('바뀐 줄 수','DB가 돌려주는 값','=','1','성공 기준'),why:'두 사람이 같은 QR을 같은 순간 확인해도 DB가 한 줄만 바꿔 줘요. 먼저 바꾼 쪽만 1을 받아요.',fail:'0줄 → 다시 읽어 이유별로 404 / 409 / 403',refs:[RN('contracts',42,['borrower_id','status','version'],{cols:['id','lender_id','borrower_id','status','join_token','join_expires_at','version']}),M('srv','contract 메모리',[['now()','14:00:30']]),HDR(2),M('db','DB가 돌려준 값',[['바뀐 줄 수','1',1]])]}),
+   lg('write','outbox에 쪽지 남기기',{d:'CONNECT_PEER_CONFIRMED · 받는 사람 user 1 · contractId 42 · <b>version 2</b> (바로 위 UPDATE로 올린 값을 그대로 적어요). Kafka 키도 계약 42예요.',why:'B 확인 기록과 쪽지를 같은 트랜잭션에 넣어서 "B는 기다리는데 L은 모름"이 없게 해요.',refs:[RN('outbox_ct','c-01',['event_id','payload'],{ov:{sent_at:''}})]})
+  ]},
+  lg('resp','B에게 응답',{d:'응답은 계약 번호뿐이에요. B 앱은 이 번호로 계약 화면을 열고, 그 화면이 GET을 불러요. 이제 B도 당사자라 읽을 수 있어요.',refs:[M('res','응답 본문',[['contractId','42',1]]),M('app','B 앱 메모리 · post() 끝 → Contract 화면 → load()',[['nav','Contract { id: "42" }',1],['Contract.data','없음 → GET /contracts/42 → PEER_CONFIRMED · B · myAction false · v2',1],['events.on("changed", id => …)','없음 → id === "42"면 reload'],['view','TABLE[PEER_CONFIRMED][B][false] → "S06#peer"',1]])]})
+ ],
+ mut:db=>{
+  Object.assign(db.contracts[0],{borrower_id:2,status:'PEER_CONFIRMED',version:2});
+  db.outbox_ct=[{event_id:'c-01',topic:'notify',key:42,payload:'CONNECT_PEER_CONFIRMED → user 1 · v2',sent_at:'14:00:31'}];
+  db.processed_nt=[{event_id:'c-01',processed_at:'14:00:31'}];
+ },
+ show:['contracts','outbox_ct','processed_nt'],
+ hops:sigHops('CONNECT_PEER_CONFIRMED','c-01','outbox_ct',1,'박도윤',2,'contract',[
+  H('a','L 신호 수신기','a','L 화면','<b>① 도착 → 앱 안 알림.</b> onSignal이 본문의 contractId로 <code>events.emit("changed","42")</code>만 불러요. version은 안 읽어요(로그용).',[M('app','L 앱 메모리 · onSignal(s)',[['s','{ type: "CONNECT_PEER_CONFIRMED", contractId: "42", version: 2 }'],['events.emit','("changed", "42")',1]])]),
+  H('a','L 화면','s','contract','<b>보는 화면이면 GET.</b> S05는 처음부터 계약 42 화면이라 useContract가 id === "42"를 듣고 있어요. 바로 load() → GET /contracts/42.',[M('app','L 앱 메모리 · useContract 구독',[['events.on("changed", id => …)','id === "42" → true → load()',1]]),B1({status:'PEER_CONFIRMED',role:'L',act:true,v:2,exp:'"2026-11-28T14:03:00+09:00"'},['status','myAction','peer','version'])]),
+  H('a','L 화면 (TABLE)','a','L 화면','<b>응답 → 화면.</b> 응답 v2 ≥ 지금 v1이라 저장하고, TABLE[status][myRole][myAction]으로 화면을 골라요. 이름은 응답의 peer.name으로 그려요.',[M('app','L 앱 메모리 · Contract.data (setData 뒤)',[['Contract.data.version','1 → 2',1],['Contract.data.status','"WAITING_PEER" → "PEER_CONFIRMED"',1],['Contract.data.myAction','false → true',1],['view','TABLE[PEER_CONFIRMED][L][true] → "S05#peer" (이하린님이 맞나요?)',1]])]),
+  H('a','L 신호 수신기','a','L 화면','<b>② FCM이 이제 도착 → 무시.</b> 웹소켓이 붙어 있어서(stomp.connected) onSignal을 안 불러요.',[M('app','L 앱 메모리 · messaging().onMessage(m)',[['m.data','{ type: "CONNECT_PEER_CONFIRMED", contractId: "42", version: "2" }'],['stomp.connected','true',1]])])
+ ]),
+ exc:[['두 사람이 같은 QR을 거의 동시에 확인','조건부 수정에서 한 명만 1줄을 받아요. 다른 한 명은 409.'],['L이 신호를 놓침 (웹소켓 끊김)','L 앱은 웹소켓이 다시 붙을 때 · onResume 때 GET /contracts/42를 읽어요. 그래서 늦어도 S05#peer로 가요.'],['L이 끝까지 안 누름','join_expires_at(14:03:00)이 지나면 GET이 CANCELLED를 돌려주고 4단계 요청은 409예요. B 앱은 남은 시간이 0이 되면 "연결이 취소됐어요" → 홈.']],
+ notes:['신호 CONNECT_PEER_CONFIRMED — 설계 md D5에 반영됨.','GET /contracts/{id} 응답: contractId · status · myRole · myAction · version · peer · latestOffer · agreedOfferId · expiresAt. 화면 규칙은 ④ 탭 TABLE.']
+},
+/* 4 */{st:'연결',time:'14:00:40',who:'L',title:'L도 "맞아요" → 협상 시작 → 둘 다 넘어감',
+ ver:'contracts 42 <b>2 → 3</b> (NEGOTIATING · turn 1) · 쪽지에 3',
+ act:'<b>박도윤</b>이 S05#peer에서 <b>맞아요 (이하린)</b>를 눌렀어요. 같은 줄의 status만 바뀌고 두 폰이 같이 다음 화면으로 가요.',
+ scr:{L:['S05#peer','S07','응답 → TABLE'],B:['S06#peer','S06#wait','신호 → GET → TABLE']},
+ store:{L:['v2 · PEER_CONFIRMED','v3 · NEGOTIATING · myAction true · 제안 없음'],B:['v2 · PEER_CONFIRMED','v3 · NEGOTIATING · myAction false · 제안 없음']},
+ req:{m:'POST',p:'/contracts/42/approve',b:'(본문 없음 · L의 JWT)'},
+ sum:['write','write','resp','msg'],
+ logic:[
+  {tx:'contract 서비스 · 한 트랜잭션',items:[
+   lg('write','L 승인 = 협상 시작 (조건부 수정)',{d:'<code>UPDATE contracts SET status = \'NEGOTIATING\', turn_user_id = lender_id, version = version + 1 WHERE id = 42 AND lender_id = 1 AND status = \'PEER_CONFIRMED\' AND join_expires_at &gt; now()</code> → <b>version 2 → 3</b>. 빌려주는 사람이 먼저 제안해요.',cmp:C('바뀐 줄 수','DB','=','1','성공'),why:'L이 두 번 눌러도 한 번만 바뀌어요. 계약 줄이 이미 있어서 다른 서비스에 만들어 달라고 할 일이 없어요.',fail:'0줄 → 다시 읽어 이유별로 403(내 QR 아님) / 409(상대 확인 전 · 만료) · 이미 NEGOTIATING이면 그대로 200',refs:[RN('contracts',42,['status','turn_user_id','version'],{cols:['id','lender_id','borrower_id','status','turn_user_id','join_expires_at','version']}),HDR(1),M('db','DB가 돌려준 값',[['바뀐 줄 수','1',1]])]}),
+   lg('write','outbox에 쪽지 남기기',{d:'CONNECT_CONFIRMED · 받는 사람 user 2(먼저 끝내고 기다리는 사람) · contractId 42 · <b>version 3</b>.',why:'먼저 끝낸 B는 이 신호로만 넘어가요. 표 수정과 쪽지를 같은 트랜잭션에 넣어서 "협상은 시작됐는데 B는 계속 기다림"이 없게 해요.',refs:[RN('outbox_ct','c-02',['event_id','payload'],{ov:{sent_at:''}})]})
+  ]},
+  lg('resp','L에게 응답',{d:'응답은 GET /contracts/42와 같은 모양이에요. 늦게 누른 L은 응답으로 바로 넘어가요.',refs:[B1({status:'NEGOTIATING',role:'L',act:true,v:3},['status','myAction','latestOffer','version','expiresAt']),M('app','L 앱 메모리 · Contract.data → TABLE',[['Contract.data.version','2 → 3'],['Contract.data.status','"PEER_CONFIRMED" → "NEGOTIATING"',1],['data.latestOffer','null → 첫 제안',1],['view','TABLE[NEGOTIATING][L][true] · 제안 없음 → "S07"',1]])]})
+ ],
+ mut:db=>{
+  Object.assign(db.contracts[0],{status:'NEGOTIATING',turn_user_id:1,version:3});
+  db.outbox_ct.push({event_id:'c-02',topic:'notify',key:42,payload:'CONNECT_CONFIRMED → user 2 · v3',sent_at:'14:00:41'});
+  db.processed_nt.push({event_id:'c-02',processed_at:'14:00:41'});
+ },
+ show:['contracts','outbox_ct','processed_nt'],
+ hops:sigHops('CONNECT_CONFIRMED','c-02','outbox_ct',2,'이하린',3,'contract',[
+  H('a','B 신호 수신기','s','contract','onSignal → <code>events.emit("changed","42")</code>. B의 S06#peer가 계약 42 화면이라 바로 GET /contracts/42.',[M('app','B 앱 메모리 · onSignal(s)',[['s','{ type: "CONNECT_CONFIRMED", contractId: "42", version: 3 }'],['events.emit','("changed", "42")',1],['events.on("changed", id => …)','id === "42" → true → load()',1]]),B1({status:'NEGOTIATING',role:'B',act:false,v:3},['status','myAction','version'])]),
+  H('a','B 화면 (TABLE)','a','B 화면','S06#wait로 바꾸고 토스트 "박도윤님과 연결됐어요"를 띄워요.',[M('app','B 앱 메모리 · Contract.data → TABLE',[['Contract.data.version','2 → 3'],['Contract.data.status','"PEER_CONFIRMED" → "NEGOTIATING"',1],['view','TABLE[NEGOTIATING][B][false] · 제안 없음 → "S06#wait"',1]])])
+ ]),
+ exc:[['L이 "아니에요"를 누름','POST /contracts/42/reject → status WAITING_PEER · borrower_id 비움 · version 2 → 3 · 거절된 사람에게 CONNECT_REJECTED 신호. 그 앱은 GET → 403 (이제 당사자 아님) → 홈 + "상대가 연결을 거절했어요". L은 S05로 돌아가고, 진짜 상대가 같은 QR · 링크로 다시 들어올 수 있어요 (만료 전까지).'],['B가 신호를 놓침','B 앱은 웹소켓이 다시 붙을 때 · onResume 때 GET /contracts/42를 읽어요. NEGOTIATING이면 TABLE → S06#wait.']],
+ notes:['POST /contracts/{id}/approve · /reject — 설계 md D4에 반영됨.','계약 줄이 1단계에 이미 생겨서 Feign 계약 생성이 없어요. 그래서 "contract는 만들었는데 connect가 죽음" 같은 예외도 없어요.']
+},
+/* 5 */{st:'협상',time:'14:02:10',who:'L',title:'L이 첫 제안 보냄',
+ ver:'contracts 42 <b>3 → 4</b> (<code>WHERE version = 3</code> UPDATE에서 +1) · 쪽지에 4',
+ act:'<b>박도윤</b>이 S07에서 원금 300,000원 · 회차 수 2를 고르자 칸 2개가 생겼고, 1회 12.19 · 150,000원 / 2회 01.19 · 150,000원을 직접 적은 뒤 <b>제안 보내기</b>를 눌렀어요. 앱은 금액을 자동으로 나누지 않고, 합 = 원금일 때만 보내기가 켜져요. 입력하는 동안은 서버를 안 불러요.',
+ scr:{L:['S07','S07#wait','응답 → 라우터'],B:['S06#wait','S07b','신호 → GET → 라우터']},
+ store:{L:['v3 · NEGOTIATING · myAction true · 제안 없음','v4 · myAction false · 제안 1'],B:['v3 · myAction false · 제안 없음','v4 · myAction true · 제안 1']},
+ req:{m:'POST',p:'/contracts/42/offers',b:'{\n  "version": 3,\n  "principal": 300000,\n  "installmentCount": 2,\n  "schedule": [ {"no":1,"due":"2026-12-19","amount":150000},\n               {"no":2,"due":"2027-01-19","amount":150000} ],\n  "interestRate": 0,\n  "lateRate": 5,\n  "acceleration": {"enabled":false,"missCount":null},\n  "prepayAllowed": true,\n  "purposeMemo": "",\n  "note": ""\n}'},
+ sum:['check','check','check','check','check','write','resp','msg'],
+ logic:[
+  lg('check','당사자인가',{cmp:C('user id = 1','X-User-Id','∈','{ lender 1, borrower 2 }','contracts 42번 줄'),fail:'아님 → 403',refs:[HDR(1),R('contracts',42,['lender_id','borrower_id'],{cols:['id','lender_id','borrower_id']})]}),
+  lg('check','값이 맞나',{d:'원금 > 0 · 회차 수(한 번에 1 · 나눠서 2~12) = schedule 줄 수 · 회차 금액 모두 > 0, 합 = 원금 · 날짜가 오늘 이후이고 순서대로 · 이자·지연손해금 ≤ 20% · 남은 돈 한 번에 청구는 3회 이상만',fail:'→ 422 + 어느 칸이 틀렸는지 (앱이 입력칸 아래 표시)',refs:[M('req','요청 본문 (전체)',OFFERREQ(3,2,['principal','installmentCount','schedule'])),M('app','검사 결과',[['schedule 줄 수 = installmentCount','2 = 2 ✓'],['amount 합 = principal','150000 + 150000 = 300000 ✓',1],['due 순서','2026-12-19 < 2027-01-19 ✓']])]}),
+  lg('check','NEGOTIATING인가',{cmp:C('NEGOTIATING','contracts.status','=','NEGOTIATING','제안이 되는 상태'),fail:'다름 (예: 상대가 끝내서 무산) → 409',refs:[R('contracts',42,['status'],{cols:['id','status']})]}),
+  lg('check','내 차례인가',{cmp:C('turn_user_id = 1','contracts','=','user id = 1','X-User-Id'),fail:'아님 → 409 "상대 차례예요"',refs:[R('contracts',42,['turn_user_id'],{cols:['id','turn_user_id']}),HDR(1)]}),
+  lg('check','내가 본 상태가 최신인가',{cmp:C('version 3','요청 본문 (L 앱 상태 값)','=','version 3','contracts.version'),fail:'다름 → 409',refs:[M('app','L 앱 메모리 · S07 보내기 누른 순간',[['Contract.data.version','3 (4단계 GET으로 받은 값 → 요청 version)',1]]),M('req','요청 본문 (전체)',OFFERREQ(3,2,['version'])),R('contracts',42,['version'],{cols:['id','version']})]}),
+  {tx:'contract 서비스 · 한 트랜잭션',items:[
+   lg('write','계약 줄 갱신 (조건부 수정)',{d:'<code>UPDATE contracts SET turn_user_id = 2, version = version + 1 WHERE id = 42 AND status = \'NEGOTIATING\' AND turn_user_id = 1 AND version = 3</code> → <b>version 3 → 4</b>.',cmp:C('바뀐 줄 수','DB','=','1','성공'),why:'위 version 검사와 이 수정 사이에 B가 끼어들 수 있어요. 이 조건부 수정이 진짜 방어선이에요 (낙관적 잠금).',fail:'0줄 → 트랜잭션 취소, 409',refs:[RN('contracts',42,['turn_user_id','version'],{cols:['id','status','turn_user_id','version']}),M('db','DB가 돌려준 값',[['바뀐 줄 수','1',1]])]}),
+   lg('write','제안 1줄 추가',{d:'offers에 seq 1, proposer 1, 조건 그대로. 제안은 고치거나 지우지 않고 계속 쌓기만 해요.',why:'"누가 언제 어떤 조건을 냈나"가 분쟁 때 증거예요.',refs:[RN('offers',101,['seq','proposer_id'])]}),
+   lg('write','outbox에 쪽지',{d:'OFFER_SENT · 받는 사람 user 2 · <b>version 4</b> (위 UPDATE로 올린 값)',refs:[RN('outbox_ct','c-03',['payload'],{ov:{sent_at:''}})]})
+  ]},
+  lg('resp','L에게 응답',{d:'L 앱 상태가 v4로 바뀌고, 라우터가 기다림 화면을 골라요.',refs:[B1({status:'NEGOTIATING',role:'L',act:false,v:4,offer:101},['myAction','latestOffer','version']),M('app','L 앱 메모리 · post() 끝 → load() → setData',[['Contract.data.version','3 → 4',1],['Contract.data.myAction','true → false',1],['Contract.data.latestOffer','null → { seq: 1, proposerId: 1, principal: 300000, installmentCount: 2 }']]),M('app','L 앱 메모리 · TABLE',[['data.myAction','false (상대 차례)',1],['view','TABLE[NEGOTIATING][L][false] → "S07#wait"',1]])]})
+ ],
+ mut:db=>{
+  Object.assign(db.contracts[0],{turn_user_id:2,version:4});
+  db.offers=[{id:101,contract_id:42,seq:1,proposer_id:1,principal:'300,000',installment_count:2,schedule:'12.19 150,000 / 01.19 150,000',interest_rate:0,late_rate:5,accel:'끔',prepay_allowed:'true',purpose_memo:'',note:'',created_at:'14:02:10'}];
+  db.outbox_ct.push({event_id:'c-03',topic:'notify',key:42,payload:'OFFER_SENT → user 2 · v4',sent_at:'14:02:11'});
+  db.processed_nt.push({event_id:'c-03',processed_at:'14:02:11'});
+ },
+ show:['contracts','offers','outbox_ct','processed_nt'],
+ hops:sigHops('OFFER_SENT','c-03','outbox_ct',2,'이하린',4,'contract',[
+  H('a','B 신호 수신기','a','B 화면 (load)','onSignal → 앱 안 알림 "계약 42 바뀜". 보는 화면이 계약 42라 다시 GET해요.',[M('app','B 앱 메모리 · onSignal(s)',[['s','{ type: "OFFER_SENT", contractId: "42", version: 4 }'],['events.emit','("changed", "42") ← String(s.contractId)',1],['events.on("changed", id => …)','id === "42" → true → load()',1]])]),
+  H('a','B 화면 (load)','s','contract','GET /contracts/42',[B1({status:'NEGOTIATING',role:'B',act:true,v:4,offer:101},['myAction','latestOffer','version'])]),
+  H('a','B 라우터','a','B 화면','받은 제안 화면으로 가요.',[M('app','B 앱 메모리 · TABLE',[['data.myAction','true (내 차례)'],['data.latestOffer','있음 → 받은 제안',1],['view','TABLE[NEGOTIATING][B][true] → "S07b"',1]])])
+ ]),
+ exc:[['L이 버튼을 두 번 빠르게 누름','앱이 요청 중엔 버튼을 잠가요. 그래도 두 번째가 가면 version 3을 들고 오는데 DB는 4라서 409. 화면은 GET 후 그대로 기다림.'],['B 앱이 꺼져 있음','FCM이 시스템 알림 "박도윤님이 조건을 보냈어요"를 띄워요. 누르면 앱이 열리면서 GET → 같은 라우터 → S07b.']]
+},
+/* 6 */{st:'협상',time:'14:05:40',who:'B',title:'B가 역제안 (2회 → 3회)',
+ ver:'contracts 42 <b>4 → 5</b> (<code>WHERE version = 4</code>) · 쪽지에 5',
+ act:'<b>이하린</b>이 S07b에서 <b>역제안</b>을 눌러 쓰기 화면을 열고(앱 안 이동, 서버 안 부름), 회차 수를 3으로 늘려 생긴 빈 3회 칸에 02.19 · 100,000원을 적고, 1·2회 금액을 100,000원으로 고쳐 <b>보내기</b>를 눌렀어요.',
+ scr:{L:['S07#wait','S07c','신호 → GET → 라우터'],B:['S07b#counter','S07b#wait','응답 → 라우터']},
+ store:{L:['v4 · myAction false','v5 · myAction true · 제안 2'],B:['v4 · myAction true','v5 · myAction false · 제안 2']},
+ req:{m:'POST',p:'/contracts/42/offers',b:'{\n  "version": 4,\n  "principal": 300000,\n  "installmentCount": 3,\n  "schedule": [ {"no":1,"due":"2026-12-19","amount":100000},\n               {"no":2,"due":"2027-01-19","amount":100000},\n               {"no":3,"due":"2027-02-19","amount":100000} ],\n  "interestRate": 0,\n  "lateRate": 5,\n  "acceleration": {"enabled":false,"missCount":null},\n  "prepayAllowed": true,\n  "purposeMemo": "",\n  "note": "월급날이 말일이라 3번에 나눠서 갚을게요"\n}'},
+ sum:['check','write','resp','msg'],
+ logic:[
+  lg('check','5단계와 같은 검사 5개',{d:'당사자 · 값 · NEGOTIATING · 내 차례 · version. 역제안도 서버 입장에선 "제안"과 같은 API예요.',refs:[HDR(2),M('req','요청 본문 (전체)',OFFERREQ(4,3,['version','installmentCount','schedule'])),M('app','검사 결과',[['amount 합 = principal','100000 × 3 = 300000 ✓']]),R('contracts',42,['status','turn_user_id','version'],{cols:['id','borrower_id','status','turn_user_id','version']})]}),
+  {tx:'contract 서비스 · 한 트랜잭션',items:[
+   lg('write','계약 줄 갱신',{d:'<code>UPDATE contracts SET turn_user_id = 1, version = version + 1 WHERE id = 42 AND status = \'NEGOTIATING\' AND turn_user_id = 2 AND version = 4</code> → <b>version 4 → 5</b>',refs:[RN('contracts',42,['turn_user_id','version'],{cols:['id','status','turn_user_id','version']})]}),
+   lg('write','제안 1줄 추가',{d:'seq = 지금 마지막 seq + 1 = 2, proposer 2',why:'(contract_id, seq)에 UNIQUE를 걸어 두면 같은 순번이 두 번 생길 수 없어요.',refs:[M('db','DB 조회 결과',[['계약 42의 MAX(seq)','1 → 새 seq 2',1]]),RN('offers',undefined,['seq','proposer_id'])]}),
+   lg('write','outbox',{d:'OFFER_SENT · 받는 사람 user 1 · <b>version 5</b> (위 UPDATE로 올린 값)',refs:[RN('outbox_ct','c-04',['payload'],{ov:{sent_at:''}})]})
+  ]},
+  lg('resp','B에게 응답',{d:'B: myAction false → 기다림',refs:[B1({status:'NEGOTIATING',role:'B',act:false,v:5,offer:102},['myAction','latestOffer','version']),M('app','B 앱 메모리 · post() 끝 → load() → setData',[['Contract.data.version','4 → 5',1],['Contract.data.myAction','true → false',1],['Contract.data.latestOffer','seq 1 → { seq: 2, proposerId: 2, principal: 300000, installmentCount: 3 }']]),M('app','B 앱 메모리 · TABLE',[['data.myAction','false',1],['view','TABLE[NEGOTIATING][B][false] · 제안 있음 → "S07b#wait"',1]])]})
+ ],
+ mut:db=>{
+  Object.assign(db.contracts[0],{turn_user_id:1,version:5});
+  db.offers.push({id:102,contract_id:42,seq:2,proposer_id:2,principal:'300,000',installment_count:3,schedule:'12.19 / 01.19 / 02.19 각 100,000',interest_rate:0,late_rate:5,accel:'끔',prepay_allowed:'true',purpose_memo:'',note:'월급날이 말일이라…',created_at:'14:05:40'});
+  db.outbox_ct.push({event_id:'c-04',topic:'notify',key:42,payload:'OFFER_SENT → user 1 · v5',sent_at:'14:05:41'});
+  db.processed_nt.push({event_id:'c-04',processed_at:'14:05:41'});
+ },
+ show:['contracts','offers','outbox_ct'],
+ hops:sigHops('OFFER_SENT','c-04','outbox_ct',1,'박도윤',5,'contract',[
+  H('a','L 신호 수신기','a','L 화면 (load)','onSignal → 앱 안 알림 "계약 42 바뀜". 보는 화면이 계약 42라 다시 GET해요.',[M('app','L 앱 메모리 · onSignal(s)',[['s','{ type: "OFFER_SENT", contractId: "42", version: 5 }'],['events.emit','("changed", "42")',1],['events.on("changed", id => …)','id === "42" → true → load()',1]])]),
+  H('a','L 화면 (load)','s','contract','GET /contracts/42',[B1({status:'NEGOTIATING',role:'L',act:true,v:5,offer:102},['myAction','latestOffer','version'])]),
+  H('a','L 라우터','a','L 화면','L이 받는 제안은 "받은 역제안" 화면이에요.',[M('app','L 앱 메모리 · TABLE',[['data.myAction','true (내 차례)'],['data.latestOffer','있음 → 받은 역제안',1],['view','TABLE[NEGOTIATING][L][true] · 제안 있음 → "S07c"',1]])])
+ ]),
+ exc:[['B가 역제안을 쓰는 중에 L이 뭔가를 함','지금은 B 차례라 L 화면엔 누를 버튼이 없어요. 그래서 이 사이엔 충돌이 안 나요.']]
+},
+/* 7 */{st:'합의',time:'14:08:05',who:'L',title:'L이 합의 → 원문 PDF 생성',
+ ver:'contracts 42 <b>5 → 6</b> (<code>WHERE version = 5</code>) · 쪽지에 6',
+ act:'<b>박도윤</b>이 S07c에서 <b>이 조건으로 합의</b>를 눌렀어요.',
+ scr:{L:['S07c','S10','응답 → 라우터'],B:['S07b#wait','S10b','신호 → GET → 라우터']},
+ store:{L:['v5 · NEGOTIATING','v6 · SIGNING · myAction true'],B:['v5 · NEGOTIATING','v6 · SIGNING · myAction true']},
+ req:{m:'POST',p:'/contracts/42/agree',b:'{ "version": 5, "offerId": 102 }'},
+ sum:['check','check','check','ask','write','resp','msg'],
+ logic:[
+  lg('check','당사자 · NEGOTIATING · 내 차례 · version',{d:'5단계와 같아요.',refs:[HDR(1),M('req','요청 본문 (전체)',[['version','5',1],['offerId','102']]),R('contracts',42,['status','turn_user_id','version'],{cols:['id','lender_id','status','turn_user_id','version']})]}),
+  lg('check','합의하려는 제안이 맞나',{cmp:C('offerId 102','요청 본문 (L이 화면에서 본 제안)','=','계약 42의 마지막 제안 id','offers'),why:'옛 제안에 합의하면 화면에서 본 조건과 계약 조건이 달라져요.',fail:'아님 → 409',refs:[M('req','요청 본문 (전체)',[['version','5'],['offerId','102',1]]),R('offers',undefined,['id','seq'],{cols:['id','contract_id','seq','proposer_id']}),M('db','DB 조회 결과',[['seq가 가장 큰 줄의 id','102',1]])]}),
+  lg('check','상대가 낸 제안인가',{cmp:C('proposer_id = 2','offers 102번 줄','≠','user id = 1','X-User-Id'),why:'자기가 낸 조건에 자기가 합의하면 상대 동의 없이 끝나요.',fail:'같음 → 409 (보통은 차례 검사에서 이미 막힘)',refs:[R('offers',102,['proposer_id'],{cols:['id','proposer_id']}),HDR(1)]}),
+  lg('ask','document에 원문 만들기 요청',{d:'document가 제1~8조 PDF를 만들고, 파일 전체의 sha256 = h1을 계산해 S3 <code>contracts/42/original.pdf</code>에 올린 뒤(versionId 받음) documents에 key · versionId · h1을 넣고 h1을 돌려줘요. 당사자 확인용으로 lender·borrower도 같이 저장해요.',why:'"물어보기 먼저, 내 표는 그다음". PDF가 실패하면 계약은 NEGOTIATING 그대로라 되돌릴 게 없어요.',fail:'2초 넘게 답 없음 → 503 "잠시 후 다시", 계약 그대로. document는 contract_id가 UNIQUE라 재시도하면 있는 h1을 그대로 돌려줘요.',refs:[M('req','Feign 요청 (contract → document) POST /internal/documents',[['contractId','42'],['offerId','102'],['lenderId / borrowerId','1 / 2 ← contracts'],['조건','offers 102번 줄 값']]),M('srv','document 메모리',[['PDF 바이트','(제1~8조로 생성)'],['sha256(PDF)','9f3a…c71e',1]]),M('ext','S3 PUT 결과 (document → S3)',[['key','contracts/42/original.pdf'],['x-amz-checksum-sha256','9f3a…c71e (= h1, S3가 받은 바이트로 검사)'],['versionId','3HL4…',1]]),RN('documents',7,['h1','original_key','original_version'],{cols:['id','contract_id','offer_id','lender_id','borrower_id','h1','original_key','original_version']}),M('res','document → contract 응답',[['h1','9f3a…c71e',1]])]}),
+  {tx:'contract 서비스 · 한 트랜잭션',items:[
+   lg('write','계약 줄 갱신 (조건부)',{d:'<code>UPDATE contracts SET status = \'SIGNING\', agreed_offer_id = 102, doc_h1 = \'9f3a…c71e\', turn_user_id = NULL, version = version + 1 WHERE id = 42 AND status = \'NEGOTIATING\' AND turn_user_id = 1 AND version = 5</code> → <b>version 5 → 6</b>',fail:'0줄(그 사이 상태가 바뀜) → 409. 방금 만든 PDF는 쓰이지 않고 남지만 해는 없어요.',refs:[RN('contracts',42,['status','turn_user_id','agreed_offer_id','doc_h1','version'],{cols:['id','status','turn_user_id','agreed_offer_id','doc_h1','version']})]}),
+   lg('write','outbox',{d:'AGREED · 받는 사람 user 2 · <b>version 6</b> (위 UPDATE로 올린 값)',refs:[RN('outbox_ct','c-05',['payload'],{ov:{sent_at:''}})]})
+  ]},
+  lg('resp','L에게 응답',{d:'SIGNING이고 myAction true면 "서명 진행" 묶음이고, 그 첫 화면이 S10이에요. 합의 단계를 따로 두지 않아요.',refs:[B1({status:'SIGNING',role:'L',act:true,v:6,offer:102,agreed:102},['status','version','agreedOfferId']),M('app','L 앱 메모리 · post() 끝 → load() → setData',[['Contract.data.version','5 → 6',1],['Contract.data.status','"NEGOTIATING" → "SIGNING"',1],['Contract.data.myAction','true (서명할 사람)']]),M('app','L 앱 메모리 · TABLE',[['data.status','"SIGNING"'],['data.myAction','true → 서명할 차례',1],['view','TABLE[SIGNING][L][true] → "S10"',1]])]})
+ ],
+ mut:db=>{
+  Object.assign(db.contracts[0],{status:'SIGNING',agreed_offer_id:102,doc_h1:'9f3a…c71e',turn_user_id:'',version:6});
+  db.documents=[{id:7,contract_id:42,offer_id:102,lender_id:1,borrower_id:2,h1:'9f3a…c71e',h2:'',original_key:'contracts/42/original.pdf',original_version:'3HL4…',signed_key:'',signed_version:''}];
+  db.outbox_ct.push({event_id:'c-05',topic:'notify',key:42,payload:'AGREED → user 2 · v6',sent_at:'14:08:06'});
+  db.processed_nt.push({event_id:'c-05',processed_at:'14:08:06'});
+ },
+ show:['contracts','documents','outbox_ct'],
+ hops:sigHops('AGREED','c-05','outbox_ct',2,'이하린',6,'contract',[
+  H('a','B 신호 수신기','a','B 화면 (load)','onSignal → 앱 안 알림 "계약 42 바뀜". 보는 화면이 계약 42라 다시 GET해요.',[M('app','B 앱 메모리 · onSignal(s)',[['s','{ type: "AGREED", contractId: "42", version: 6 }'],['events.emit','("changed", "42")',1],['events.on("changed", id => …)','id === "42" → true → load()',1]])]),
+  H('a','B 화면 (load)','s','contract','GET /contracts/42',[B1({status:'SIGNING',role:'B',act:true,v:6,offer:102,agreed:102},['status','agreedOfferId','version'])]),
+  H('a','B 라우터','a','B 화면','B는 서명 진행 묶음의 첫 화면 S10b로 가요.',[M('app','B 앱 메모리 · TABLE',[['data.status','"SIGNING"'],['data.myAction','true',1],['view','TABLE[SIGNING][B][true] → "S10b"',1]])])
+ ]),
+ exc:[['B가 같은 순간 끝내기를 누를 수 있나?','지금 설계(D2)는 차례인 사람만 끝내기 가능이라 B 화면엔 버튼이 없어요. "상대 차례에도 끝내기"로 바꾸면 여기서 version 충돌이 생기고, 늦은 쪽이 409 → GET → 실제 상태 화면으로 가요.']],
+ notes:['contracts.doc_h1, documents.lender_id·borrower_id·signed_key — 설계 md D3에 반영됨. 파일은 S3 (D3-1).']
+},
+/* 8 */{st:'서명',time:'14:09:00',who:'L',title:'L이 원문을 엶',
+ ver:'contracts 42 = 6 그대로 (읽기만)',
+ act:'<b>박도윤</b>이 S10 "확인했어요 · 서명하기" → S11 "원문 읽고 서명하기"를 눌렀어요. S10 → S11은 앱 안 이동이고, S12에 들어갈 때 원문을 받아요.',
+ scr:{L:['S10','S12','앱 안 이동 + 원문 GET'],B:['S10b','S10b','그대로']},
+ store:{L:['v6 · SIGNING','v6 · SIGNING · docHash 9f3a…c71e'],B:['v6 · SIGNING']},
+ req:{m:'GET',p:'/contracts/42/document',b:'(L의 JWT)'},
+ sum:['check','resp','app'],
+ logic:[
+  lg('check','당사자인가',{cmp:C('user id = 1','X-User-Id','∈','{ lender 1, borrower 2 }','documents 7번 줄'),why:'document가 자기 표에 당사자를 들고 있어서 contract에 다시 묻지 않아요.',fail:'아님 → 403',refs:[HDR(1),R('documents',7,['lender_id','borrower_id'],{cols:['id','contract_id','lender_id','borrower_id']})]}),
+  lg('resp','원문 URL + h1',{d:'original_key · original_version으로 5분짜리 S3 presigned GET URL을 만들어 h1과 같이 JSON으로 보내요. PDF 바이트는 document를 안 지나가고, 앱이 S3에서 직접 받아요.',why:'versionId를 URL에 고정해서 합의 때 올린 그 파일만 열려요. 앱은 S3 열쇠를 안 가져요.',refs:[R('documents',7,['h1','original_key','original_version'],{cols:['id','h1','original_key','original_version']}),M('res','응답 본문 (JSON)',[['docHash','9f3a…c71e',1],['url','…/contracts/42/original.pdf?versionId=3HL4…&X-Amz-Signature=…'],['expiresAt','14:10:00 (5분)']])]}),
+  lg('app','앱이 직접 지문 확인',{cmp:C('sha256(받은 파일)','앱이 직접 계산','=','9f3a…c71e','응답 docHash'),why:'"내 화면에 보인 파일"의 지문을 앱이 들고 있다가 서명 때 그대로 보내요. 서버는 그 값이 h1과 같은지 봐요. 그래야 "본 문서 = 서명한 문서"가 증명돼요.',fail:'다름 → 파일이 오다가 깨진 것. D1 다시 부름 (5분 지나도 다시 부름)',refs:[M('app','L 앱 메모리 · S12 원문 화면',[['pdfBytes','응답 url로 S3에서 받은 파일 (메모리에만)'],['docHash','sha256(pdfBytes) = "9f3a…c71e" (서명 때 보냄)',1]])]})
+ ],
+ mut:db=>{},
+ show:['documents'],
+ other:'읽기라서 표도 안 바뀌고 신호도 없어요. B는 S10b를 그대로 보고 있어요.',
+ exc:[['원문이 아주 길어서 다 안 읽고 넘김','S12 "끝까지 읽었어요"는 스크롤이 끝까지 내려가야 켜지게 앱에서 막아요. 서버는 관여 안 해요.']]
+},
+/* 9 */{st:'서명',time:'14:10:30',who:'B',title:'B도 원문을 엶',
+ ver:'contracts 42 = 6 그대로 (읽기만)',
+ act:'<b>이하린</b>도 S10b → S11 → S12로 들어갔어요. 8단계와 같은 GET이에요.',
+ scr:{L:['S12','S12','그대로'],B:['S10b','S12','앱 안 이동 + 원문 GET']},
+ store:{L:['v6 · SIGNING · docHash 9f3a…c71e'],B:['v6 · SIGNING','v6 · SIGNING · docHash 9f3a…c71e']},
+ req:{m:'GET',p:'/contracts/42/document',b:'(B의 JWT)'},
+ sum:['check','resp','app'],
+ logic:[
+  lg('check','당사자 확인 → 같은 PDF · 같은 h1',{d:'B도 같은 파일을 받고 앱이 계산한 지문 9f3a…c71e를 들고 있어요. 두 사람이 같은 문서를 보고 있다는 뜻이에요.',refs:[HDR(2),R('documents',7,['borrower_id','h1'],{cols:['id','borrower_id','h1']}),M('app','B 앱 메모리 · S12 원문 화면',[['pdfBytes','같은 PDF (메모리)'],['docHash','sha256(pdfBytes) = "9f3a…c71e"',1]])]})
+ ],
+ mut:db=>{},
+ show:[],
+ other:'서명 진행 묶음 안에선 두 사람이 각자 움직여요. 서로의 이동은 상대에게 안 알려요.'
+},
+/* 10 */{st:'서명',time:'14:12:40',who:'L',title:'L이 먼저 서명',
+ ver:'contracts 42 <b>6 → 7</b> (FOR UPDATE로 잠근 줄 +1, version 대조 없음) · 쪽지에 7',
+ act:'<b>박도윤</b>이 S12 "끝까지 읽었어요" → S13에서 손글씨 서명 + 동의 2개 체크 → <b>인증하고 서명 완료</b> → 휴대폰 본인인증(PortOne 창)을 끝냈어요.',
+ scr:{L:['S13','S13#wait','응답 → 라우터'],B:['S12','S12','신호 → GET → 같은 묶음 → 그대로 + 토스트']},
+ store:{L:['v6 · SIGNING · myAction true','v7 · SIGNING · myAction false'],B:['v6 · SIGNING · myAction true','v7 · SIGNING · myAction true']},
+ req:{m:'POST',p:'/contracts/42/sign',b:'multipart/form-data\n· signImage = 서명 PNG 파일\n· data =\n{\n  "docHash": "9f3a…c71e",            ← 앱이 직접 계산한 지문\n  "identityVerificationId": "iv_…L"  ← PortOne 본인인증 결과 번호\n}'},
+ sum:['check','check','check','check','ask','s3','write','resp','msg'],
+ logic:[
+  lg('check','당사자 · 서명 받는 상태인가',{cmp:C('SIGNING','contracts.status','=','SIGNING',''),fail:'아님 → 409',refs:[HDR(1),R('contracts',42,['lender_id','status'],{cols:['id','lender_id','borrower_id','status']})]}),
+  lg('check','이미 서명했나',{cmp:C('(42, user 1) 줄','signatures','=','없음',''),fail:'있음 → 409 "이미 서명했어요"',refs:[R('signatures',r=>r.contract_id===42,['contract_id','user_id'],{cols:['id','contract_id','user_id']})]}),
+  lg('check','본 문서 = 계약 문서인가',{cmp:C('9f3a…c71e','요청 docHash (L 앱이 계산)','=','9f3a…c71e','contracts.doc_h1'),why:'다른 문서를 보고 서명했다는 주장을 막아요.',fail:'다름 → 409 HASH_MISMATCH "문서가 바뀌었어요. 원문을 다시 열어 주세요"',refs:[M('app','L 앱 메모리 · S13 서명 화면 (POST 직전)',[['docHash','"9f3a…c71e" (8단계에서 계산 → 요청 docHash)',1]]),M('req','요청 본문 (전체 · multipart)',[['signImage','(서명 PNG 파일)'],['data.docHash','9f3a…c71e',1],['data.identityVerificationId','iv_…L']]),R('contracts',42,['doc_h1'],{cols:['id','doc_h1']})]}),
+  lg('check','계약 줄 잠금 (version 대조 안 함)',{d:'트랜잭션 처음에 <code>SELECT … FOR UPDATE</code>로 계약 42 줄을 잠가요. 상대 서명이 같은 순간 와도 한 명씩 처리돼요. 서명은 관문이라 앱이 version을 안 보내요. 상대가 먼저 서명해도 내 서명은 맞는 요청이에요.',refs:[R('contracts',42,['version'],{cols:['id','status','version']})]}),
+  lg('ask','폰 든 사람 = 가입한 사람인가',{d:'user 서비스가 PortOne 서버에 그 번호의 인증 결과를 직접 조회해 CI를 받고, users.ci와 비교해요.',cmp:C('이번 인증 CI','PortOne 서버 조회 (앱이 보낸 값 아님)','=','CI_A','users.ci (가입 때)'),why:'로그인만으론 "지금 폰 든 사람"을 증명 못 해요. 앱이 CI를 직접 보내면 조작될 수 있어서 서버끼리 조회해요.',fail:'다름 → 403 "가입한 본인과 달라서 서명할 수 없어요" (S13 예외 화면) / user·PortOne 무응답 → 503, 서명 안 됨',refs:[M('req','Feign 요청 (contract → user) POST /internal/users/1/verify',[['identityVerificationId','iv_…L',1]]),M('ext','user 서비스가 PortOne에 조회한 결과',[['ci','CI_A(88바이트)',1],['name','박도윤']]),R('users',1,['ci'],{cols:['id','name','ci']}),M('res','user → contract 응답',[['match','true',1]])]}),
+  {tx:'contract 서비스 · 한 트랜잭션',items:[
+   lg('s3','서명 이미지 S3에 올리기',{d:'받은 PNG를 <code>contracts/42/signatures/1.png</code>에 PUT해요. <code>x-amz-checksum-sha256</code>을 같이 보내 S3가 바이트를 검사해요. 버킷이 Object Lock이라 올린 뒤엔 10년 동안 못 지워요.',why:'DB에는 파일 대신 key + versionId만 적어요. 같은 key에 다시 올려도 옛 버전이 남으니 versionId로 "그때 그 파일"을 고정해요.',fail:'S3 무응답 → 503, 트랜잭션 롤백 (서명 안 됨). PUT은 됐는데 커밋이 실패하면 고아 버전만 남고 DB는 안 가리켜서 무해해요.',refs:[M('ext','S3 PUT 결과 (contract → S3)',[['key','contracts/42/signatures/1.png'],['versionId','v1a…',1]])]}),
+   lg('write','서명 1줄 추가',{d:'S3 key · versionId를 적어요. signed_at은 서버 시각이에요.',why:'(contract_id, user_id) UNIQUE라 두 번 눌러도 한 줄만 생겨요.',refs:[RN('signatures',1,['user_id','doc_hash','sign_image_key','sign_image_version','signed_at'])]}),
+   lg('write','몇 명 서명했나 세기 → 상태 결정',{cmp:C('계약 42 서명 줄 수','signatures','=','1','→ SIGNING 그대로 (2면 CONCLUDED)'),refs:[M('db','DB 조회 결과',[['COUNT(*) WHERE contract_id = 42','1',1],['→ 다음 status','SIGNING 그대로']])]}),
+   lg('write','계약 줄 갱신 (조건부)',{d:'<code>UPDATE contracts SET version = version + 1 WHERE id = 42</code> → <b>version 6 → 7</b>. status는 SIGNING 그대로예요. 이미 FOR UPDATE로 잠근 줄이라 <code>AND version = ?</code> 조건은 없어요.',refs:[RN('contracts',42,['version'],{cols:['id','status','version']})]}),
+   lg('write','outbox',{d:'SIGNED · 받는 사람 user 2 · <b>version 7</b> (위 UPDATE로 올린 값)',refs:[RN('outbox_ct','c-06',['payload'],{ov:{sent_at:''}})]})
+  ]},
+  lg('resp','L에게 응답',{d:'"앱을 닫아도 돼요" 서명 대기 화면으로 가요.',refs:[B1({status:'SIGNING',role:'L',act:false,v:7,offer:102,agreed:102},['myAction','version']),M('app','L 앱 메모리 · post() 끝 → load() → setData',[['Contract.data.version','6 → 7',1],['Contract.data.status','"SIGNING" 그대로'],['Contract.data.myAction','true → false',1]]),M('app','L 앱 메모리 · TABLE',[['data.status','"SIGNING"'],['data.myAction','false → 상대 기다림',1],['view','TABLE[SIGNING][L][false] → "S13#wait"',1]])]})
+ ],
+ mut:db=>{
+  Object.assign(db.contracts[0],{version:7});
+  db.signatures=[{id:1,contract_id:42,user_id:1,doc_hash:'9f3a…c71e',sign_image_key:'contracts/42/signatures/1.png',sign_image_version:'v1a…',signed_at:'14:12:40'}];
+  db.outbox_ct.push({event_id:'c-06',topic:'notify',key:42,payload:'SIGNED → user 2 · v7',sent_at:'14:12:41'});
+  db.processed_nt.push({event_id:'c-06',processed_at:'14:12:41'});
+ },
+ show:['contracts','signatures','outbox_ct'],
+ hops:sigHops('SIGNED','c-06','outbox_ct',2,'이하린',7,'contract',[
+  H('a','B 신호 수신기','a','B 화면 (load)','onSignal → 앱 안 알림 "계약 42 바뀜". 보는 화면이 계약 42라 다시 GET해요.',[M('app','B 앱 메모리 · onSignal(s)',[['s','{ type: "SIGNED", contractId: "42", version: 7 }'],['events.emit','("changed", "42")',1],['events.on("changed", id => …)','id === "42" → true → load()',1]])]),
+  H('a','B 화면 (load)','s','contract','GET /contracts/42',[B1({status:'SIGNING',role:'B',act:true,v:7,offer:102,agreed:102},['status','myAction','version'])]),
+  H('a','B 라우터','a','B 화면','지금 보는 S12도 같은 묶음이라 화면은 그대로 두고 토스트 "박도윤님이 먼저 서명했어요"만 띄워요.',[M('app','B 앱 메모리 · TABLE',[['data.status','"SIGNING"'],['data.myAction','true → 서명 진행 묶음 (S10b~S13)'],['view','"S12" — 같은 묶음이라 그대로',1]])])
+ ]),
+ exc:[['인증은 됐는데 응답 전에 앱이 꺼짐','서버는 이미 SIGNING(v7)이에요. 다시 켜면 GET → SIGNING · myAction false → S13#wait. 다시 서명하게 하지 않아요.'],['B가 같은 순간 서명','계약 줄 잠금 때문에 한 명씩 처리돼요. 먼저 처리된 쪽은 서명 1줄 → SIGNING(v7), 나중 쪽은 서명 2줄 → CONCLUDED(v8). 409 없이 둘 다 성공하고, 나중 쪽은 응답으로 S14, 먼저 쪽은 신호로 S14예요.']]
+},
+/* 11 */{st:'체결',time:'14:15:10',who:'B',title:'B가 서명 → 체결',
+ ver:'contracts 42 <b>7 → 8</b> (잠근 줄 +1) · 쪽지에 8',
+ act:'<b>이하린</b>이 S12 → S13 → 서명 + 본인인증 → <b>인증하고 서명 완료</b>를 눌렀어요. 박도윤은 앱을 닫아 둔 상태예요.',
+ scr:{L:['S13#wait','S14','FCM 알림 → 눌러서 열기 → GET → 라우터'],B:['S13','S14','응답 → 라우터']},
+ store:{L:['v7 · SIGNING (앱 닫힘)','v8 · CONCLUDED (알림 눌러 연 뒤)'],B:['v7 · SIGNING','v8 · CONCLUDED']},
+ req:{m:'POST',p:'/contracts/42/sign',b:'multipart/form-data\n· signImage = 서명 PNG 파일\n· data =\n{\n  "docHash": "9f3a…c71e",\n  "identityVerificationId": "iv_…B"\n}'},
+ sum:['check','ask','s3','write','resp','msg'],
+ logic:[
+  lg('check','10단계와 같은 검사',{d:'계약 줄 잠금 · status = SIGNING · (42, user 2) 서명 없음 · docHash = doc_h1 (version 대조 안 함)',refs:[HDR(2),M('req','요청 본문 (전체 · multipart)',[['signImage','(서명 PNG 파일)'],['data.docHash','9f3a…c71e',1],['data.identityVerificationId','iv_…B']]),R('contracts',42,['status','doc_h1','version'],{cols:['id','borrower_id','status','doc_h1','version']}),R('signatures',r=>r.contract_id===42,['user_id'],{cols:['id','contract_id','user_id'],note:'user 2 줄 없음 ✓'})]}),
+  lg('ask','B 본인 확인',{cmp:C('이번 인증 CI','PortOne 조회','=','CI_B','users.ci (user 2)'),refs:[M('ext','user 서비스가 PortOne에 조회한 결과',[['ci','CI_B(88바이트)',1]]),R('users',2,['ci'],{cols:['id','name','ci']})]}),
+  {tx:'contract 서비스 · 한 트랜잭션',items:[
+   lg('s3','서명 이미지 S3에 올리기',{d:'<code>contracts/42/signatures/2.png</code> PUT (checksum 포함) → versionId 받음',refs:[M('ext','S3 PUT 결과 (contract → S3)',[['key','contracts/42/signatures/2.png'],['versionId','v2b…',1]])]}),
+   lg('write','서명 1줄 추가',{d:'signatures (42, user 2, 9f3a…c71e, contracts/42/signatures/2.png, v2b…, 14:15:10)',refs:[RN('signatures',r=>r.contract_id===42,['user_id','sign_image_key','signed_at'])]}),
+   lg('write','서명 줄 수 = 2 → CONCLUDED',{cmp:C('계약 42 서명 줄 수','signatures','=','2','→ CONCLUDED'),refs:[M('db','DB 조회 결과',[['COUNT(*) WHERE contract_id = 42','2',1],['→ 다음 status','CONCLUDED']])]}),
+   lg('write','계약 줄 갱신 (조건부)',{d:'<code>UPDATE contracts SET status = \'CONCLUDED\', version = version + 1 WHERE id = 42</code> → <b>version 7 → 8</b> (잠근 줄)',refs:[RN('contracts',42,['status','version'],{cols:['id','status','version']})]}),
+   lg('write','outbox 쪽지 2개',{d:'CONCLUDED → user 1 · <b>version 8</b> (L 화면용) · contract-concluded → document (서명본 PDF 만들기용, payload에 두 서명 이미지 key · versionId)',refs:[RN('outbox_ct',['c-07','c-08'],['topic','payload'],{ov:{sent_at:''}})]})
+  ]},
+  lg('resp','B에게 응답',{d:'CONCLUDED → S14 체결 증명',refs:[B1({status:'CONCLUDED',role:'B',act:false,v:8,offer:102,agreed:102},['status','myAction','version']),M('app','B 앱 메모리 · post() 끝 → load() → setData',[['Contract.data.version','7 → 8',1],['Contract.data.status','"SIGNING" → "CONCLUDED"',1],['Contract.data.myAction','true → false']]),M('app','B 앱 메모리 · TABLE',[['data.status','"CONCLUDED"',1],['view','TABLE[CONCLUDED] → "S14"',1]])]}),
+  lg('msg','document: 서명본 만들기',{d:'contract-concluded 쪽지를 받으면 processed_events로 중복을 거르고(signed_key가 이미 있어도 건너뜀), S3에서 원문과 두 서명 이미지(쪽지에 실린 key · versionId)를 GET해요. 원문 + 두 서명 + 서명 시각 + h1을 넣은 최종 PDF를 만들어 sha256 = h2를 계산하고, S3 <code>contracts/42/signed.pdf</code>에 PUT한 뒤 documents에 h2 · signed_key · signed_version을 적어요.',why:'h1은 "무엇에 서명했나", h2는 "서명까지 끝난 최종본"의 지문이에요. 이후 S14·증빙에서 h2를 보여 줘요.',fail:'실패하면 Kafka가 재시도, 3번 실패하면 DLT + 알람. 체결 자체는 되돌리지 않아요.',refs:[RN('processed_doc','c-08',['event_id']),M('srv','document 메모리',[['S3 GET','original.pdf(3HL4…) + signatures/1.png(v1a…) + signatures/2.png(v2b…)'],['서명본 PDF','원문 + 두 서명 + 시각'],['sha256(서명본)','b81d…04e2',1]]),M('ext','S3 PUT 결과 (document → S3)',[['key','contracts/42/signed.pdf'],['versionId','9QxR…',1]]),RN('documents',7,['h2','signed_key','signed_version'],{cols:['id','h1','h2','signed_key','signed_version']})]})
+ ],
+ mut:db=>{
+  Object.assign(db.contracts[0],{status:'CONCLUDED',version:8});
+  db.signatures.push({id:2,contract_id:42,user_id:2,doc_hash:'9f3a…c71e',sign_image_key:'contracts/42/signatures/2.png',sign_image_version:'v2b…',signed_at:'14:15:10'});
+  db.outbox_ct.push({event_id:'c-07',topic:'notify',key:42,payload:'CONCLUDED → user 1 · v8',sent_at:'14:15:11'});
+  db.outbox_ct.push({event_id:'c-08',topic:'contract-events',key:42,payload:'contract-concluded (→ document)',sent_at:'14:15:11'});
+  db.processed_nt.push({event_id:'c-07',processed_at:'14:15:11'});
+  db.processed_doc=[{event_id:'c-08',processed_at:'14:15:13'}];
+  Object.assign(db.documents[0],{h2:'b81d…04e2',signed_key:'contracts/42/signed.pdf',signed_version:'9QxR…'});
+ },
+ show:['contracts','signatures','documents','outbox_ct','processed_doc'],
+ hops:sigHops('CONCLUDED','c-07','outbox_ct',1,'박도윤',8,'contract',[
+  H('a','L 신호 수신기','a','L 폰 알림창','박도윤 앱은 뒤에 있어요. 뒤로 갈 때(AppState background) stomp.deactivate()로 웹소켓을 끊어서 ① 웹소켓은 안 와요. ② FCM의 notification 칸으로 OS가 알림창 "이하린님도 서명했어요 · 체결 완료"를 띄워요. 앱 코드는 안 돌아요.',[M('app','L 앱 메모리 · 뒤에 있는 동안',[['AppState','"background"'],['stomp.connected','false (background에서 stomp.deactivate())',1],['Contract.data.version','7 그대로',1],['view','"S13#wait" 그대로 (메모리에 남아 있음)']])]),
+  H('a','L (알림 누름)','a','L 앱 · 알림 처리','알림을 누르면 앱이 앞으로 와요. 두 가지가 같이 돌아요. ① AppState active → events.emit("reload") + stomp.activate(). ② onNotificationOpenedApp(m) → openFrom(m) → m.data.contractId로 nav.navigate("Contract", { id: "42" }). 앱이 아예 꺼져 있었다면 ② 대신 getInitialNotification()이 같은 openFrom을 불러요.',[M('app','L 앱 메모리 · 알림 누름',[['AppState','"background" → "active"',1],['AppState.addEventListener("change")','events.emit("reload") + stomp.activate()'],['m.data (openFrom(m)이 받은 값)','{ type: "CONCLUDED", contractId: "42", version: "8" }'],['nav.navigate','("Contract", { id: "42" })',1],['stomp.connected','false (다시 붙는 중)']])]),
+  H('a','L 앱 · 알림 처리','a','L 화면 (load)','Contract(42)가 열리면서 useContract가 GET /contracts/42를 해요. reload와 웹소켓 onConnect 때문에 GET이 한두 번 더 갈 수 있지만 같은 v8이라 화면은 안 바뀌어요.',[B1({status:'CONCLUDED',role:'L',act:false,v:8,offer:102,agreed:102},['status','myAction','version']),M('app','L 앱 메모리 · load() → setData',[['Contract.data.version','7 → 8',1],['Contract.data.status','"SIGNING" → "CONCLUDED"',1],['stomp.connected','false → true (onConnect → reload → GET 한 번 더, 같은 v8이라 그대로)']])]),
+  H('a','L 라우터','a','L 화면','체결 증명 화면으로 가요.',[M('app','L 앱 메모리 · TABLE',[['data.status','"CONCLUDED"',1],['view','TABLE[CONCLUDED] → "S14"',1]])])
+ ],true),
+ exc:[['L이 알림을 안 누르고 그냥 앱을 켬','앱을 켜면 홈 → GET /me/contracts에 계약 42가 CONCLUDED(체결)로 보여요. 눌러 들어가면 GET → S14. 알림을 놓쳐도 결과는 같아요.']],
+ notes:['contract-concluded → document 서명본 + h2 — 설계 md D5-C에 반영됨.']
+},
+/* 12 */{st:'체결',time:'14:15 이후',who:'-',title:'끝: 체결된 계약의 모습',
+ ver:'최종: contracts 42 = 8',
+ act:'두 사람 다 S14 체결 증명이에요. 다음 단계는 박도윤의 "돈 보내기"(송금 saga)예요.',
+ scr:{L:['S14','S14','그대로'],B:['S14','S14','그대로']},
+ store:{L:['v8 · CONCLUDED'],B:['v8 · CONCLUDED']},
+ mut:db=>{},
+ show:['contracts','offers','documents','signatures'],
+ logic:[
+  lg('app','증명에 쓰이는 줄',{d:'합의한 조건(offers 102) → 원문 지문 h1과 서명본 지문 h2(documents 7) → 각자 h1에 서명한 2줄(signatures) → 체결 상태(contracts 42).',refs:[RN('offers',102,['id'],{cols:['id','proposer_id','installment_count','schedule']}),RN('documents',7,['h1','h2'],{cols:['id','offer_id','h1','h2']}),RN('signatures',undefined,['doc_hash','signed_at'],{cols:['id','user_id','doc_hash','signed_at']}),RN('contracts',42,['status','agreed_offer_id'],{cols:['id','status','agreed_offer_id','doc_h1','version']})]}),
+  lg('app','version이 오른 순간',{d:'contracts: INSERT 1 (1단계) → B 확인 2 → L 승인 3 → 제안 4 → 역제안 5 → 합의 6 → L 서명 7 → B 서명 8. 매번 <b>상태를 바꾸는 UPDATE 안에서 version = version + 1</b>을 하고, 같은 트랜잭션의 outbox 쪽지에 그 새 값을 적었어요. 앱은 그 값을 GET 응답(data.version)으로 받아 다음 POST(제안 · 합의)에 실어 보냈어요. 화면 고르기에는 쓰지 않았어요 (TABLE은 status · myRole · myAction만 봄).',refs:[RN('contracts',42,['version'],{cols:['id','status','version']})]}),
+  lg('app','앱에 보낸 신호 7개',{d:'c-01 ~ c-07 전부 { type, contractId, version }만 담았고, 받은 앱은 매번 보는 화면이면 GET → TABLE로 같은 길을 탔어요. c-08은 document 서비스로 가는 쪽지예요.',refs:[RN('outbox_ct',undefined,['payload'],{cols:['event_id','payload']})]})
+ ]
+}
+];
+/* ───────── 스냅샷 계산 ───────── */
+const clone=o=>JSON.parse(JSON.stringify(o));
+const SNAP=[];(()=>{let db={};STEPS.forEach(s=>{const prev=clone(db);s.mut(db);SNAP.push({prev,now:clone(db)});});})();
+/* ───────── 그리기 ───────── */
+let cur=0;
+function phone(who,s){
+ const [a,b,how]=s.scr[who],changed=a!==b&&a!==null;
+ const nm=who==='L'?'박도윤 · 빌려주는 사람 (L)':'이하린 · 빌리는 사람 (B)';
+ const box=(c,now)=>'<div class="scr'+(now?' now':'')+'"><div class="c">'+c+'</div><div class="t">'+SCR[c][0]+'</div><div>'+SCR[c][1]+'</div></div>';
+ let inner=a===null||a===b?box(b,true):box(a,false)+'<div class="arrow">→</div>'+box(b,true);
+ const st=(s.store||{})[who]||[];
+ const mem=st.length?'<div class="mem"><span>앱 상태</span>'+(st.length>1?'<code>'+st[0]+'</code> → <code class="to">'+st[1]+'</code>':'<code>'+st[0]+'</code>')+'</div>':'';
+ return '<div class="ph'+(changed?' chg':'')+'"><div class="phh"><b>'+nm+'</b><span>'+(s.who===who?'👆 누른 사람':'')+'</span></div><div class="scrrow">'+inner+'</div><div class="how">'+(changed?'<b>어떻게 바뀌나:</b> ':'')+how+'</div>'+mem+'</div>';
+}
+function cmpHtml(c){return '<div class="cmp"><div class="cv"><b>'+c.a+'</b><span>'+(c.as||'')+'</span></div><div class="op">'+c.op+'</div><div class="cv"><b>'+c.b+'</b><span>'+(c.bs||'')+'</span></div></div>';}
+function pick(rows,sp,where){
+ if(where===undefined)return rows;
+ if(typeof where==='function')return rows.filter(where);
+ if(Array.isArray(where))return rows.filter(r=>where.includes(r[sp.key]));
+ return rows.filter(r=>r[sp.key]===where);
+}
+function refHtml(x,snap){
+ if(x.r==='m'){
+  return '<div class="rf"><div class="rfh"><span class="rk rk-'+x.kind+'">'+RK[x.kind]+'</span>'+x.title+'</div><table class="kv">'+x.rows.map(([k,v,h])=>'<tr'+(h?' class="h"':'')+'><th>'+k+(x.kind==='app'&&APPDOC[k]?'<div class="kd">'+APPDOC[k]+'</div>':'')+'</th><td>'+v+'</td></tr>').join('')+'</table></div>';
+ }
+ return tableHtml(x.name,snap,x.at,x.where,x.hl,x.ov,x.note,'rf');
+}
+const V=v=>v===''||v===undefined||v===null?'—':String(v);
+/* 표 하나를 전부(모든 줄 · 모든 칸) 그려요. at='now'면 이 단계 전과 비교해 INSERT/UPDATE/DELETE를 표시 */
+function tableHtml(name,snap,at,where,hl=[],ov,note,cls){
+ const sp=T[name],now=at==='now',src=snap[at][name]||[],prev=snap.prev[name]||[],cols=sp.cols;
+ const pk=Object.fromEntries(prev.map(r=>[r[sp.key],r]));
+ const focus=new Set(pick(src,sp,where).map(r=>r[sp.key]));
+ const del=now?prev.filter(p=>!src.some(r=>r[sp.key]===p[sp.key])):[];
+ const part=where!==undefined&&focus.size<src.length;
+ const head='<div class="'+(cls==='rf'?'rfh':'h')+'">'+(cls==='rf'?'<span class="rk rk-tbl">표</span>':'')+'<b>'+(sp.name||name)+'</b> · '+sp.svc+' 서비스 · '+(now?'이 줄을 쓴 뒤':'이 요청 전 값')+' · 전체 '+src.length+'줄'+(part?' · 진한 줄 = 이 카드가 보는 줄':'')+(note?' · '+note:'')+'</div>';
+ const th='<tr>'+(now?'<th></th>':'')+cols.map(c=>'<th class="'+(hl.includes(c)?'h':'')+'">'+c+'</th>').join('')+'</tr>';
+ const body=src.map(r0=>{
+  const k=r0[sp.key],f=focus.has(k),r=f?Object.assign({},r0,ov||{}):r0,p=pk[k],isNew=now&&!p;
+  let any=false;
+  const tds=cols.map(c=>{const v=V(r[c]),ch=now&&p&&V(p[c])!==v;if(ch)any=true;const H=f&&hl.includes(c);
+   return '<td class="'+(H?'h':'')+(ch&&!H?' c':'')+(v==='—'?' e':'')+'"'+(v==='—'?' title="비어 있음 (NULL)"':'')+'>'+(ch?'<s class="old">'+V(p[c])+'</s>→ ':'')+v+'</td>';}).join('');
+  const op=now?'<td class="o">'+(isNew?'<span class="opb op-i">INSERT</span>':any?'<span class="opb op-u">UPDATE</span>':'')+'</td>':'';
+  return '<tr class="'+(f?'':'dim')+(isNew?' new':'')+'">'+op+tds+'</tr>';}).join('')
+ +del.map(p=>'<tr class="del"><td class="o"><span class="opb op-d">DELETE</span></td>'+cols.map(c=>'<td>'+V(p[c])+'</td>').join('')+'</tr>').join('');
+ const empty=!src.length&&!del.length?'<tr><td class="none" colspan="'+(cols.length+(now?1:0))+'">줄 없음 · 아직 아무것도 안 들어갔어요</td></tr>':'';
+ return '<div class="'+(cls==='rf'?'rf':'tw')+'">'+head+'<table>'+th+body+empty+'</table></div>';
+}
+function hasChange(name,snap){return JSON.stringify(snap.prev[name]||[])!==JSON.stringify(snap.now[name]||[]);}
+function refsHtml(refs,snap){return refs&&refs.length?'<div class="refs">'+refs.map(r=>refHtml(r,snap)).join('')+'</div>':'';}
+let ln=0;
+function card(x,snap){
+ ln++;
+ return '<div class="lg'+(x.refs&&x.refs.length?' wr':'')+'"><div class="n">'+ln+'</div><div><div class="t"><span class="kind k-'+x.k+'">'+KN[x.k]+'</span>'+x.t+'</div>'+
+ cardFlow(x)+(x.cmp?cmpHtml(x.cmp):'')+(x.d?'<div class="ln"><i>하는 일</i> '+x.d+'</div>':'')+(x.why?'<div class="ln"><i>왜</i> '+x.why+'</div>':'')+(x.fail?'<div class="ln f"><i>틀리면</i> '+x.fail+'</div>':'')+'</div>'+refsHtml(x.refs,snap)+'</div>';
+}
+function logicHtml(list,snap){ln=0;return list.map(x=>x.tx?'<div class="tx"><div class="txh">▣ '+x.tx+' — 안의 일이 전부 되거나, 하나라도 실패하면 전부 취소</div>'+x.items.map(i=>card(i,snap)).join('')+'</div>':card(x,snap)).join('');}
+function tbl(name,snap){return tableHtml(name,snap,'now',undefined,[],null,'','tw');}
+const HKT={req:'앱이 서버에 요청하고 응답을 받아요',res:'',sig:'서버가 보내고 끝 · 앱은 응답하지 않아요',msg:'서비스 사이 쪽지 · 응답 없음',in:'요청이 아니라 한 곳 안에서 하는 일'};
+function hopsHtml(h,snap){return h.map((x,i)=>{const k=hopKind(x);return '<div class="lg'+(x.refs&&x.refs.length?' wr':'')+'"><div class="n">'+(i+1)+'</div><div><div class="hk">'+(k==='req'?fk('req')+'→ '+fk('res'):fk(k))+'<span class="muted">'+HKT[k]+'</span></div><div class="t"><span class="chip '+x.fc+'">'+x.f+'</span> → <span class="chip '+x.tc+'">'+x.t+'</span>'+(k==='req'?' → <span class="chip '+x.fc+'">'+x.f+'</span> (응답)':'')+'</div><div class="ln">'+x.d+'</div></div>'+refsHtml(x.refs,snap)+'</div>';}).join('');}
+/* ───────── 요청 · 응답 · 신호 한눈에 ───────── */
+const WHO={L:'박도윤 앱',B:'이하린 앱'};
+const FK={req:['📤 요청','fk-req'],res:['📥 응답','fk-res'],sig:['📡 신호','fk-sig'],msg:['✉ 쪽지','fk-msg'],in:['⚙ 안에서','fk-in']};
+const fk=k=>'<span class="fk '+FK[k][1]+'">'+FK[k][0]+'</span>';
+function stepSvc(s){if(!s.req)return '';const p=s.req.p;return p.indexOf('/join')===0?'connect':/\/document$/.test(p)?'document':'contract';}
+function flatLogic(s){const o=[];(s.logic||[]).forEach(x=>x.tx?x.items.forEach(i=>o.push(i)):o.push(x));return o;}
+function rowsTxt(m,n){return m&&m.rows?m.rows.slice(0,n||3).map(r=>r[0]+' '+r[1]).join(' · '):'';}
+function findM(refs,kind){return (refs||[]).find(r=>r.r==='m'&&r.kind===kind);}
+/* Feign 카드: 제목 "(A → B) 주소" 에서 보낸 쪽 · 받는 쪽을 읽음 */
+function askPair(x,svc){
+ const q=findM(x.refs,'req'),m=q&&/\(([^)]+?)\s*→\s*([^)]+?)\)\s*(.*)$/.exec(q.title);
+ const from=m?m[1]:svc,to=m?m[2]:'user',what=m&&m[3]?m[3]:(q&&q.rows&&q.rows[0]?q.rows[0].join(' '):x.t);
+ return {from,to,what,res:findM(x.refs,'res')||findM(x.refs,'ext')};
+}
+/* 홉 카드 종류 */
+function hopKind(x){
+ if(x.t==='Kafka')return 'msg';
+ if(x.f==='Kafka')return 'msg';
+ if(x.f===x.t)return 'in';
+ if(x.fc==='s'&&x.tc==='a')return 'sig';
+ if(x.fc==='a'&&x.tc==='s')return 'req';
+ if(x.fc==='a'&&/GET \//.test(x.d))return 'req';
+ return 'in';
+}
+function hopWhat(x){const g=/(GET|POST) (\/\S+)/.exec(x.d);return g?g[1]+' '+g[2]:'GET /contracts/42';}
+function flowRows(s){
+ const R=[],svc=stepSvc(s),me=WHO[s.who];
+ if(s.req)R.push([me,'gateway → '+svc,'req',s.req.m+' '+s.req.p,'누른 사람 앱이 보냄. JWT를 붙여요']);
+ flatLogic(s).forEach(x=>{
+  if(x.k==='ask'){const a=askPair(x,svc);R.push([a.from,a.to,'req',a.what,'서비스끼리 Feign (앱은 모름)']);R.push([a.to,a.from,'res',rowsTxt(a.res,2)||'"'+x.t+'" 결과','값은 ② 카드 오른쪽']);}
+  if(x.k==='resp'){const m=findM(x.refs,'res');R.push([svc,'gateway → '+me,'res',rowsTxt(m,3),'누른 사람은 이 응답으로 화면을 바꿔요']);}
+ });
+ if(s.req&&!flatLogic(s).some(x=>x.k==='resp')){const i=STEPS.indexOf(s),pv=STEPS[i-1];R.push([svc,'gateway → '+me,'res',pv&&pv.req&&pv.req.p===s.req.p?'앞 단계와 같은 모양의 응답':'응답','']);}
+ (s.hops||[]).forEach(x=>{
+  const k=hopKind(x);
+  if(k==='msg')R.push([x.f,x.t,'msg',x.t==='Kafka'?'outbox 쪽지를 토픽에 올림':'쪽지 전달 (Kafka는 응답 대신 offset만 기록)','응답 없음']);
+  if(k==='sig'){const ms=(x.refs||[]).filter(r=>r.r==='m'&&r.kind==='req');R.push([x.f,x.t.replace(' · 신호 수신기',''),'sig',ms.length?rowsTxt(ms[0],3)+(ms.length>1?' · ① 웹소켓 + ② FCM':' · '+ms[0].title):'알림','응답 없음 (보내고 끝)']);}
+  if(k==='req'){const nm=x.f.indexOf('L')===0?'박도윤 앱':x.f.indexOf('B')===0?'이하린 앱':x.f;const sv=x.tc==='s'?x.t:'contract';R.push([nm,'gateway → '+sv,'req',hopWhat(x),'신호를 받은 상대 앱이 직접 읽음']);R.push([sv,'gateway → '+nm,'res',rowsTxt(findM(x.refs,'res'),3),'상대는 이 응답으로 화면을 바꿔요']);}
+ });
+ return R;
+}
+function flowHtml(s){
+ const R=flowRows(s);
+ if(!R.length)return '<div class="box muted">이 단계에서는 아무 요청도 오가지 않아요.</div>';
+ return '<div class="tw flow"><table><tr><th>#</th><th>보낸 쪽</th><th></th><th>받는 쪽</th><th>종류</th><th>무엇</th><th>메모</th></tr>'+
+  R.map((r,i)=>'<tr class="'+FK[r[2]][1]+'-row"><td>'+(i+1)+'</td><td class="who">'+r[0]+'</td><td>→</td><td class="who">'+r[1]+'</td><td>'+fk(r[2])+'</td><td class="what">'+r[3]+'</td><td class="memo">'+r[4]+'</td></tr>').join('')+'</table></div>';
+}
+/* 로직 카드에 붙일 "보냄 → 받음" 줄 */
+let CS=null;
+function cardFlow(x){
+ if(!CS||!CS.req)return '';
+ const svc=stepSvc(CS),me=WHO[CS.who];
+ if(x.k==='ask'){const a=askPair(x,svc);return '<div class="ln fl"><i>보냄/받음</i>'+fk('req')+' <b>'+a.from+'</b> → <b>'+a.to+'</b> '+a.what+' &nbsp; '+fk('res')+' <b>'+a.to+'</b> → <b>'+a.from+'</b></div>';}
+ if(x.k==='resp')return '<div class="ln fl"><i>보냄/받음</i>'+fk('res')+' <b>'+svc+'</b> → gateway → <b>'+me+'</b></div>';
+ return '';
+}
+function renderScn(){
+ const s=STEPS[cur],snap=SNAP[cur];CS=s;
+ const stages=[...new Set(STEPS.map(x=>x.st))];
+ let h='<div class="stages">'+stages.map(g=>'<div class="stg"><span>'+g+'</span>'+STEPS.map((x,i)=>x.st===g?'<button class="pill'+(i===cur?' on':i<cur?' done':'')+'" onclick="go('+i+')">'+i+'</button>':'').join('')+'</div>').join('')+'</div>';
+ h+='<div class="navrow"><button onclick="go('+(cur-1)+')" '+(cur===0?'disabled':'')+'>← 이전</button><div style="flex:1"><div class="when">'+cur+'단계 · '+s.st+' · '+s.time+'</div><div class="stitle">'+s.title+'</div><div class="act">'+s.act+'</div>'+(s.ver?'<div class="verline"><b>version</b> · '+s.ver+'</div>':'')+'</div><button class="pri" onclick="go('+(cur+1)+')" '+(cur===STEPS.length-1?'disabled':'')+'>다음 →</button></div>';
+ h+='<div class="phones">'+phone('L',s)+phone('B',s)+'</div>';
+ h+='<h3>한눈에: 이 단계에서 누가 누구에게 무엇을 보냈나 <small>'+fk('req')+'앱/서비스가 묻고 '+fk('res')+'답을 받음 · '+fk('sig')+'서버가 보내고 끝 · '+fk('msg')+'Kafka 쪽지 (응답 없음) · 위에서부터 시간순</small></h3>'+flowHtml(s);
+ if(s.req){h+='<h3>① 앱이 보낸 요청 <small>누른 사람 앱 → gateway → 담당 서비스</small></h3><pre class="req"><span class="m">'+s.req.m+'</span> '+s.req.p+'\n'+s.req.b+'</pre>';}
+ h+='<h3>'+(s.req?'② 서버가 실행하는 로직':'설명')+' <small>위에서부터 순서대로 · 오른쪽 = 그 카드가 읽고 쓰는 실제 값 (표 · 메모리 · 요청)</small></h3>';
+ if(s.sum)h+='<div class="sum">'+s.sum.map(k=>'<span class="kind k-'+k+'">'+KN[k]+'</span>').join('<span>→</span>')+'</div>';
+ h+=logicHtml(s.logic||[],snap);
+ if(s.hops)h+='<h3>③ 상대 폰은 어떻게 바뀌나 <small>누른 사람은 응답으로, 상대는 신호로</small></h3>'+hopsHtml(s.hops,snap);
+ else if(s.other)h+='<h3>상대 폰</h3><div class="box muted">'+s.other+'</div>';
+ const AL=Object.keys(T),chg=AL.filter(n=>hasChange(n,snap)),same=AL.filter(n=>!chg.includes(n)&&(snap.now[n]||[]).length),emp=AL.filter(n=>!chg.includes(n)&&!same.includes(n));
+ h+='<h3>④ 이 단계가 끝난 뒤 전체 표 <small>모든 표 · 모든 줄 · 모든 칸</small></h3><div class="legend"><span class="opb op-i">INSERT</span> 새로 생긴 줄 · <span class="opb op-u">UPDATE</span> 칸이 바뀐 줄 (<s class="old">이전 값</s>→ 새 값) · <span class="opb op-d">DELETE</span> 지워진 줄 · — 비어 있음(NULL)</div>';
+ h+='<div class="tbls">'+(chg.length?chg.map(n=>tbl(n,snap)).join(''):'<div class="box muted">이 단계에서 바뀐 표가 없어요. 읽기만 했어요.</div>')+'</div>';
+ if(same.length)h+='<details class="same"><summary>이번에 안 바뀐 표 '+same.length+'개 보기 ('+same.map(n=>(T[n].name||n)+'·'+T[n].svc).join(', ')+')</summary><div class="tbls" style="margin-top:8px">'+same.map(n=>tbl(n,snap)).join('')+'</div></details>';
+ if(emp.length)h+='<div class="muted" style="margin-top:8px">아직 줄이 하나도 없는 표: '+emp.map(n=>(T[n].name||n)+'('+T[n].svc+')').join(', ')+'</div>';
+ if(s.exc)h+='<h3>이때 꼬이면</h3>'+s.exc.map(e=>'<div class="exc"><div class="t">'+e[0]+'</div><div>'+e[1]+'</div></div>').join('');
+ if(s.notes)h+='<h3>설계 md 반영 상태</h3>'+s.notes.map(n=>'<div class="note">'+n+'</div>').join('');
+ h+='<div class="navrow" style="margin-top:20px"><button onclick="go('+(cur-1)+')" '+(cur===0?'disabled':'')+'>← 이전</button><span class="muted">키보드 ← → 로도 넘길 수 있어요</span><button class="pri" onclick="go('+(cur+1)+')" '+(cur===STEPS.length-1?'disabled':'')+'>다음 →</button></div>';
+ document.getElementById('v-scn').innerHTML=h;
+}
+function go(i){if(i<0||i>=STEPS.length)return;cur=i;renderScn();window.scrollTo({top:0});}
+document.addEventListener('keydown',e=>{if(document.getElementById('v-scn').hidden)return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);});
+/* ───────── 칸 생애 ───────── */
+const DEL={
+ users:'탈퇴할 때. 다만 계약 증거에 이름이 묶여 있어서 바로 지우지 않고 가리는 방식이 필요해요 (미정).',
+ linked_accounts:'계좌 연결을 끊을 때 DELETE.',
+ device_tokens:'로그아웃 때 DELETE /me/device-token. FCM이 "없는 토큰"이라고 답해도 notification이 그 줄을 지워요.',
+ contracts:'안 지워요. 무산도 status만 바꿔요 (증거). 아무도 안 찍고 만료된 WAITING_PEER 줄만 나중에 정리 작업으로 지워도 돼요 (제안).',
+ offers:'안 지워요. 고치지도 않고 추가만 해요 (증거).',
+ documents:'안 지워요. h2는 체결 뒤에 채워져요.',
+ signatures:'안 지워요 (증거).',
+ outbox_ct:'보낸 줄(sent_at 있음)은 정리 작업이 며칠 뒤 지워요 (제안).',
+ processed_nt:'같은 쪽지가 다시 올 수 있는 기간(Kafka 보관 기간)이 지나면 지워요 (제안).',
+ processed_doc:'같은 쪽지가 다시 올 수 있는 기간이 지나면 지워요 (제안).'
+};
+const WHEN={};
+function renderLife(){
+ SPEC.forEach(([n,svc,d,cols])=>cols.forEach(c=>c[0].split(' / ').forEach(cn=>{(WHEN[n]=WHEN[n]||{})[cn]=c[3];})));
+ const steps=STEPS.map((x,i)=>'<th class="st" title="'+x.title+'" onclick="view(\'scn\');go('+i+')">'+i+'<br><span style="font-weight:400">'+x.st+'</span></th>').join('');
+ let h='<div class="box"><b>표의 칸마다 0~12단계에서 어떻게 변했나</b><div class="muted">가로 = 단계(누르면 그 단계로 가요), 세로 = 표의 줄 · 칸. 칸 이름 아래 작은 글씨는 그 칸의 뜻이에요.</div><div class="legend" style="margin-top:6px"><span style="background:repeating-linear-gradient(45deg,#F2F3F7,#F2F3F7 4px,#fff 4px,#fff 8px);border:1px solid var(--line)"></span>줄이 아직 없음<span style="background:var(--okbg)"></span>INSERT (이 단계에 줄이 생김)<span style="background:var(--warnbg)"></span>UPDATE (이 단계에 값이 바뀜)<span style="background:var(--badbg)"></span>DELETE<span style="background:#fff;border:1px solid var(--line)"></span>그대로 (회색 글씨) · — = 비어 있음(NULL)</div><div class="muted">이 0~12단계 안에는 DELETE가 없어요. 각 표 아래 <b style="color:var(--bad)">지우는 때</b>에 언제 지워지는지 적었어요.</div></div>';
+ Object.keys(T).forEach(name=>{
+  const sp=T[name],keys=[];
+  SNAP.forEach(sn=>(sn.now[name]||[]).forEach(r=>{if(!keys.includes(r[sp.key]))keys.push(r[sp.key]);}));
+  const wn=WHEN[sp.name||name]||{};
+  let t='<div class="tw" style="margin-bottom:12px"><div class="h"><b>'+(sp.name||name)+'</b> <span>· '+sp.svc+' 서비스</span></div>';
+  if(!keys.length){t+='<div class="muted">이 흐름에서는 줄이 안 생겨요.</div>';}
+  else{
+   t+='<table class="life"><tr><th>줄 · 칸</th>'+steps+'</tr>';
+   keys.forEach(k=>{
+    t+='<tr class="grp"><td colspan="'+(STEPS.length+1)+'">'+sp.key+' = '+k+'</td></tr>';
+    sp.cols.forEach(c=>{
+     t+='<tr><td class="lb">'+c+(wn[c]?'<small>'+wn[c]+'</small>':'')+'</td>'+SNAP.map(sn=>{
+      const p=(sn.prev[name]||[]).find(r=>r[sp.key]===k),n=(sn.now[name]||[]).find(r=>r[sp.key]===k);
+      if(!p&&!n)return '<td class="lx"></td>';
+      if(p&&!n)return '<td class="ld">삭제</td>';
+      const v=V(n[c]),cl=!p?'li':V(p[c])!==v?'lu':'ls';
+      return '<td class="'+cl+'" title="'+v+'"><div class="lv">'+v+'</div></td>';}).join('')+'</tr>';
+    });
+   });
+   t+='</table>';
+  }
+  t+='<div class="del-rule"><b>지우는 때</b> '+(DEL[name]||'-')+'</div></div>';
+  h+=t;
+ });
+ document.getElementById('v-life').innerHTML=h;
+}
+/* ───────── 표 명세 ───────── */
+const SPEC=[
+ ['contracts','contract','계약 한 건에 한 줄. QR을 띄우는 순간 생겨요. 화면을 정하는 기준값이 전부 여기 있어요.',[
+  ['id','bigint PK','','계약 번호',''],
+  ['lender_id / borrower_id','bigint (borrower_id NULL)','star','빌려주는 사람 / 빌리는 사람. 서버가 X-User-Id와 비교해 myRole을 정함','lender = QR · 링크 만들 때, borrower = B 맞아요 (L 거절 때 다시 비움)'],
+  ['status','enum','star','WAITING_PEER · PEER_CONFIRMED · NEGOTIATING · SIGNING · CONCLUDED · ENDED · CANCELLED (이후 송금 · 상환 단계)','제안 · 역제안 외 모든 POST'],
+  ['turn_user_id','bigint NULL','star','NEGOTIATING일 때 지금 제안·합의·끝내기를 할 수 있는 사람. 합의 후 비움. 서버 needsAction이 읽음','L 승인 · 제안 · 합의'],
+  ['join_token','varchar(43) UNIQUE NULL','add','추측 불가 랜덤 32바이트(base64url). QR · 링크에 같이 들어가는 값. B는 이 값으로 preview · confirm을 부름','QR 띄울 때 / 링크 보낼 때'],
+  ['join_method','enum(QR, LINK)','add','대면 QR / 비대면 링크. 만료 시간만 달라짐','같은 때'],
+  ['join_expires_at','timestamp NULL','add','토큰 만료 시각 (QR 3분 · 링크 24시간). 스케줄러 없이 읽을 때 · POST 때 now()와 비교','같은 때'],
+  ['agreed_offer_id','bigint NULL','star','합의한 제안 번호','합의'],
+  ['doc_h1','char(64) NULL','add','합의 때 document에서 받은 원문 지문. 서명 때 비교용','합의'],
+  ['version','int','star','상태를 바꿀 때마다 +1. 제안 · 합의 POST가 들고 와서 같을 때만 수정(409), 앱은 늦게 온 옛 GET을 버릴 때 씀. 화면 고르기와 무관','모든 상태 변경']]],
+ ['offers','contract','제안·역제안 기록. 추가만 하고 고치지 않아요 (증거).',[
+  ['id','bigint PK','','',''],['contract_id','bigint','','',''],
+  ['seq','int','','계약 안 순번 1, 2, 3… UNIQUE(contract_id, seq)',''],
+  ['proposer_id','bigint','','낸 사람. "상대가 낸 제안에만 합의" 검사',''],
+  ['principal','bigint','','원금(원)',''],['installment_count','int','','회차 수',''],
+  ['schedule','json','','[{no, due, amount}] 회차별 날짜·원금 (합 = principal)',''],['interest_rate','decimal','','연 이자 % (0~20)',''],['late_rate','decimal','','지연손해금 연 % (0~20)',''],['accel_enabled','boolean','','남은 돈 한 번에 청구 (n ≥ 3만)',''],['accel_miss_count','int','','몇 번 연달아 늦으면',''],['prepay_allowed','boolean','','미리 갚기',''],['purpose_memo','text','','용도 (계약 내용)',''],['note','text','','제안 이유 (협상 기록만, 차용증 X)',''],['created_at','timestamp','','','']]],
+ ['documents','document','계약당 원문 한 개. contract_id UNIQUE라 재시도해도 하나.',[
+  ['id','bigint PK','','',''],['contract_id','bigint UNIQUE','','',''],['offer_id','bigint','','어떤 조건으로 만든 원문인가',''],
+  ['lender_id / borrower_id','bigint','add','원문 열람 때 당사자 확인용 (contract에 다시 안 묻게)','만들 때'],
+  ['h1','char(64)','','원문 PDF sha256','합의'],['h2','char(64) NULL','star','서명본 PDF sha256','체결 후'],
+  ['original_key / original_version','varchar','add','원문 PDF의 S3 key · versionId (contracts/{id}/original.pdf)','합의'],['signed_key / signed_version','varchar NULL','add','서명본 PDF의 S3 key · versionId (contracts/{id}/signed.pdf)','체결 후']]],
+ ['signatures','contract','계약당 최대 2줄. UNIQUE(contract_id, user_id).',[
+  ['id','bigint PK','','',''],['contract_id / user_id','bigint','','누가 어느 계약에',''],
+  ['doc_hash','char(64)','','서명할 때 앱이 보낸 지문 (= doc_h1이어야 저장됨)',''],
+  ['sign_image_key / sign_image_version','varchar','add','손글씨 서명 이미지의 S3 key · versionId (contracts/{id}/signatures/{userId}.png)',''],['signed_at','timestamp','','서명 시각 (서버 시각)','']]],
+ ['users','user','가입한 사람.',[
+  ['id','bigint PK','','',''],['name / phone','varchar','','본인인증 결과',''],['ci','varchar UNIQUE','','본인인증 고유값. 서명 때 대조',''],['pin_hash','varchar','','간편 비밀번호 해시',''],['created_at','timestamp','','가입 시각','가입 때']]],
+ ['device_tokens','notification','신호를 어느 폰으로 보낼지. 앱 설치 1개당 1줄, user당 여러 줄 가능.',[
+  ['user_id','bigint','','',''],['fcm_token','varchar UNIQUE','','앱 설치 1개당 Firebase가 발급. 재설치·데이터 삭제·새 폰 복원 때 바뀜','로그인 직후 · onNewToken · 오래됐을 때 (PUT), 로그아웃 때 삭제'],['updated_at','timestamp','','','']]],
+ ['outbox','쪽지 보내는 서비스마다','표 수정과 같은 트랜잭션에 쪽지를 적어 두는 곳.',[
+  ['event_id','uuid PK','','쪽지 번호. 받는 쪽 중복 거르기에 씀',''],['topic','varchar','','Kafka 토픽',''],['key','varchar','','contract_id. 같은 계약 쪽지 순서 보장',''],['payload','json','','{ type, toUserId, contractId, version }',''],['sent_at','timestamp NULL','star','Kafka로 보낸 시각. 빈 줄을 1초마다 꺼냄','내보내기 작업']]],
+ ['processed_events','쪽지 받는 서비스마다','이미 처리한 쪽지 번호.',[
+  ['event_id','uuid PK','','있으면 같은 쪽지 → 무시','받을 때']]]
+];
+function renderSpec(){
+ let h='<div class="box muted">칸 표시: <span class="badge b-star">★ 바뀜</span> 상태가 바뀌는 칸 · <span class="badge b-add">추가</span> 설계 md D3에 없어서 이번 흐름에서 추가가 필요한 칸</div>';
+ h+=SPEC.map(([n,svc,d,cols])=>'<div class="box spec"><h4>'+n+'</h4><div class="muted" style="margin-bottom:6px">'+svc+' 서비스 · '+d+'</div><table><tr><th>칸</th><th>타입·제약</th><th>뜻</th><th>언제 채워지나</th></tr>'+cols.map(c=>'<tr><td>'+c[0]+(c[2]==='add'?'<span class="badge b-add">추가</span>':c[2]==='star'?'<span class="badge b-star">★</span>':'')+'</td><td>'+c[1]+'</td><td>'+c[3]+'</td><td>'+c[4]+'</td></tr>').join('')+'</table></div>').join('');
+ document.getElementById('v-spec').innerHTML=h;
+}
+
+function renderSync(){
+ const cmp=(a,b,why,bad)=>'<div class="cmpc"><div><b class="k">비교</b>'+a+' ↔ '+b+'</div><div><b class="k">왜</b>'+why+'</div><div><b class="k">틀리면</b>'+bad+'</div></div>';
+ const flow=a=>'<div class="flow">'+a.map(x=>'<span>'+x+'</span>').join('<i>→</i>')+'</div>';
+ const ROUTE=[
+  ['WAITING_PEER','false','S05 (QR 띄움 / 링크 보냄)','— (B는 아직 당사자 아님. preview 응답으로 S06)','1~2 · L 거절 뒤'],
+  ['PEER_CONFIRMED','L true · B false','<b>S05#peer</b> (내 차례)','S06#peer (기다림)','3'],
+  ['NEGOTIATING','true','latestOffer null → S07 첫 제안 · 있으면 S07c','S07b (3차부터 S08)','4~7'],
+  ['NEGOTIATING','false','S07#wait','latestOffer null → S06#wait · 있으면 S07b#wait','4~6'],
+  ['SIGNING','true','S10부터','S10b부터','7~10'],
+  ['SIGNING','false','상대 서명 기다림 (S13#wait)','상대 서명 기다림','10·11'],
+  ['CONCLUDED','false','S14','S14','12'],
+  ['ENDED','false','S09','S09','—'],
+  ['CANCELLED','false','홈 + "연결이 취소됐어요"','홈 + "연결이 취소됐어요"','만료 · L 취소'],
+  ['(체결 뒤) 보내는 중','—','S15','S15b','(범위 밖)'],
+  ['(체결 뒤) 갚는 중','—','S17 · S23 · S31b','S16 · S23 · S32','(범위 밖)'],
+  ['(체결 뒤) 완납','—','S33','S33','(범위 밖)'],
+ ];
+ const PAIR=[
+  ['1','박도윤 QR 띄움','S04 → S05','—','POST /join 응답 (v1 · WAITING_PEER · contractId 42)'],
+  ['2','이하린 QR 찍음','S05','S03b → S06','B는 GET /join/{t}/preview 응답으로 S06. 서버 표 안 바뀜'],
+  ['3','이하린 "맞아요" (B 먼저)','S05 → S05#peer','S06 → S06#peer','B는 confirm 응답(v2)으로. L은 신호 c-01 v2 → GET /contracts/42 → PEER_CONFIRMED · L · true'],
+  ['4','박도윤 "맞아요" (L 승인)','S05#peer → S07','S06#peer → S06#wait','L은 approve 응답(v3)으로, B는 신호 c-02 v3 → GET /contracts/42'],
+  ['5','박도윤 1차 제안','S07 → S07#wait','S06#wait → S07b','L은 응답(v4)으로, B는 신호 c-03 v4 → GET → TABLE'],
+  ['6','이하린 2차 역제안','S07#wait → S07c','S07b → S07b#wait','B는 응답(v5)으로, L은 신호 c-04 v5 → GET'],
+  ['7','박도윤 2차에 합의','S07c → S10','S07b#wait → S10b','SIGNING · 둘 다 myAction true (v6). 두 폰 모두 서명 진행 묶음으로'],
+  ['8~9','각자 원문 읽기 · 서명 화면','S10 → S11 → S12 → S13','S10b → S11 → S12','서버 안 바뀜. 화면만 이동 (PLAY-sync에서 "화면만 이동" 로그)'],
+  ['10','박도윤 먼저 서명 (관문 1/2)','S13 → S13#wait','S12 그대로 + 토스트','v7. B는 같은 묶음이라 화면을 안 뺏고 토스트만 (규칙 2)'],
+  ['11~12','이하린 서명 (관문 2/2) → 체결','S13#wait → S14 (푸시 눌러 열기)','S13 → S14','v8 CONCLUDED. L 앱이 꺼져 있어서 FCM 알림 → 눌러서 GET → S14'],
+ ];
+ let h='<div class="sy">';
+ h+='<div class="box"><h3>이 탭이 하는 일</h3><p class="muted">① 시나리오 탭에는 단계마다 "상대 폰이 어떻게 바뀌나" 카드가 이미 있어요. 하지만 두 폰을 맞추는 규칙 자체(라우터 표, 신호를 받았을 때 하는 일, 신호를 놓쳤을 때, 둘이 동시에 눌렀을 때)는 흩어져 있었어요. 여기서 그 규칙을 한 번에 모았어요. 기준 문서는 설계 md의 D5(신호) · D6(앱 화면 고르기) · D9(재연결)이에요.</p></div>';
+
+ h+='<div class="box"><h3>1. 기본 원리 — 두 폰은 같은 계약 줄을 보고 각자 화면을 고른다</h3>'+
+ '<p>PLAY-sync에서는 한쪽이 버튼을 누르면 상대 폰 화면이 같이 바뀌었어요. 실제 앱에서는 서버가 상대 폰 화면을 직접 바꾸지 않아요. 순서는 이래요.</p>'+
+ flow(['A가 버튼','contract가 contracts 줄 수정 (version +1)','A: 응답 본문으로 새 줄 받음','A 라우터 → A 화면'])+
+ flow(['같은 트랜잭션에 outbox 쪽지','Kafka','notification','B 폰에 신호 { type, contractId, version }','B: GET /contracts/42','B 라우터 → B 화면'])+
+ '<p>그래서 "동기화"의 정체는 두 폰이 <b>같은 contracts 줄(같은 version)</b>을 들고 있게 만드는 것이에요. 화면 번호는 서버가 몰라요. 각 앱이 응답의 status · myRole · myAction으로 정해요 (D6 규칙 5). 세 값 모두 서버가 계산해서 내려줘요.</p>'+
+ '<p class="muted">처음 나오는 값 3개의 정체:</p><table><tr><th>값</th><th>무엇 1개당 하나</th><th>누가 정하나</th><th>언제 바뀌나</th></tr>'+
+ '<tr><td>version</td><td>계약 1건당 숫자 1개 (contracts.version)</td><td>contract 서비스</td><td>contracts 줄을 고칠 때마다 +1. 화면만 넘기는 건 안 바뀜</td></tr>'+
+ '<tr><td>신호</td><td>상태 변화 1번당 받는 사람 1명에게 1개</td><td>보낸 서비스가 outbox에 적고 notification이 전달</td><td>— (내용: 신호 이름 · 계약 번호 · version만. 금액·조건은 안 담음)</td></tr>'+
+ '<tr><td>내 역할 L/B</td><td>계약 1건 × 사람 1명</td><td>서버가 계산해 응답 myRole로 줌 (lender_id = 나면 L)</td><td>안 바뀜</td></tr></table></div>';
+
+ h+='<div class="box"><h3>1-1. 동기화 = 알림 · 데이터 · 화면 3단계 — 단계마다 쓰는 게 달라요</h3><p>"상대 폰 화면이 같이 바뀐다"는 한 덩어리처럼 보이지만, 실제로는 3단계를 서로 다른 부품이 맡아요. <b>웹소켓 · FCM은 1단계만 맡아요.</b> 화면을 바꾸는 데 쓰는 값은 알림에서 오지 않고 2단계 GET에서 와요.</p><table><tr><th>단계</th><th>하는 일</th><th>쓰는 것</th><th>오가는 값</th></tr><tr><td>1. 알림</td><td>"계약 42가 바뀌었어, 지금 version 2"라고만 알림</td><td>웹소켓 + FCM (B안, 둘 다 보냄)</td><td><code>{type, contractId, version}</code>뿐. 금액 · status · 화면 번호 없음</td></tr><tr><td>2. 데이터</td><td>계약의 진짜 최신 줄을 가져옴</td><td>REST <code>GET /contracts/42</code> → contract 서비스 → contracts DB</td><td>status · myRole · myAction · 금액 · latestOffer · version</td></tr><tr><td>3. 화면</td><td>가져온 줄 + 내 역할(L/B)로 화면 고름</td><td>앱 안 라우터 (② 라우터 표)</td><td>화면 번호 (S07b 등). 서버는 모름</td></tr></table><p><b>누른 사람과 상대는 길이 달라요</b></p><table><tr><th>누구</th><th>데이터를 어디서 받나</th><th>알림이 필요한가</th></tr><tr><td>누른 사람 (A)</td><td>자기 요청의 응답 본문. 응답에 새 계약 줄이 통째로 들어 있어요</td><td>아니요. 자기에게 온 신호도 GET 한 번 더(같은 응답, version이 안 올라 화면 변화 없음)</td></tr><tr><td>상대 (B)</td><td>신호를 받고 직접 GET</td><td>예. 신호가 없으면 B는 바뀐 걸 모르고, 다음 GET(앱 켜기 · onResume · 재연결) 때까지 옛 화면이에요</td></tr></table><p><b>5단계로 따라가기 — 박도윤(L)이 첫 조건을 보냄</b></p><table><tr><th>순서</th><th>어디서</th><th>쓰는 것</th><th>값</th><th>결과</th></tr><tr><td>1</td><td>박도윤 앱 → contract</td><td>REST <code>POST /contracts/42/offers</code></td><td>원금 30만 · 2회 · version 3</td><td>—</td></tr><tr><td>2</td><td>contract</td><td>DB 트랜잭션</td><td><code>WHERE version = 3</code> 1줄 수정 + offers 1줄 + outbox 1줄</td><td>contracts v4 · NEGOTIATING · turn = 이하린</td></tr><tr><td>3</td><td>contract → 박도윤 앱</td><td>응답 본문</td><td>v4 GET 모양 응답 (myAction false)</td><td>박도윤 앱 상태 교체 → 라우터 → 상대 차례 기다림 화면 <b>(박도윤 화면 끝)</b></td></tr><tr><td>4</td><td>contract → Kafka → notification</td><td>outbox 내보내기 · Kafka</td><td>쪽지 c-03</td><td>notification이 이하린 토큰 · 구독을 찾음</td></tr><tr><td>5</td><td>notification → 이하린 폰</td><td>① 웹소켓 · ② FCM (1단계 알림)</td><td><code>{OFFER_SENT, 42, v4}</code> 두 번</td><td>웹소켓으로 처리 (FCM은 무시)</td></tr><tr><td>6</td><td>이하린 신호 수신기 → 화면</td><td>onSignal → 앱 안 알림</td><td>계약 42 바뀜</td><td>보는 화면이라 GET</td></tr><tr><td>7</td><td>이하린 앱 → contract</td><td>REST <code>GET /contracts/42</code> (2단계 데이터)</td><td>v4 · NEGOTIATING · myRole B · myAction true · 제안 30만 2회</td><td>앱 상태 교체</td></tr><tr><td>8</td><td>이하린 라우터</td><td>앱 안 계산 (3단계 화면)</td><td>TABLE[NEGOTIATING][B][true]</td><td>S07b "조건이 왔어요" <b>(이하린 화면 끝)</b></td></tr><tr><td>9</td><td>이하린 신호 수신기</td><td>② FCM 늦게 도착</td><td>웹소켓 연결 중 → 무시</td><td>GET 없음 · 변화 없음. OS 알림창 안 뜸</td></tr></table>'+
+ cmp('신호에 데이터를 다 실어서 바로 화면을 바꿈','신호는 알림만, 데이터는 GET','신호는 늦게 오거나, 순서가 바뀌거나, 빠질 수 있어요. GET은 언제 해도 contracts DB의 지금 값을 줘요. 그리고 FCM은 4KB 제한이 있고 Google 서버를 거쳐서 금액 같은 값을 싣지 않아요.','신호 값을 믿고 그리면, 늦게 온 옛 신호가 화면을 되돌리거나 놓친 신호 때문에 화면이 틀린 채로 남아요. 진짜 값을 두 곳(DB · 신호)에 두면 둘이 어긋날 때 어느 쪽이 맞는지 정할 수 없어요.')+
+ cmp('1단계 통로 (웹소켓 / FCM)','2 · 3단계 (GET · 라우터)','통로를 바꿔도 앱이 받는 건 같은 <code>{type, contractId, version}</code>예요. 그래서 2 · 3단계 코드는 그대로예요.','통로마다 따로 화면 바꾸는 코드를 만들면, 웹소켓으로 받았을 때와 FCM으로 받았을 때 화면이 달라질 수 있어요. → 신호 수신기는 "바뀜" 알림만 하고, 화면은 늘 라우터 하나가 정해요.')+
+ '<p class="muted">정리: 웹소켓이냐 FCM이냐는 "상대에게 바뀌었다고 언제 알려주나"(빠르기 · 앱 꺼짐 대응)의 문제예요. "무엇으로 화면을 바꾸나"는 늘 GET + 라우터예요. 아래 3번이 2 · 3단계, 4번이 1단계 자세한 내용이에요.</p></div>';
+
+ h+='<div class="box"><h3>1-2. 단계가 넘어가는 모양 4가지 (PLAY-sync 기준)</h3>'+
+ '<p>각자 자기 역할(L/B) 화면을 봐요. 단계마다 넘어가는 방식과 서버가 막는 방법이 달라요.</p>'+
+ '<table><tr><th>모양</th><th>규칙</th><th>어디서</th><th>서버 검사</th><th>① 단계</th></tr>'+
+ '<tr><td><b>차례</b></td><td>한 번에 한 사람만 눌러요. 누르면 차례가 상대에게 넘어가요</td><td>협상 S07 · S07b · S07c · S08 (합의 · 끝내기 포함)</td><td>내 차례 + <b>version 대조</b> (<code>WHERE version = ?</code>, 다르면 409)</td><td>5~7</td></tr>'+
+ '<tr><td><b>관문</b></td><td>각자 진행해요. 먼저 끝낸 사람은 기다림 화면, 둘째가 끝내는 순간 둘 다 다음 화면. 순서 상관없음</td><td>서명 S10 ~ S13 → S14 (S10~S12는 서버 안 바꾸고 각자 화면만)</td><td><b>version 대조 안 함</b>. 계약 줄 FOR UPDATE · status = SIGNING · docHash = H1 · signatures UNIQUE</td><td>8~11</td></tr>'+
+ '<tr><td><b>요청 → 응답</b></td><td>한쪽이 요청하고 다른 쪽이 그 요청에 답해요. 순서 고정</td><td>QR · 링크 연결 (B 맞아요 → L 맞아요) · 따로 보낸 돈 (B 알림 → L 확인) · 변경 (제안 → 수락/거절/역제안)</td><td>version 대조 안 함. status가 기대값일 때만 수정 (예: <code>WHERE status = \'PEER_CONFIRMED\' AND join_expires_at &gt; now()</code>) · 답하는 사람 맞나. 0줄이면 409</td><td>3~4</td></tr>'+
+ '<tr><td><b>혼자</b></td><td>한 사람만 하고 상대는 신호 · 알림만 받아요</td><td>송금 S15 · 앱 갚기 S29 · 상환 요청 S31b</td><td>version 대조 안 함. 상태 조건 + 돈 버튼 멱등키</td><td>12 뒤</td></tr></table>'+
+ '<p class="muted">version 대조는 "내가 본 내용이 그 사이 바뀌면 막아야 하는" 차례 단계에만 써요. 계약 version은 송금 · 갚기 · 알림으로도 올라서, 다른 단계에 쓰면 잘못 없는 409가 나요.</p>'+
+ '<p><b>관문(서명)을 서버에서 만드는 법</b></p>'+
+ flow(['계약 줄 FOR UPDATE로 잠금','내 signatures 1줄 추가','서명 줄 수 1 → SIGNING 유지 / 2 → CONCLUDED','version +1'])+
+ '<table><tr><th>모양</th><th>"끝냄" 기록</th><th>둘째 요청이 하는 일</th></tr>'+
+ '<tr><td>관문 · 서명</td><td>signatures 표에 사람마다 1줄</td><td>status SIGNING → CONCLUDED</td></tr>'+
+ '<tr><td>요청 → 응답 · QR</td><td>contracts.status: B 확인 = WAITING_PEER → PEER_CONFIRMED (borrower_id 채움)</td><td>L 승인이 status를 NEGOTIATING으로 (새 줄 안 만듦, v3)</td></tr></table>'+
+ '<p><b>두 폰이 넘어가는 길</b></p>'+
+ flow(['늦게 끝낸 사람','둘째 요청의 응답','라우터 → 다음 화면'])+
+ flow(['먼저 끝낸 사람 (기다림 화면)','outbox 쪽지 → 신호','GET','라우터 → 다음 화면'])+
+ cmp('내 "끝냄" 기록 (서버 표)','상대 "끝냄" 기록 (서버 표)',
+   '서버 needsAction이 이 둘로 myAction을 계산해요. 나 끝 = false(기다림), 나 아직 = true(내 차례 화면), 둘 다 끝 = status가 다음 단계(CONCLUDED).',
+   '앱이 "내가 눌렀으니 넘어가자"고 혼자 판단하면 상대가 아직인데 한 폰만 넘어가요. → 둘 다 찼는지는 서버가 보고, 앱은 status · myAction만 받아요.')+
+ '<p class="muted">같은 순간 두 사람이 서명해도 줄 잠금 때문에 한 명씩 처리돼요. 409 없이 둘 다 성공하고, 나중에 처리된 쪽이 체결을 만들어요.</p></div>';
+const SIG=[["CONNECT_PEER_CONFIRMED", "연결", "L", "2", "L → S05#peer"], ["CONNECT_REJECTED", "연결", "거절된 B", "3", "B → 홈 + 토스트 (줄은 WAITING_PEER로)"], ["CONNECT_CONFIRMED", "연결", "B", "3", "B → S06#wait"], ["OFFER_SENT", "협상", "상대", "4 · 5 …", "받는 쪽 S07b · S07c · S08"], ["AGREED", "협상", "상대", "6", "L S10 · B S10b"], ["ENDED", "협상", "상대", "version", "S09"], ["SIGNED", "서명", "상대", "7", "먼저 서명한 상대 → 토스트"], ["CONCLUDED", "서명", "먼저 서명한 사람", "8", "S14"], ["DISBURSE_STARTED · DISBURSED · DISBURSE_FAILED", "송금", "상대", "version", "S15 / S15b"], ["PAID · OUTSIDE_CLAIMED · DEPOSIT_APPLIED · REMIND_SENT", "갚기", "상대", "version*", "S17b · S28 · S16b · S32"], ["DUE_ALERT · OVERDUE", "알림 (자동)", "당사자", "version*", "S16 · S21 · S29 / S31b · S32"], ["FULLY_PAID", "완납", "둘 다", "version", "S33"], ["CHANGE_PROPOSED · CHANGE_ACCEPTED · CHANGE_REJECTED", "변경", "상대", "version", "S23 · S27 · S26"]];
+ h+='<div class="box"><h3>1-3. 신호 형태와 type 목록 (D5) — 앱에 들어올 수 있는 값은 이것뿐</h3>'+
+'<p>신호 본문은 웹소켓 · FCM 둘 다 <b>똑같은</b> 모양이에요. FCM의 기기 토큰은 받는 주소라 본문에 안 들어가요.</p>'+
+'<table><tr><th>필드</th><th>값</th><th>앱이 쓰는 곳</th></tr>'+
+'<tr><td><code>type</code></td><td>아래 표의 enum</td><td>(서버가) 알림 문구 · 다른 화면일 때 토스트 문구만. 화면은 안 정함</td></tr>'+
+'<tr><td><code>contractId</code></td><td>계약 번호. QR 단계도 같아요 (POST /join 때 contracts 줄이 생겨서)</td><td>이 id를 보는 화면이면 <code>GET /contracts/{contractId}</code></td></tr>'+
+'<tr><td><code>version</code></td><td>그 줄의 version (<b>항상</b> 있음)</td><td>로그용. 화면 고르기와 무관. 정확성은 POST version 대조(409)</td></tr></table>'+
+'<p class="muted">예: <code>{type:"CONNECT_PEER_CONFIRMED", contractId:"42", version:"2"}</code> · <code>{type:"OFFER_SENT", contractId:"42", version:"4"}</code>. FCM 데이터 값은 전부 문자열이라 웹소켓도 문자열로 맞춰요. data 칸엔 이름 · 금액을 안 실어요 (어차피 GET으로 읽음). 알림창 문구(B-2, 이름 포함)는 FCM notification 칸에 따로 실어요.</p>'+
+'<p><b>kind 칸이 없어진 이유</b>: QR 단계도 contracts 한 줄이라 GET 주소가 <code>/contracts/{id}</code> 하나예요. 마지막 칸은 보통 그렇게 나오는 TABLE 결과예요.</p>'+
+'<table><tr><th>type</th><th>묶음</th><th>받는 사람</th><th>version</th><th>보통 가는 화면 (TABLE 결과)</th></tr>'+
+SIG.map(r=>'<tr><td><code>'+r[0]+'</code></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td></tr>').join('')+'</table>'+
+'<p class="muted">QR 만료는 신호를 안 보내요 (스케줄러 없음). 보던 화면이 다음 GET(기다림 화면 3초 load · onResume)에서 CANCELLED를 받아 홈으로 가요. * 갚기 · 알림 신호의 version 값은 payment 설계 때 확정 (이 문서 범위 밖).</p></div>';
+ h+='<div class="box"><h3>2. 라우터 표 — status · myRole · myAction → 화면 (D6)</h3>'+
+ '<p>앱 라우터는 GET /contracts/{id} 응답의 <b>status · myRole · myAction</b> 세 값만 봐요. 셋 다 서버가 정해서 내려줘요. 코드로는 <code>TABLE[status][myRole][myAction]</code> 한 줄이에요. 두 폰이 같은 줄을 받아도 myRole · myAction이 달라서 다른 화면이 나와요.</p>'+
+ '<table><tr><th>status</th><th>myAction</th><th>L (빌려주는 사람)</th><th>B (빌리는 사람)</th><th>① 시나리오 단계</th></tr>'+
+ ROUTE.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td></tr>').join('')+'</table>'+
+ '<p class="muted">myAction은 서버 함수 <code>needsAction(contract, userId)</code> 하나가 계산해요: PEER_CONFIRMED = L, NEGOTIATING = turn_user_id, SIGNING = signatures에 내 줄이 없는 사람. 같은 칸 안에서 화면이 둘로 갈리는 곳은 NEGOTIATING의 latestOffer null 여부 하나뿐이에요. 체결 뒤 줄은 D6 그대로이고 시나리오는 체결까지만 그려요.</p>'+
+ '<p><b>B가 QR을 찍은 직후 2번만 토큰 주소를 써요</b></p>'+
+ '<table><tr><th>호출</th><th>왜 토큰 주소인가</th><th>응답 → 화면</th></tr>'+
+ '<tr><td><code>GET /join/{t}/preview</code></td><td>B는 아직 당사자가 아니라(borrower_id 빔) /contracts/42를 못 읽어요</td><td>L 이름 · 만료 시각 → S06. 만료면 409 → 홈 + "연결이 취소됐어요"</td></tr>'+
+ '<tr><td><code>POST /join/{t}/confirm</code></td><td>borrower_id를 채우는 호출 자체</td><td>GET 모양 (contractId 42 · PEER_CONFIRMED · myAction false) → S06#peer. 이후는 /contracts/42만</td></tr></table>'+
+ '<p><b>화면 묶음</b>: S10 → S11 → S12 → S13은 한 묶음이에요. 라우터는 "지금 화면이 이미 그 묶음 안이면" 화면을 바꾸지 않고 토스트만 띄워요. 원문을 읽는 중에 상대가 서명했다고 화면을 뺏으면 안 되기 때문이에요 (D6 규칙 2).</p></div>';
+
+ h+='<div class="box"><h3>3. 신호가 왔을 때 앱이 하는 일 (신호 수신기 → 화면 load → 라우터)</h3>'+
+ flow(['신호 수신기: onSignal','events.emit(contractId)','보는 화면이면 load() → GET','version ≥ 지금 값이면 앱 상태 교체','라우터: 묶음 비교','화면 이동 또는 토스트'])+
+ cmp('먼저 보낸 GET의 응답 (늦게 도착)','나중에 보낸 GET의 응답 (먼저 도착)',
+   'GET 두 개가 겹치면 응답 순서가 바뀔 수 있어요. 옛 응답(v7 SIGNING)이 새 응답(v8 CONCLUDED)을 덮으면 화면이 되돌아가요.',
+   '→ 응답 version이 지금 앱 상태 값 이상일 때만 바꿔요 (<code>d.version >= old.version</code>). 한 줄이에요.')+
+ cmp('GET 응답 (contract 서버, 지금 DB 값)','앱 상태 (앱 메모리)',
+   '신호가 v5인데 GET 했더니 이미 v6일 수 있어요(그 사이 또 바뀜). 신호가 아니라 GET으로 받은 줄이 정답이에요 (D6 규칙 4).',
+   '신호를 믿고 화면을 고르면 중간 변화를 놓쳐요. → 항상 GET 응답으로 앱 상태를 바꾸고 라우터를 돌려요.')+
+ cmp('라우터가 고른 화면 묶음 (계산 결과)','지금 띄운 화면의 묶음 (앱 화면 상태)',
+   '같은 묶음이면 사용자가 하던 일(읽기 · 입력)을 끊지 않으려고요.',
+   '같은 묶음인데 화면을 갈아끼우면 쓰던 역제안 입력이 날아가요. → 토스트만 띄우고, 누르면 이동해요.')+
+ '<p class="muted">신호 version은 앱 로직에서 안 봐요(로그용). 늦게 온 옛 신호도 GET 한 번 더일 뿐이고, GET은 항상 지금 DB 값을 줘서 화면이 되돌아가지 않아요. 설계 md D6도 "신호 → 보는 화면이면 GET"으로 맞췄어요(+1이면 GET 생략 규칙 없앰).</p></div>';
+
+ h+='<div class="box"><h3>3-1. RN 구현 — 라이브러리 없이</h3>'+
+'<p>서버 데이터 캐시 라이브러리(TanStack Query 등)는 안 써요. 웹소켓과 FCM 둘 다 onSignal 하나로 모이고, onSignal은 앱 안에 "계약 id 바뀜"만 알려요(events). 그 계약을 보는 화면이 직접 GET하고, TABLE로 화면을 골라요. 웹소켓은 개인 길 하나(/user/queue/notify)만 구독하고, 앱이 앞에 있을 때만 붙어 있어요.</p>'+
+'<pre class="code">// 1) 신호 → 앱 안 알림만 (events = 앱 안 이벤트 버스). FCM data 값은 전부 문자열이라 id를 문자열로 맞춤\nconst onSignal = s => events.emit("changed", String(s.contractId));\n\n// 2) 웹소켓: 개인 길 1개(/user/queue/notify). 앱이 앞에 있을 때만 붙어 있음\nconst stomp = new Client({\n  brokerURL: WS_URL,\n  beforeConnect: async () => {                          // 연결 · 재연결 직전마다 새 JWT\n    stomp.connectHeaders = { Authorization: `Bearer ${await auth.freshToken()}` };\n  },\n  reconnectDelay: 3000,                                 // 끊기면 3초 뒤 다시 붙음\n});\nstomp.onConnect = () => {\n  stomp.subscribe("/user/queue/notify", m => onSignal(JSON.parse(m.body)));\n  events.emit("reload");                                // 끊긴 사이 놓친 것 → 열린 화면이 다시 GET\n};\nstomp.activate();\nAppState.addEventListener("change", st => {\n  if (st === "active") { events.emit("reload"); stomp.activate(); }  // 웹소켓이 안 붙어도 화면은 GET\n  else if (st === "background") stomp.deactivate();                  // inactive(Face ID · 알림센터)는 안 끊음\n});\n\n// 3) FCM: 앞에 있을 땐 웹소켓 끊겼을 때만 처리. 뒤 · 꺼짐이면 OS가 알림창을 띄움 (코드 없음)\nmessaging().onMessage(m => { if (!stomp.connected) onSignal(m.data); });\n\n// 4) 알림창을 눌러서 열림 → 그 화면으로 (NavigationContainer onReady 뒤에 등록)\nconst openFrom = m => {\n  if (!m) return;\n  nav.navigate("Contract", { id: m.data.contractId });\n};\nmessaging().getInitialNotification().then(openFrom);   // 앱이 꺼져 있다가 켜짐\nmessaging().onNotificationOpenedApp(openFrom);         // 뒤에 있다가 앞으로 옴\n\n// 5) 화면: 열릴 때 GET, 같은 계약 id 알림이나 reload가 오면 다시 GET\nfunction useContract(id) {\n  const [data, setData] = useState(null);\n  const load = () => api.get(`/contracts/${id}`).then(d =>\n    setData(old => (!old || d.version >= old.version ? d : old)));   // 옛 응답이 새 값을 덮지 않게\n  useEffect(() => {\n    load();\n    const offSig = events.on("changed", i => { if (i === String(id)) load(); });\n    const offRe  = events.on("reload", load);\n    return () => { offSig(); offRe(); };\n  }, [id]);\n  return { data, load };\n}\n// 화면 고르기: 서버가 준 세 값만 봄\nconst screenOf = d => TABLE[d.status][d.myRole][String(d.myAction)];\n// 쓰는 곳: Contract(id) → const { data } = useContract(id); → screenOf(data)\n//         B의 처음 2번(preview · confirm)만 토큰 주소. confirm 응답의 contractId로 Contract(42)\n\n// 6) 버튼(POST) 공통: 끝나면 load(), 409면 토스트 후 load()\nasync function post(url, body, load) {\n  try { await api.post(url, body); }\n  catch (e) { if (e.status === 409) toast("상대가 내용을 바꿨어요. 다시 확인해 주세요"); else throw e; }\n  finally { load(); }\n}</pre>'+
+'<table><tr><th>직접 넣는 것</th><th>막는 문제</th></tr>'+
+'<tr><td>그 계약 id를 듣는 화면만 load()</td><td>안 보는 데이터까지 GET</td></tr>'+
+'<tr><td><code>d.version >= old.version</code>일 때만 바꿈</td><td>GET 두 개가 거꾸로 도착해서 옛 값(SIGNING v7)이 새 값(CONCLUDED v8)을 덮음</td></tr>'+
+'<tr><td>라우터 · 토스트는 version이 올라갔을 때만</td><td>같은 응답을 또 받아서 토스트가 두 번 뜸</td></tr>'+
+'<tr><td>웹소켓 연결 중이면 포그라운드 FCM 무시</td><td>같은 신호 두 번 처리</td></tr>'+
+'<tr><td>웹소켓 끊겼을 때는 FCM으로 처리 + 다시 붙으면 reload</td><td>재연결 중에 온 신호를 놓침</td></tr>'+
+'<tr><td>뒤로 가면(<code>background</code>) 웹소켓 끊음</td><td>뒤에 있는데 웹소켓은 살아 있어서 신호만 받고 토스트 · 알림창이 다 빠짐</td></tr>'+
+'<tr><td>끊는 건 <code>background</code>만. <code>inactive</code>는 그대로</td><td>Face ID 창 · 알림센터를 내릴 때마다 웹소켓이 끊김 (iOS)</td></tr>'+
+'<tr><td><code>active</code>가 되면 바로 reload, 웹소켓은 그다음</td><td>돌아왔는데 웹소켓이 안 붙으면 옛 화면에 멈춤</td></tr>'+
+'<tr><td><code>beforeConnect</code>에서 매번 새 JWT</td><td>만료된 토큰으로 재연결해서 계속 거절당함</td></tr>'+
+'<tr><td>id를 <code>String()</code>으로 맞춰 비교</td><td>FCM data는 "42"(문자열), 화면 id는 42라서 신호가 와도 GET을 안 함</td></tr>'+
+'<tr><td>알림 누름 → <code>openFrom</code> → 그 화면으로 이동</td><td>알림을 눌러도 홈만 뜸</td></tr>'+
+'<tr><td>기다림 화면(S05#peer · S06#peer · S13#wait)만 3초마다 load() (선택)</td><td>신호가 아예 안 옴</td></tr>'+
+'<tr><td>같은 신호 걸러내기 · 신호 version 비교</td><td>안 함. 와도 GET 한 번 더 (같은 응답)</td></tr>'+
+'<tr><td>동시 수정 · 옛 화면 보고 누름 막기</td><td>서버 (POST 검사 → 409)</td></tr></table>'+
+'<p><b>신호 1개가 오면</b></p>'+
+'<table><tr><th>#</th><th>하는 일</th><th>QR 예 (3단계, 박도윤)</th><th>계약 예 (5단계, 이하린)</th></tr>'+
+'<tr><td>1</td><td>onSignal → 앱 안 알림 (contractId)</td><td>42 (QR 단계도 계약 번호)</td><td>42</td></tr>'+
+'<tr><td>2</td><td>그 계약을 보는 화면이면 load() → GET</td><td>GET /contracts/42</td><td>GET /contracts/42</td></tr>'+
+'<tr><td>3</td><td>version ≥ 지금 값이면 앱 상태 교체 → 화면 다시 그림</td><td>v2 · PEER_CONFIRMED · myAction true</td><td>v4 · NEGOTIATING · myAction true</td></tr>'+
+'<tr><td>4</td><td>TABLE → 화면 (2번 표). 같은 묶음이면 토스트만</td><td>S05#peer</td><td>S07b</td></tr>'+
+'<tr><td>—</td><td>앱이 앞에 있어서 ② FCM도 onMessage로 옴</td><td>웹소켓 연결 중 → 무시</td><td>웹소켓 연결 중 → 무시</td></tr>'+
+'<tr><td>—</td><td>앱이 뒤에 있음</td><td>웹소켓 끊김 → ② FCM이 OS 알림창. 누르면 openFrom → Contract(42)</td><td>웹소켓 끊김 → ② FCM이 OS 알림창. 누르면 openFrom → Contract(42)</td></tr></table>'+
+'<p class="muted">정확성은 앱이 아니라 서버가 지켜요. 협상(차례) POST는 version을 같이 보내고 다르면 409, 서명(관문)은 줄 잠금 · H1 · 서명 UNIQUE, 요청 → 응답은 요청 줄 상태, 송금 · 갚기는 상태 + 멱등키로 막아요 (1-2 표). 앱이 백그라운드 · 꺼짐이면 OS가 FCM 알림창을 띄우고, 누르면 GET → 라우터예요 (5번 표).</p></div>';
+ h+='<div class="box"><h3>4. 신호가 폰까지 가는 길 — 항상 두 길로 보냄 (D5-B, B안)</h3>'+
+ '<p>notification은 신호 1개를 <b>웹소켓과 FCM 둘 다</b>로 보내요. 받는 사람 앱이 켜졌는지 서버가 따지지 않아요. 앱 쪽은 역할을 나눠요. 켜져 있을 때 화면 갱신은 ① 웹소켓, 꺼져 있을 때 알림창은 ② FCM이 맡아요. 앞에 있을 때 들어온 FCM은 웹소켓이 붙어 있으면 무시해요.</p>'+
+ '<table><tr><th>길</th><th>주소</th><th>언제 도착하나</th></tr>'+
+ '<tr><td>① 웹소켓 (개인 길)</td><td><code>/user/queue/notify</code></td><td>앱이 앞에 떠 있을 때만. 가장 빨라요(수십 ms). 서버는 받는 사람마다 <code>convertAndSendToUser(userId, "/queue/notify", 신호)</code>로 보내요. 연결 단계 · 계약 단계 신호가 다 이 길이에요</td></tr>'+
+ '<tr><td>② FCM</td><td>device_tokens의 토큰 줄마다</td><td>항상. 웹소켓보다 늦어요(보통 수백 ms~수 초)</td></tr></table>'+
+ '<table><tr><th>받는 사람 앱 상태</th><th>먼저 오는 것</th><th>늦게 오는 것</th><th>사용자가 보는 것</th></tr>'+
+ '<tr><td>앞에 떠 있음 (그 화면)</td><td>① 웹소켓 → 보는 화면이라 GET → 라우터</td><td>② FCM onMessage → 웹소켓 연결 중이라 무시. OS 알림창 안 뜸</td><td>화면 이동 또는 토스트 1번</td></tr>'+
+ '<tr><td>앞에 떠 있음 (다른 화면)</td><td>① 웹소켓 → 보는 화면 아님 → GET 없음. type으로 짧은 토스트 (예: "새 조건이 왔어요")</td><td>② FCM onMessage → 웹소켓 연결 중이라 무시</td><td>토스트 1번</td></tr>'+
+ '<tr><td>앞에 떠 있음 · 웹소켓 끊김 (재연결 중)</td><td>② FCM onMessage → onSignal → 보는 화면이면 GET → 라우터</td><td>웹소켓 다시 붙음 → load() 한 번 더 (같은 응답)</td><td>화면 이동 또는 토스트 1번</td></tr>'+
+ '<tr><td>백그라운드 · 꺼짐</td><td>② FCM → OS가 알림창 표시</td><td>(뒤로 갈 때 앱이 웹소켓을 끊어서 안 옴)</td><td>알림창 → 누르면 openFrom → 그 화면으로 이동 → GET → 라우터</td></tr></table>'+
+ cmp('서버가 길을 고름 (A안: 접속 중이면 웹소켓, 아니면 FCM)','항상 둘 다 보냄 (B안, 채택)','A안은 "지금 붙어 있나"를 서버가 기억해야 하고, 연결이 막 끊기는 순간에는 웹소켓으로 보냈는데 실제로는 못 받아서 신호가 빠져요. B안은 FCM이 늘 같이 가서 빠지지 않아요.','앱은 웹소켓이 붙어 있으면 FCM을 무시해서 같은 신호를 두 번 처리하지 않아요 (⑤ 탭 케이스 ②). FCM이 notification+data라 앱이 앞에 있을 땐 OS가 알림창을 안 띄워서 숨기는 코드도 필요 없어요.')+
+ '<p><b>A안(서버가 접속 여부로 길을 고름)을 쓰면 생기는 문제 4가지</b></p>'+
+ '<table><tr><th>문제</th><th>무슨 일이 생기나</th><th>A안에서 막으려면</th><th>B안에서는</th></tr>'+
+ '<tr><td>1. 넘어가는 순간 신호가 빠짐</td><td>이하린이 홈 버튼을 누르면 앱은 멈추지만 웹소켓은 바로 안 끊겨요. 서버는 하트비트가 몇 번 빠져야(10~30초) 끊긴 걸 알아요. 그 사이 신호는 웹소켓으로만 가고, 멈춘 앱은 처리 못 하고, FCM은 안 갔으니 알림창도 안 떠요. 이하린은 자기 차례인 걸 몰라요</td><td>아래 2번 ack + 재전송</td><td>FCM이 늘 같이 가서 알림창이 떠요</td></tr>'+
+ '<tr><td>2. 보냈다 ≠ 받았다</td><td>STOMP <code>convertAndSend</code>는 보내고 끝이에요. 앱이 받았는지 응답이 없어요</td><td>앱이 ack를 보내고, 서버는 3초 안에 ack가 없으면 FCM으로 다시 보냄. 대기 · 재전송 코드를 새로 만들어야 해요</td><td>필요 없음</td></tr>'+
+ '<tr><td>3. 서버가 접속 상태를 알아야 함</td><td>서버가 여러 대면 이하린 웹소켓이 붙은 서버와 신호를 보내는 서버가 달라요</td><td>사용자별 접속 서버를 Redis에 적고 끊기면 지움. 1번처럼 끊김을 늦게 알아서 자주 어긋나요</td><td>서버는 접속 여부를 안 봐요</td></tr>'+
+ '<tr><td>4. 기기가 여러 대</td><td>폰은 켜져 있고 태블릿은 꺼져 있을 수 있어요</td><td>사용자 단위가 아니라 기기 단위로 상태 관리</td><td>기기마다 둘 다 받고, 각 기기가 자기 웹소켓 연결 여부로 하나만 처리해요</td></tr></table>'+
+ '<p class="muted">정리: "앱이 떠 있으면 웹소켓, 꺼져 있으면 FCM"이라는 결과는 A안 · B안이 같아요. 다른 건 <b>누가 고르나</b>예요. A안은 서버가 추측해서 고르고, B안은 둘 다 받은 앱이 웹소켓 연결 여부를 보고 하나만 처리해요. 앱은 자기가 켜져 있는지 확실히 알기 때문에 B안이 틀리지 않아요. (2026-11-28 B안 확정)</p>'+
+ cmp('앱이 앞에 있음: messaging().onMessage','백그라운드 · 꺼짐: OS 알림창','앞에 있으면 OS가 알림창을 안 띄우고 onMessage로 넘겨요. 웹소켓이 붙어 있으면 무시하고, 끊겨 있을 때만 onSignal을 불러요.','RN Firebase가 Android · iOS를 같은 onMessage로 묶어 줘서 iOS willPresent 코드를 따로 안 써요.')+
+ '<p class="muted">① 시나리오 탭의 신호 카드도 이 규칙으로 그렸어요(마지막 칸에 ①·② 두 메시지). 웹소켓 구독은 로그인 뒤 개인 길 하나뿐이라 화면마다 구독 · 해제할 일이 없어요. notification을 여러 대 띄우면 받는 사람 웹소켓이 다른 서버에 붙어 있을 수 있어서 Redis pub/sub(또는 브로커 릴레이)이 필요해요. 지금은 1대라 보류예요(시간 남으면).</p></div>';
+
+ h+='<div class="box"><h3>5. 신호를 놓쳤을 때 — 다시 맞추는 때</h3>'+
+ '<p>신호는 "다시 읽어"라는 알림일 뿐이라 놓쳐도 데이터가 망가지지 않아요. 다음 GET에서 맞춰져요. 그래서 앱은 아래 때마다 무조건 GET을 해요.</p>'+
+ '<table><tr><th>언제</th><th>앱이 하는 일</th><th>예</th></tr>'+
+ '<tr><td>앱을 켰을 때</td><td>홈(L S03 · B S03b) + GET /me/contracts</td><td>밤새 꺼 둔 폰</td></tr>'+
+ '<tr><td>앱이 다시 앞으로 나왔을 때 (onResume)</td><td>보고 있던 계약 GET /contracts/{id} → 라우터</td><td>카톡 하다가 돌아옴</td></tr>'+
+ '<tr><td>웹소켓이 끊겼다 붙었을 때</td><td>1 · 2 · 4 · 8 … 최대 30초 간격으로 다시 붙고, 붙으면 GET</td><td>지하철 터널</td></tr>'+
+ '<tr><td>푸시를 눌렀을 때</td><td>GET /contracts/{id} → 라우터</td><td>11단계 박도윤</td></tr>'+
+ '<tr><td>버튼 응답이 안 옴</td><td>GET 먼저 해서 이미 반영됐는지 확인 (돈 버튼은 같은 멱등키로 재전송)</td><td>10단계 "응답 전에 앱이 꺼짐"</td></tr></table></div>';
+
+ h+='<div class="box"><h3>6. 둘이 거의 동시에 눌렀을 때</h3>'+
+ '<p>차례가 있는 POST(제안 · 역제안 · 합의 · 끝내기)는 "내가 보던 version"을 같이 보내요. contract는 <code>UPDATE contracts … WHERE id = 42 AND version = ?</code>로 고쳐요(낙관적 잠금). 먼저 온 요청만 1줄을 고치고, 늦은 요청은 0줄이라 409가 돼요.</p>'+
+ cmp('요청 본문의 version (내 앱 상태 값)','contracts.version (contract DB 값)',
+   '내가 본 화면이 최신일 때만 바꾸게 하려고요. 상대가 그 사이 바꿨다면 내 판단의 근거가 달라진 거예요.',
+   '0줄 → 409 → 토스트 "상대가 내용을 바꿨어요" → load() → GET → 라우터가 실제 상태 화면으로 보내요.')+
+ '<table><tr><th>경우</th><th>결과</th></tr>'+
+ '<tr><td>NEGOTIATING, 상대 차례인데 내가 제안</td><td>차례 검사에서 409 "상대 차례예요". 보통은 버튼 자체가 없음</td></tr>'+
+ '<tr><td>같은 QR을 두 사람이 찍고 확인</td><td><code>UPDATE contracts SET status = \'PEER_CONFIRMED\', borrower_id = 나 … WHERE join_token = ? AND status = \'WAITING_PEER\' AND join_expires_at &gt; now()</code>에서 한 명만 1줄, 다른 한 명은 0줄 → 409</td></tr>'+
+ '<tr><td>두 사람이 같은 순간 서명</td><td>서명은 version을 안 보내요. 계약 줄 FOR UPDATE로 한 명씩 처리 → 409 없이 둘 다 성공, 늦게 처리된 쪽이 CONCLUDED (v8) (① 10단계 예외)</td></tr>'+
+ '<tr><td>같은 버튼 두 번 연타</td><td>앱이 요청 중엔 버튼을 잠금. 그래도 가면 두 번째는 옛 version이라 409 (서명은 signatures UNIQUE로 막음)</td></tr></table></div>';
+
+ h+='<div class="box"><h3>7. PLAY-sync 장면 ↔ 이 문서 단계</h3>'+
+ '<p class="muted">PLAY-sync의 규칙(누가 · 어느 화면에서 · 무엇을 누르면 → 양쪽 화면)은 시연용이에요. 실제 앱에서는 그 "양쪽 화면" 부분을 라우터가 계약 줄로 계산해요.</p>'+
+ '<table class="diff"><tr><th>단계</th><th>장면</th><th>L 화면</th><th>B 화면</th><th>실제로 화면을 바꾸는 것</th></tr>'+
+ PAIR.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td></tr>').join('')+'</table></div>';
+
+ h+='<div class="box"><h3>8. 설계 md D6과 다른 곳 (정할 것)</h3><table class="diff"><tr><th>항목</th><th>D6 표</th><th>PLAY-sync · 이 문서</th></tr>'+
+ '<tr><td>NEGOTIATING · myAction false</td><td>기다림 (홈)</td><td>보낸 화면에 머무는 기다림 (S07#wait 등)</td></tr>'+
+ '<tr><td>NEGOTIATING · B · latestOffer null</td><td>기다림 (홈)</td><td>S06#wait</td></tr>'+
+ '<tr><td>신호가 왔을 때</td><td>(정리됨) D6도 보는 화면이면 GET</td><td>보는 화면이면 GET</td></tr></table>'+
+ '<p class="muted">어느 쪽이든 서버 · DB는 같아요. 앱 라우터 표만 달라져요.</p></div>';
+ h+='</div>';
+ document.getElementById('v-sync').innerHTML=h;
+}
+/* ───────── ⑤ version 따라가기 ───────── */
+function renderVer(){
+ const cmp=(a,b,why,bad)=>'<div class="cmpc"><div><b class="k">비교</b>'+a+' ↔ '+b+'</div><div><b class="k">왜</b>'+why+'</div><div><b class="k">틀리면</b>'+bad+'</div></div>';
+ const flow=a=>'<div class="flow">'+a.map(x=>'<span>'+x+'</span>').join('<i>→</i>')+'</div>';
+ const J=i=>'<button class="pill" onclick="view(\'scn\');go('+i+')">① '+i+'단계 열기</button>';
+ const tb=(head,rows)=>'<table><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>';
+ /* 시간순: 단계 · 누가 무엇 · 요청에 담은 version · 서버 (검사 → 조건부 수정) · 수정 뒤 줄 · 누른 사람 앱 · 상대 앱 */
+ const TL=[
+  [J(0),'가입','—','contracts 줄 없음','—','version 없음','version 없음'],
+  [J(1),'박도윤(L) QR 띄움','—','contracts INSERT (L만, borrower_id 빔 · join_token · join_expires_at = 3분 뒤)','<b>v1</b> · WAITING_PEER','L: 응답 v1 · contractId 42 → S05','—'],
+  [J(2),'이하린(B) QR 찍음','— (GET)','preview: 만료 전 · WAITING_PEER 확인. 표 안 바뀜','v1 그대로','—','B: preview 응답 → S06'],
+  [J(3),'이하린(B) "맞아요" (B 먼저)','— (토큰으로 부름)','<code>WHERE join_token = ? AND status = \'WAITING_PEER\' AND join_expires_at &gt; now()</code> 1줄 → borrower_id 채움','<b>v2</b> · PEER_CONFIRMED','B: 응답 v2 · myAction false → S06#peer','L: 신호 c-01 v2 → GET /contracts/42 → myAction true → S05#peer'],
+  [J(4),'박도윤(L) "맞아요" (L 승인)','— (status 조건)','<code>WHERE status = \'PEER_CONFIRMED\' AND join_expires_at &gt; now()</code> 1줄 → turn = L','<b>v3</b> · NEGOTIATING · turn 1','L: 응답 v3 → myAction true · latestOffer null → S07','B: 신호 c-02 v3 → GET → myAction false · latestOffer null → S06#wait'],
+  [J(5),'L 1차 제안','3','검사 3 = DB 3 ✓ → <code>WHERE version = 3</code> 1줄 수정','<b>v4</b> · turn 2','L: 응답 v4 → myAction false → S07#wait','B: 신호 c-03 v4 → GET → myAction true → S07b'],
+  [J(6),'B 2차 역제안','4','검사 4 = 4 ✓ → <code>WHERE version = 4</code> 1줄','<b>v5</b> · turn 1','B: 응답 v5 → S07b#wait','L: 신호 c-04 v5 → GET → myAction true · latestOffer 있음 → S07c'],
+  [J(7),'L 2차에 합의','5','검사 5 = 5 ✓ → <code>WHERE version = 5</code> 1줄','<b>v6</b> · SIGNING · turn 비움','L: 응답 v6 → myAction true → S10','B: 신호 c-05 v6 → GET → myAction true → S10b'],
+  [J(8)+'~'+J(9),'각자 원문 읽기 · 서명 화면 열기','— (POST 없음)','표 안 바뀜','v6 그대로','화면만 이동 (S10 → … → S13)','화면만 이동. 신호 없음'],
+  [J(10),'L 먼저 서명 (관문 1/2)','— (서명은 안 보냄)','FOR UPDATE 잠금 · SIGNING · H1 · 내 서명 없음 ✓ → signatures 1줄 · 1명이라 SIGNING 유지 (+1)','<b>v7</b> · SIGNING','L: 응답 v7 → myAction false → S13#wait','B: 신호 c-06 v7 → GET → myAction true → 서명 진행 묶음. 이미 S12(같은 묶음)라 화면은 그대로, 토스트만'],
+  [J(11),'B 서명 (관문 2/2) → 체결','— (서명은 안 보냄)','FOR UPDATE 잠금 · SIGNING · H1 · 내 서명 없음 ✓ → signatures 1줄 · 2명이라 CONCLUDED (+1)','<b>v8</b> · CONCLUDED','B: 응답 v8 → S14','L: 앱 꺼짐 → c-07 FCM 알림 → 누름 → 앱 열림 → GET → v8 · CONCLUDED → S14'],
+ ];
+ let h='<div class="sy">';
+
+ h+='<div class="box"><h3>이 탭이 하는 일</h3><p class="muted">① 시나리오 탭은 단계마다 "그 순간" 모든 값을 보여줘요. 이 탭은 <b>version 칸 하나만</b> 0~12단계 내내 따라가요. 그리고 ① 탭에서 한 줄 예외로만 적은 꼬이는 경우 4개(연타 · 같은 신호 두 번 · 늦게 온 옛 신호 · 신호 여러 개 놓침)를 한 칸씩 풀어요.</p>'+
+ '<p class="muted">등장인물은 ① 탭과 같아요. 박도윤 = 빌려주는 사람(L, user 1), 이하린 = 빌리는 사람(B, user 2), 계약 42번.</p></div>';
+
+ h+='<div class="box"><h3>1. version의 정체 — 숫자는 하나, 복사본이 여러 곳에 있음</h3>'+
+ '<p>진짜 값은 <b>contract DB의 contracts.version 칸 하나</b>예요. 계약 1줄에 숫자 1개이고, contract 서비스만 바꿔요. 나머지는 전부 이 값을 복사해서 들고 다니는 것이에요.</p>'+
+ tb(['값','어디에 있나','누가 넣나','언제 바뀌나'],[
+  ['<b>contracts.version</b> (원본)','contract DB · 계약 1줄에 1개','contract 서비스','contracts 줄을 바꾸는 POST(QR 띄우기 · B 확인 · L 승인 · 제안 · 역제안 · 합의 · 서명)가 성공할 때 +1. 화면만 넘기는 건 안 바뀜'],
+  ['요청 본문의 version','누른 사람 앱 → gateway → contract','앱 상태에 있는 값을 넣음','제안 · 역제안 · 합의 · 끝내기 버튼 누를 때만'],
+  ['응답 본문의 version','contract → 누른 사람 앱','contract가 수정 직후 새 값을 넣음','수정 성공 때'],
+  ['신호의 version','outbox → Kafka → notification → 상대 앱','contract가 수정과 같은 트랜잭션에서 outbox에 적음','수정 성공 때'],
+  ['앱 상태의 version','각 폰 메모리 (화면 state)','화면의 load()','응답이나 GET을 받을 때만 교체. 응답 version이 지금 값보다 작으면 버림(옛 응답). 신호를 받아도 이 값은 안 바꿈'],
+ ])+
+ '<p class="muted">마지막 줄이 중요해요. 신호는 "다시 읽어"라는 알림일 뿐이고, 앱 상태는 GET 결과로만 바뀌어요.</p></div>';
+
+ h+='<div class="box"><h3>2. 누가 무엇을 보고 판단하나 — 화면을 고르는 건 status 쪽</h3>'+
+ tb(['판단','하는 곳','보는 값','안 보는 값'],[
+  ['이 수정을 받아도 되나','contract 서버','요청 version = DB version','화면 이름 (서버는 화면을 몰라요)'],
+  ['다시 읽을까','화면 (useContract)','그 계약 id를 보는 화면이 있나','version · status'],
+  ['어느 화면으로 갈까','앱 · 라우터','GET 응답의 status · myRole · myAction (셋 다 서버가 계산)','version'],
+ ])+
+ flow(['신호 도착','<b>앱 안 알림</b>: 보는 화면이면 GET','GET /contracts/42','앱 상태 교체','<b>status로 라우터</b>: 어느 화면?','이동 또는 토스트'])+
+ '<p class="muted">앱은 화면을 고를 때 version을 안 봐요(옛 응답 버리기에만 씀). 화면은 ④ 탭 2번 TABLE이 정해요.</p></div>';
+
+ h+='<div class="box"><h3>3. 시간순 — 계약 42번 version 1 → 8</h3>'+
+ '<p class="muted">버튼을 누르면 해당 단계의 ① 시나리오 화면으로 가요. 누른 사람은 응답으로, 상대는 신호 → GET으로 바뀌어요.</p>'+
+ tb(['단계','누가 무엇','요청에 담은 version','서버 (검사 → 조건부 수정)','수정 뒤 contracts 줄','누른 사람 앱','상대 앱'],TL)+
+ '<p class="muted">version은 contracts 줄을 바꾸는 POST(1 · 3 · 4 · 5 · 6 · 7 · 10 · 11단계)마다 1씩 올라서 1 → 8이 됐어요. 1은 1단계에서 QR을 띄우며 줄을 만든 시작값이에요. 앱이 요청에 version을 담는 건 5 · 6 · 7단계(차례)뿐이에요.</p></div>';
+
+ h+='<div class="box"><h3>4. 꼬이는 경우 ① — 버튼 연타 (5단계 L)</h3>'+
+ '<p>L이 "제안 보내기"를 빠르게 두 번 눌렀고, 앱의 버튼 잠금을 뚫고 요청이 두 개 나갔다고 해요.</p>'+
+ tb(['순서','어디서','값','결과'],[
+  ['1','L 앱 → contract','첫 요청 <code>POST /contracts/42/offers { version: 3, … }</code>','—'],
+  ['2','contract','검사: 요청 3 = DB 3 ✓<br><code>UPDATE contracts SET turn_user_id = 2, version = 4 WHERE id = 42 AND version = 3</code>','바뀐 줄 1 → 성공. offers 101 생김. DB v4. outbox에 OFFER_SENT v4'],
+  ['3','L 앱','첫 응답 v4 → 앱 상태 4 → S07#wait','—'],
+  ['4','L 앱 → contract','두 번째 요청 <code>{ version: 3, … }</code> (3을 넣은 건 버튼을 누른 순간 앱 상태가 아직 3이었기 때문)','—'],
+  ['5','contract','검사: 요청 3 ≠ DB 4 ✗','<b>409</b> "상대가 먼저 바꿨거나 이미 반영됐어요". offers · outbox 아무것도 안 생김'],
+  ['6','L 앱','409를 받으면 GET /contracts/42 → v4 · myAction false → TABLE → S07#wait','이미 그 화면이라 변화 없음'],
+ ])+
+ cmp('요청 version (L 앱 상태 값, 누른 순간)','contracts.version (contract DB 값, 지금)',
+   '"내가 보던 계약 상태" 위에서만 수정하게 하려고요. 두 번째 요청은 v3을 보고 누른 건데 이미 v4가 됐어요.',
+   '비교가 없으면 두 번째 요청도 성공해서 offers에 같은 제안이 2개, B에게 신호가 2개 가요.')+
+ cmp('검사(SELECT로 읽은 version)','조건부 수정(<code>WHERE version = ?</code>)',
+   '검사와 UPDATE 사이에도 다른 요청이 끼어들 수 있어요. 그래서 검사만 믿지 않고 UPDATE 자체에 조건을 걸어요. 이게 <b>낙관적 락</b>이에요.',
+   '바뀐 줄 0개 → 트랜잭션 롤백 → 409. Spring Data JPA면 엔티티에 <code>@Version</code>을 붙이면 이 WHERE와 +1을 자동으로 만들고, 0줄이면 <code>ObjectOptimisticLockingFailureException</code>이 나요. 이걸 409로 바꿔 응답해요.')+
+ '</div>';
+
+ h+='<div class="box"><h3>5. 꼬이는 경우 ② — 같은 신호가 두 번 옴 (10단계 B)</h3>'+
+ '<p>같은 SIGNED v7 신호가 B 폰에 두 번 도착한 경우예요. B안이라 웹소켓과 FCM 둘 다로 오는 건 매번 생기지만, 웹소켓이 붙어 있으면 앱이 FCM을 무시해서 처리는 한 번이에요(④ 탭 4번). 그래도 두 번 처리되는 건 웹소켓이 끊긴 동안 FCM으로 받았는데, FCM 응답이 늦어서 notification이 한 번 더 보낸 경우예요.</p>'+
+ tb(['순서','어디서','값','결과'],[
+  ['1','B 앱 · 신호 수신기','웹소켓 끊김 · FCM으로 첫 신호 SIGNED · 42 · v7','stomp.connected = false → onSignal'],
+  ['2','B 화면 (load)','앱 안 알림 계약 42 → GET','GET /contracts/42 → v7 · SIGNING · myAction true'],
+  ['3','B 라우터','서명 진행 묶음. 지금 S12(같은 묶음)','화면 그대로, 토스트 "박도윤님이 서명했어요"'],
+  ['4','B 앱 · 신호 수신기','같은 FCM 한 번 더 (재전송)','아직 끊김 → onSignal'],
+  ['5','B 화면 (load)','GET 한 번 더','같은 v7 → version이 안 올라서 라우터 · 토스트 안 돌림 → 변화 없음'],
+ ])+
+ cmp('중복 신호 (같은 v7)','GET 응답 (둘 다 v7)','앱은 신호를 거르지 않고 다시 읽기만 해요. 두 번 읽어도 지금 DB 값은 같아서 결과가 같아요.','비용은 GET 한 번 더뿐이에요. version이 안 올랐으니 라우터 · 토스트도 다시 안 돌아요.')+
+ '<p class="muted">서버 쪽 중복은 따로 걸러져요. Kafka가 같은 쪽지를 다시 주면 notification이 processed_events의 event_id로 버려요(① 탭 신호 카드 2번째). 서버는 event_id로 거르고, 앱은 거르지 않고 다시 읽어요.</p></div>';
+
+ h+='<div class="box"><h3>6. 꼬이는 경우 ③ — 늦게 온 옛 신호 (7단계 뒤 B)</h3>'+
+ '<p>FCM은 순서를 보장하지 않아요. 5단계의 OFFER_SENT v4가 어딘가에 묶여 있다가, B가 7단계 AGREED v6으로 이미 GET을 한 뒤에 도착한 경우예요.</p>'+
+ tb(['순서','어디서','값','결과'],[
+  ['1','B 앱','7단계 신호 AGREED v6 → GET → 앱 상태 6 · SIGNING','S10b'],
+  ['2','B 앱 · 신호 수신기','늦은 신호 OFFER_SENT · 42 · v4','—'],
+  ['3','B 화면 (load)','앱 안 알림 → GET','v6 · SIGNING (지금 값과 같음) → S10b 그대로'],
+ ])+
+ cmp('늦게 온 신호 v4','GET 응답 v6 (지금 DB)','GET은 항상 최신 줄을 줘서 늦게 온 신호는 해가 없어요. 응답이 앱 상태와 같으니 화면도 그대로예요.','D6의 "+1이면 신호 이름만 보고 이동" 규칙을 없애서 옛 화면(S07b)으로 되돌아갈 길이 없어요. 같은 건 화면이라 토스트도 안 떠요.')+
+ '</div>';
+
+ h+='<div class="box"><h3>7. 꼬이는 경우 ④ — 신호를 여러 개 놓침 (7~10단계 동안 B 앱 꺼짐)</h3>'+
+ '<p>B가 6단계에서 역제안을 보낸 뒤 앱을 껐고, 알림도 안 누른 경우예요. 그 사이 L이 합의(v6)하고 먼저 서명(v7)했어요. B는 신호 2개를 놓쳤어요.</p>'+
+ tb(['순서','어디서','값','결과'],[
+  ['1','B 앱','마지막으로 받은 값: 6단계 응답 v5 · NEGOTIATING · myAction false','—'],
+  ['2','서버','7단계 AGREED v6 · 10단계 SIGNED v7 → FCM 알림 2개','B가 안 눌러서 앱은 모름'],
+  ['3','B 앱','앱을 켬 → 화면이 열리며 GET /contracts/42','v7 · SIGNING · myAction true'],
+  ['4','B 라우터','TABLE[SIGNING][B][true]','S10b (서명 진행 묶음 첫 화면)'],
+ ])+
+ '<p>v6을 거쳐 v7로 하나씩 따라가지 않아요. GET 한 번으로 최신 줄을 받고, 라우터가 그 줄로 화면을 정해요. 몇 개를 놓쳤든 결과는 같아요 (④ 탭 5번).</p>'+
+ cmp('앱 상태 version 5','GET 응답 version 7 (지금 DB)',
+   '신호는 늦거나 사라질 수 있어서, "다시 맞추는 때"(앱 켤 때 · onResume · 재연결 · 푸시 누름)에는 GET을 해요.',
+   'GET 없이 앱 상태 값으로 화면을 그리면 B는 S07b#wait(옛 화면)에 멈춰서, 합의와 L의 서명을 못 봐요.')+
+ '</div>';
+
+ h+='<div class="box"><h3>8. version과 낙관적 락의 관계</h3>'+
+ tb(['쓰는 곳','목적','비교','다르면'],[
+  ['contract 서버','동시 수정 막기 (<b>낙관적 락</b>)','요청 version = DB version','409 → 앱이 GET'],
+  ['상대 앱','안 거름 — 보는 화면이면 GET으로 최신 읽기','—','—'],
+ ])+
+ cmp('낙관적 락의 version','GET 응답',
+    '순서를 보장하는 건 서버 락뿐이에요. <code>WHERE version = 3</code>일 때만 4로 올리니까 계약 하나에 같은 숫자로 커밋되는 수정이 2개 생길 수 없고, 숫자가 빠짐 · 겹침 없이 1, 2, 3 … 으로 올라가요. 앱은 숫자를 비교하지 않고 GET 응답을 그대로 믿어요.',
+   'updated_at(시각)로 비교하면 같은 밀리초에 두 번 바뀌거나 서버마다 시계가 달라서 순서가 틀릴 수 있어요.')+
+ '<p class="muted">낙관적 락 = 읽을 때는 잠그지 않고, 쓸 때 "그 사이 누가 바꿨나"를 확인하는 방식이에요. 비관적 락(<code>SELECT … FOR UPDATE</code>)은 읽을 때 줄을 잠가서 다른 요청을 기다리게 해요. 계약은 차례가 있어서 충돌이 드물기 때문에 낙관적 락을 써요. 송금 잔액은 이 칸과 별개로 다뤄요.</p></div>';
+
+ h+='</div>';
+ document.getElementById('v-ver').innerHTML=h;
+}
+function renderRead(){
+ document.getElementById('v-read').innerHTML=`
+ <div class="box"><b>한 단계 = 한 사람이 버튼 하나를 누른 순간</b><div class="muted">시간 순서대로 0~12단계예요. 각 단계는 같은 순서로 읽으면 돼요.</div></div>
+ <div class="cols2">
+ <div class="box"><b>① 요청</b><div class="muted">누른 사람 앱(화면의 버튼)이 보내는 HTTP 요청이에요. 차례가 있는 POST(제안 · 역제안 · 합의 · 끝내기)는 version(내가 보던 줄의 번호)을 같이 보내요.</div></div>
+ <div class="box"><b>② 서버 로직</b><div class="muted">위에서부터 순서대로 실행돼요. 카드 오른쪽에 그 카드가 실제로 읽고 쓰는 값(표 줄 · 앱/서버 메모리 · 요청 · 헤더 · 외부 조회)이 붙어 있어요. 노란 칸이 그 카드가 보는 칸이에요. 각 카드는 "무엇과 무엇을 비교하나(값의 출처까지) · 왜 · 틀리면 어떤 응답"이에요. 노란 점선 상자는 한 트랜잭션이라 안의 일이 전부 되거나 전부 취소돼요.</div></div>
+ <div class="box"><b>④ 전체 표</b><div class="muted">그 단계가 끝난 뒤의 모든 표 · 모든 칸이에요. INSERT = 새 줄, UPDATE = 바뀐 칸(이전 값 → 새 값), DELETE = 지운 줄. 안 바뀐 표는 접어 뒀어요. 칸 하나가 0~12단계에서 어떻게 변했는지는 ② 칸 생애 탭에서 한 번에 봐요.</div></div>
+ <div class="box"><b>③ 상대 폰</b><div class="muted">카드마다 오른쪽에 그때 쓰는 값이 붙어 있어요. 누른 사람은 응답으로 바로 바뀌고, 상대는 outbox → Kafka → notification → 신호 → GET → 라우터 순서로 바뀌어요.</div></div>
+ </div>
+ <div class="box"><b>앱 안 부품 4개 (이전 그림과 같음)</b><div class="muted">화면(그리기·입력) · 앱 상태(화면마다 GET 결과를 들고 있음, version ≥ 규칙) · 라우터(status · myRole · myAction → 화면 묶음, 같은 묶음이면 안 움직임) · 신호 수신기(앱 안에 "바뀜" 알림). 서버는 화면 번호를 몰라요.</div></div>
+ <div class="box"><b>신호 전달 방식</b><div class="muted">B안으로 정했어요. notification은 신호마다 웹소켓과 FCM 둘 다로 보내고, 앱은 웹소켓이 붙어 있으면 웹소켓으로만 처리하고, 앞에 있을 때 들어온 FCM은 무시해요(끊겨 있을 때만 처리). FCM은 notification+data라 앱이 앞에 있으면 OS가 알림창을 안 띄워요. 자세한 표는 ④ 탭 4번이에요.</div></div>`;
+}
+function view(v){['scn','life','spec','sync','ver','read'].forEach(x=>document.getElementById('v-'+x).hidden=x!==v);document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));}
+renderScn();renderLife();renderSpec();renderSync();renderVer();renderRead();
+</script>
+</body>
+</html>

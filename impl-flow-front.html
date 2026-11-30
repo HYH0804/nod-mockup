@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>NOD 프론트 구현 흐름 · 연결 → 체결 (React Native)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--ink:#1b1f3a;--sub:#5b6178;--mute:#9aa0b5;--line:#e3e6ef;--pri:#3f4fd8;--pri2:#e9ebfd;--L:#2f6fe0;--B:#d2582f;--ok:#1d8a5a;--warn:#c27a00;--err:#c9362f;--code:#151a33}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans KR",-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.55}
+header{padding:18px 24px 0}
+h1{font-size:20px;margin:0 0 4px}
+.lead{color:var(--sub);margin:0 0 12px}
+.tabs{display:flex;gap:4px;padding:0 24px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:10px 14px;font:inherit;color:var(--sub);cursor:pointer;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--ink);font-weight:700;border-bottom-color:var(--pri)}
+.page{display:none;padding:16px 24px 40px}
+.page.on{display:block}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar button,.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.bar button.on{background:var(--warn);border-color:var(--warn);color:#fff}
+.hint{flex:1;min-width:260px;background:var(--pri2);border-radius:8px;padding:7px 12px;color:var(--pri);font-weight:600}
+.sim{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start}
+.phones{display:flex;gap:14px}
+.phone{width:268px}
+.phead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;cursor:pointer}
+.phead b{font-size:13px}
+.phead .role{font-size:11px;padding:1px 7px;border-radius:10px;color:#fff;margin-right:6px}
+.phead .sel{font-size:11px;color:var(--mute)}
+.phone.picked .screen{outline:3px solid var(--pri);outline-offset:2px}
+.screen{height:500px;border-radius:26px;border:8px solid #22263f;background:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.sbar{display:flex;justify-content:space-between;font-size:10px;color:var(--mute);padding:6px 14px 0}
+.sid{font-size:10px;font-weight:700;color:var(--pri);padding:2px 14px 0}
+.stitle{font-size:16px;font-weight:700;padding:2px 14px 0;white-space:pre-line}
+.ssub{font-size:12px;color:var(--sub);padding:2px 14px 6px}
+.sbody{flex:1;overflow:auto;padding:4px 14px;font-size:12px}
+.sact{padding:8px 12px 12px;display:flex;flex-direction:column;gap:6px}
+.sact button{border:0;border-radius:10px;padding:10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;background:var(--pri);color:#fff}
+.sact button.sec{background:#eef0f6;color:var(--ink)}
+.sact button:disabled{opacity:.4;cursor:default}
+.box{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:#fafbfe}
+.qr{width:120px;height:120px;margin:6px auto;background:
+ conic-gradient(#222 25%,#fff 0 50%,#222 0 75%,#fff 0) 0 0/24px 24px;border:6px solid #fff;outline:1px solid var(--line)}
+.wait{color:var(--sub);text-align:center;margin-top:30px}
+.wait .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pri);margin:0 2px;animation:b 1s infinite}
+.wait .dot:nth-child(2){animation-delay:.2s}.wait .dot:nth-child(3){animation-delay:.4s}
+@keyframes b{50%{opacity:.2}}
+table.off{width:100%;border-collapse:collapse;font-size:11px}
+table.off td{border-bottom:1px solid var(--line);padding:3px 2px}
+.toast{position:absolute;left:10px;right:10px;bottom:70px;background:#22263f;color:#fff;border-radius:10px;padding:8px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.lock{position:absolute;inset:0;background:linear-gradient(#2b3058,#121530);color:#fff;display:flex;flex-direction:column;align-items:center;padding-top:40px}
+.lock .clock{font-size:42px;font-weight:300}
+.lock .nt{margin:18px 12px 0;background:rgba(255,255,255,.92);color:var(--ink);border-radius:14px;padding:10px 12px;font-size:12px;cursor:pointer;width:calc(100% - 24px)}
+.lock .nt small{color:var(--mute)}
+.pctl{display:flex;gap:6px;margin-top:6px}
+.pctl button{flex:1;font-size:12px;padding:5px}
+.right{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h2{font-size:15px;margin:0 0 8px}
+.card h3{font-size:13px;margin:12px 0 4px;color:var(--sub)}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:4px 10px;font-size:13px}
+.kv div:nth-child(odd){color:var(--sub);font-weight:600}
+pre{background:var(--code);color:#e6e8f5;border-radius:10px;padding:12px 14px;overflow:auto;font-size:12px;line-height:1.5;margin:6px 0 0}
+code{font-family:Consolas,"D2Coding",monospace}
+p code,td code,li code,.kv code{background:#eef0f6;padding:0 4px;border-radius:4px;font-size:12px}
+.log{max-height:360px;overflow:auto;font-family:Consolas,"D2Coding",monospace;font-size:12px}
+.log div{padding:3px 0;border-bottom:1px dashed var(--line);display:flex;gap:8px}
+.log .who{width:18px;font-weight:700;flex:none}
+.log .k{width:74px;flex:none;font-weight:700}
+.k-tap{color:#555}.k-local{color:#777}.k-post{color:var(--pri)}.k-get{color:#2a8fb0}.k-resp{color:var(--ok)}.k-err{color:var(--err)}
+.k-pick{color:#8a3fd0}.k-ws{color:#b0620e}.k-fcm{color:#c03b8b}.k-toast{color:#444}.k-srv{color:#7c8296}.k-nav{color:#0f7c8c}
+table.t{border-collapse:collapse;width:100%;font-size:12.5px}
+table.t th,table.t td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+table.t th{background:#f0f2f8}
+td.hitL{background:#dfe9ff;font-weight:700}
+td.hitB{background:#ffe5da;font-weight:700}
+td.hitLB{background:linear-gradient(90deg,#dfe9ff 50%,#ffe5da 50%);font-weight:700}
+.legend span{display:inline-block;margin-right:10px;font-size:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+ul{margin:4px 0;padding-left:18px}
+.tree{font-family:Consolas,"D2Coding",monospace;font-size:12.5px;white-space:pre;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow:auto}
+@media (max-width:1250px){.sim{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>NOD 프론트 구현 흐름 · 연결 → 체결 (React Native)</h1>
+  <p class="lead">두 폰(박도윤 L · 이하린 B)의 버튼을 순서대로 누르면, 앱 코드가 실제로 거치는 길(탭 → POST → 응답 → 화면 고르기 / 상대: 신호 → GET → 화면 고르기)이 로그에 찍힙니다. 서버는 이 페이지 안의 가짜 서버이고, 규칙은 <code>NOD_API_명세_연결-체결.md</code> · 설계 md D5·D6을 따릅니다.</p>
+</header>
+<nav class="tabs">
+  <button data-p="sim" class="on">① 시뮬레이터</button>
+  <button data-p="skel">② 공통 뼈대 코드</button>
+  <button data-p="table">③ 화면 고르기 표 (D6)</button>
+  <button data-p="faq">④ 헷갈리는 것</button>
+</nav>
+
+<!-- ============ ① 시뮬레이터 ============ -->
+<section class="page on" id="p-sim">
+  <div class="bar">
+    <button id="reset">처음부터</button>
+    <button id="tStale" title="다음 제안/합의 POST에 옛 version을 보냅니다">409 체험 (옛 version 보내기)</button>
+    <button id="tExpire" title="토큰 만료. 스케줄러가 없어서 신호도 없습니다">QR·링크 만료시키기</button>
+    <div class="hint" id="hint"></div>
+  </div>
+  <div class="sim">
+    <div class="phones" id="phones"></div>
+    <div class="right">
+      <div class="card" id="spec"></div>
+      <div class="card">
+        <h2>로그 <span style="font-weight:400;color:var(--mute);font-size:12px">— 최신이 아래 · L 파랑 / B 주황</span></h2>
+        <div class="log" id="log"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ② 공통 뼈대 ============ -->
+<section class="page" id="p-skel">
+  <div class="two">
+    <div class="card">
+      <h2>폴더 구조 (제안)</h2>
+<div class="tree">src/
+  api/client.ts            fetch 래퍼: JWT 헤더 · 401이면 refresh · 에러를 {status, code}로
+  signal/events.ts         앱 안 이벤트 버스 (emit / on) — 신호와 화면을 잇는 줄
+  signal/stomp.ts          웹소켓 개인 길 /user/queue/notify + AppState
+  signal/fcm.ts            FCM onMessage · 알림 눌림 → Contract 화면
+  contract/useContract.ts  GET /contracts/{id} · 신호 오면 다시 GET · version 비교
+  contract/pickScreen.ts   D6 표 (status × myRole × myAction → 화면 번호)
+  contract/ContractScreen.tsx   ★ 라우터 1개: pickScreen 결과로 하위 화면을 그림
+  contract/screens/S05.tsx · S05Peer.tsx · S06Peer.tsx · S06Wait.tsx
+                   S07.tsx · S07Wait.tsx · S07b.tsx · S07bCounter.tsx · S07bWait.tsx · S07c.tsx
+                   S10.tsx · S12.tsx · S13.tsx · S13Wait.tsx · S14.tsx · S09.tsx
+  home/HomeScreen.tsx      S03 / S03b  (GET /me/contracts)
+  connect/ConnectScreen.tsx S04        (POST /join)
+  join/ScanScreen.tsx      카메라로 QR 읽기 → token
+  join/JoinScreen.tsx      S06        (preview · confirm — 아직 계약 당사자가 아니라 Contract 밖)</div>
+      <h3>핵심 한 줄</h3>
+      <p>React Navigation 스택에는 <b>Home · Connect · Scan · Join · Contract</b> 5개만 있습니다. S05~S14는 전부 <b>Contract 화면 하나 안에서</b> <code>pickScreen(data)</code>가 고른 컴포넌트를 바꿔 끼우는 것입니다. 그래서 "다음 화면으로 navigate"를 화면마다 짤 필요가 없습니다.</p>
+    </div>
+    <div class="card">
+      <h2>화면 하나 만들 때 체크리스트</h2>
+      <ul>
+        <li><b>보여줄 값</b>: props로 받은 <code>data</code>(GET 응답)에서만 꺼낸다. 화면이 직접 GET 하지 않는다.</li>
+        <li><b>버튼</b>: <code>post()</code>로 부르고, 응답(GET 모양)을 <code>apply()</code>. 화면 이동 코드는 없다 — 바뀐 data로 ContractScreen이 알아서 다른 화면을 그린다.</li>
+        <li><b>409</b>: 토스트 "상대가 내용을 바꿨어요" + <code>load()</code>. post()가 공통 처리.</li>
+        <li><b>기다림 화면</b>: 코드 거의 없음. 신호가 오면 useContract가 다시 GET → 다른 화면으로 바뀜.</li>
+        <li><b>앱 안 단계</b>(역제안 쓰기 · 원문 · 서명 칸): 서버 안 바뀜 → ContractScreen의 <code>local</code> state로 넘김.</li>
+        <li><b>입력 중엔 화면을 뺏지 않는다</b>: local 단계 중에 신호가 와도 base 화면이 같으면 그대로 두고 토스트만.</li>
+        <li><b>버튼 두 번 탭</b>: 누르는 동안 <code>busy</code>로 버튼 잠금.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h2>공통 코드 (설계 md D6 "앱 구현"을 파일별로 나눈 것)</h2>
+    <div id="skelCode"></div>
+  </div>
+</section>
+
+<!-- ============ ③ 표 ============ -->
+<section class="page" id="p-table">
+  <div class="card">
+    <h2>pickScreen 표 — 시뮬레이터에서 지금 두 폰이 있는 칸이 칠해집니다</h2>
+    <p class="legend"><span style="background:#dfe9ff;padding:0 6px">박도윤 L</span><span style="background:#ffe5da;padding:0 6px">이하린 B</span></p>
+    <div id="tableBox"></div>
+    <h3>표 밖의 화면 (서버 상태가 안 바뀌는 것)</h3>
+    <table class="t">
+      <tr><th>화면</th><th>어디서 정함</th><th>왜</th></tr>
+      <tr><td>S03 / S03b 홈 · S04 연결 방법</td><td>네비게이션 스택 (Home · Connect)</td><td>아직 계약 줄이 없음</td></tr>
+      <tr><td>S06 상대 확인 (B)</td><td>Join 화면 · <code>GET /join/{token}/preview</code></td><td>B는 아직 당사자가 아니라 <code>GET /contracts/42</code>가 403</td></tr>
+      <tr><td>S07b#counter 역제안 쓰기</td><td>ContractScreen <code>local</code></td><td>보내기 전까지 서버는 그대로 (S07b)</td></tr>
+      <tr><td>S12 원문 · S13 서명</td><td>ContractScreen <code>local</code></td><td>관문 단계는 서명 POST 전까지 서버가 안 바뀜 (S10 / S10b)</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ ④ FAQ ============ -->
+<section class="page" id="p-faq">
+  <div class="two">
+    <div class="card"><h2>누른 사람과 상대는 화면이 바뀌는 길이 다르다</h2>
+      <p><b>누른 사람</b>: POST 응답(GET과 같은 모양)을 바로 <code>apply()</code> → 화면이 바뀜.<br><b>상대</b>: 서버가 보낸 신호 <code>{type, contractId, version}</code> → <code>events.emit("changed")</code> → 그 계약을 보고 있는 <code>useContract</code>가 <code>GET</code> → 화면이 바뀜.</p>
+      <p>신호에는 이름·금액이 없습니다. 신호는 "다시 GET 해" 한 마디일 뿐이고, 화면은 언제나 GET 응답으로 정합니다.</p></div>
+    <div class="card"><h2>신호의 type은 어디에 쓰나</h2>
+      <p>토스트 문구에만 씁니다. 화면은 <code>status · myRole · myAction</code>(+ <code>latestOffer</code> 유무)로만 고릅니다. type으로 화면을 고르면 신호가 빠지거나 순서가 바뀔 때 화면이 틀어집니다.</p></div>
+    <div class="card"><h2>웹소켓과 FCM 둘 다 오면?</h2>
+      <p>서버는 항상 둘 다 보냅니다. 앱이 앞에 있으면 웹소켓이 처리하고, 포그라운드 FCM은 <code>stomp.connected</code>면 무시합니다. 앱이 뒤에 있으면 웹소켓은 끊겨 있고 OS가 알림창을 띄웁니다 (RN 코드 없음). 알림을 누르면 <code>onNotificationOpenedApp</code> → Contract 화면 → GET. 시뮬레이터의 "앱 뒤로" 버튼으로 확인해 보세요.</p></div>
+    <div class="card"><h2>version은 앱에서 어디에 쓰나</h2>
+      <ul><li>제안·합의·끝내기 POST 본문에 넣어 보냄 (서버가 차례를 확인, 다르면 409)</li>
+      <li>GET 응답이 거꾸로 도착하면 옛 것을 버림 (<code>d.version &gt;= old.version</code>일 때만 반영)</li>
+      <li>화면 고르기에는 안 씀 · 서명 POST에는 안 보냄</li></ul></div>
+    <div class="card"><h2>QR 그림의 url은 어디서 오나</h2>
+      <p><code>POST /join</code> 응답에만 <code>url</code>이 있습니다. ConnectScreen이 <code>navigate("Contract", {id, url})</code>로 params에 넘기고 S05가 그 url로 QR을 그립니다. GET 응답에는 <code>expiresAt</code>만 있어서, 앱을 껐다 켜면 QR을 다시 못 그립니다 → 그때는 "연결 취소 후 새로 만들기"를 보여주거나, 백엔드에 GET 응답에 url을 넣어 달라고 요청하세요 (미정 사항).</p></div>
+    <div class="card"><h2>만료는 누가 알려주나</h2>
+      <p>아무도 안 알려줍니다 (스케줄러 없음). S05는 <code>expiresAt</code>으로 직접 카운트다운하고 0이 되면 <code>load()</code> → 서버가 <code>CANCELLED</code>로 보여줌 → 홈. B 쪽은 preview·confirm이 <code>409 JOIN_EXPIRED</code>.</p></div>
+  </div>
+</section>
+
+<script>
+/* =====================================================================
+   가짜 서버 (contract 서비스 + notification 흉내)
+   ===================================================================== */
+const NAME = {L:'박도윤', B:'이하린'};
+const PHONE = {L:'010-****-5678', B:'010-****-4321'};
+const H1 = '9f3a…c71e';
+let srv;
+function resetSrv(){ srv = {c:null, nextOffer:101, stale:false, outbox:[]}; }
+const other = u => u==='L'?'B':'L';
+function effStatus(c){ return c.expired && (c.status==='WAITING_PEER'||c.status==='PEER_CONFIRMED') ? 'CANCELLED' : c.status; }
+function needsAction(c,u){
+  const s = effStatus(c);
+  if (s==='PEER_CONFIRMED') return u===c.lender;
+  if (s==='NEGOTIATING') return c.turn===u;
+  if (s==='SIGNING') return !c.sigs.has(u);
+  return false;
+}
+function view(u){
+  const c = srv.c;
+  const s = effStatus(c);
+  const lo = c.offers[c.offers.length-1] || null;
+  return {contractId:42, status:s, myRole:u, myAction:needsAction(c,u), version:c.version,
+    peer: c.borrower ? {name:NAME[other(u)], phone:PHONE[other(u)]} : null,
+    latestOffer: lo ? JSON.parse(JSON.stringify(lo)) : null,
+    agreedOfferId: c.agreed, expiresAt: (s==='WAITING_PEER'||s==='PEER_CONFIRMED') ? '14:03:00' : null};
+}
+const ok = body => ({status:200, body});
+const fail = (status, code) => ({status, body:{code}});
+function signal(to, type){ srv.outbox.push({to, s:{type, contractId:'42', version:String(srv.c.version)}}); }
+function isParty(u){ const c=srv.c; return c && (c.lender===u || c.borrower===u); }
+
+const API = {
+  join(u, method){
+    srv.c = {id:42, status:'WAITING_PEER', lender:u, borrower:null, turn:null, version:1, method,
+             token:'k7Qx…9fA', expired:false, offers:[], agreed:null, sigs:new Set()};
+    slog(u, "INSERT contracts (status WAITING_PEER, join_method "+method+", version 1)");
+    return ok({contractId:42, token:'k7Qx…9fA', url:'https://{도메인}/j/k7Qx…9fA', expiresAt:'14:03:00'});
+  },
+  preview(u){
+    const c=srv.c; if(!c) return fail(404,'NOT_FOUND');
+    if (c.expired) return fail(409,'JOIN_EXPIRED');
+    if (c.lender===u) return fail(403,'OWN_TOKEN');
+    if (c.status!=='WAITING_PEER') return fail(409,'JOIN_TAKEN');
+    return ok({creatorName:NAME[c.lender], phone:PHONE[c.lender]});
+  },
+  confirm(u){
+    const r = API.preview(u); if (r.status!==200) return r;
+    const c=srv.c; c.borrower=u; c.status='PEER_CONFIRMED'; c.version++;
+    slog(u, "UPDATE … borrower_id=B, PEER_CONFIRMED, version 2 (WHERE status='WAITING_PEER')");
+    signal(c.lender,'CONNECT_PEER_CONFIRMED');
+    return ok({contractId:42});
+  },
+  get(u){
+    if (!srv.c) return fail(404,'NOT_FOUND');
+    if (!isParty(u)) return fail(403,'NOT_PARTY');
+    return ok(view(u));
+  },
+  approve(u){
+    const c=srv.c;
+    if (c.lender!==u) return fail(403,'FORBIDDEN');
+    if (c.expired) return fail(409,'JOIN_EXPIRED');
+    if (c.status!=='PEER_CONFIRMED') return fail(409,'ALREADY_ANSWERED');
+    c.status='NEGOTIATING'; c.turn=c.lender; c.version++;
+    slog(u, "UPDATE … NEGOTIATING, turn_user_id=L, version "+c.version);
+    signal(c.borrower,'CONNECT_CONFIRMED');
+    return ok(view(u));
+  },
+  reject(u){
+    const c=srv.c;
+    if (c.lender!==u) return fail(403,'FORBIDDEN');
+    if (c.status!=='PEER_CONFIRMED') return fail(409,'ALREADY_ANSWERED');
+    const was=c.borrower; c.borrower=null; c.status='WAITING_PEER'; c.version++;
+    slog(u, "UPDATE … borrower_id=NULL, WAITING_PEER, version "+c.version+" (토큰·만료 그대로)");
+    signal(was,'CONNECT_REJECTED');
+    return ok(view(u));
+  },
+  cancel(u){
+    const c=srv.c;
+    if (c.lender!==u) return fail(403,'FORBIDDEN');
+    if (!['WAITING_PEER','PEER_CONFIRMED'].includes(c.status)) return fail(409,'ALREADY_STARTED');
+    c.status='CANCELLED'; c.version++;
+    slog(u, "UPDATE … CANCELLED, version "+c.version);
+    if (c.borrower) signal(c.borrower,'CONNECT_CANCELLED');
+    return ok(view(u));
+  },
+  offers(u, body){
+    const c=srv.c;
+    if (effStatus(c)!=='NEGOTIATING') return fail(409,'NOT_NEGOTIATING');
+    if (c.turn!==u) return fail(403,'NOT_YOUR_TURN');
+    if (body.version!==c.version) return fail(409,'VERSION_CONFLICT');
+    const o = {offerId:srv.nextOffer++, seq:c.offers.length+1, proposer:u, principal:body.principal,
+               installmentCount:body.installmentCount, schedule:body.schedule, interestRate:body.interestRate,
+               lateRate:body.lateRate, acceleration:body.acceleration, prepayAllowed:body.prepayAllowed,
+               purposeMemo:body.purposeMemo, note:body.note};
+    c.offers.push(o); c.turn=other(u); c.version++;
+    slog(u, "INSERT offers #"+o.offerId+" + UPDATE turn_user_id="+other(u)+", version "+c.version+" (WHERE version="+body.version+")");
+    signal(other(u),'OFFER_SENT');
+    return ok(view(u));
+  },
+  agree(u, body){
+    const c=srv.c;
+    if (c.turn!==u) return fail(403,'NOT_YOUR_TURN');
+    if (body.version!==c.version) return fail(409,'VERSION_CONFLICT');
+    const lo=c.offers[c.offers.length-1];
+    if (!lo || lo.offerId!==body.offerId) return fail(409,'NOT_LATEST_OFFER');
+    c.status='SIGNING'; c.agreed=lo.offerId; c.turn=null; c.version++;
+    slog(u, "UPDATE … SIGNING, agreed_offer_id="+lo.offerId+", version "+c.version+" → document 서비스 PDF·H1 생성");
+    signal(other(u),'AGREED');
+    return ok(view(u));
+  },
+  end(u, body){
+    const c=srv.c;
+    if (c.turn!==u) return fail(403,'NOT_YOUR_TURN');
+    if (body.version!==c.version) return fail(409,'VERSION_CONFLICT');
+    c.status='ENDED'; c.turn=null; c.version++;
+    slog(u, "UPDATE … ENDED, version "+c.version);
+    signal(other(u),'ENDED');
+    return ok(view(u));
+  },
+  sign(u, body){
+    const c=srv.c;
+    if (c.status!=='SIGNING') return fail(409,'NOT_SIGNING');
+    if (body.docHash!==H1) return fail(409,'HASH_MISMATCH');
+    if (c.sigs.has(u)) return fail(409,'ALREADY_SIGNED');
+    slog(u, "SELECT … FOR UPDATE · docHash 대조 OK · user 서비스 CI 대조 OK (PortOne)");
+    c.sigs.add(u); c.version++;
+    if (c.sigs.size===2){ c.status='CONCLUDED';
+      slog(u, "INSERT signatures (2줄째) → CONCLUDED, version "+c.version);
+      signal('L','CONCLUDED'); signal('B','CONCLUDED');
+    } else {
+      slog(u, "INSERT signatures (1줄째) · SIGNING 그대로, version "+c.version);
+      signal(other(u),'SIGNED');
+    }
+    return ok(view(u));
+  }
+};
+
+/* =====================================================================
+   앱 (두 폰이 같은 코드를 돌림)
+   ===================================================================== */
+const TABLE = {
+  WAITING_PEER:   {L:'S05', B:'HOME'},
+  PEER_CONFIRMED: {L:{act:'S05#peer', wait:'S05#peer'}, B:'S06#peer'},
+  NEGOTIATING:    {L:{act:d=>d.latestOffer?'S07c':'S07', wait:'S07#wait'},
+                   B:{act:'S07b', wait:d=>d.latestOffer?'S07b#wait':'S06#wait'}},
+  SIGNING:        {L:{act:'S10', wait:'S13#wait'}, B:{act:'S10b', wait:'S13#wait'}},
+  CONCLUDED:      {L:'S14', B:'S14'},
+  ENDED:          {L:'S09', B:'S09'},
+  CANCELLED:      {L:'HOME', B:'HOME'}
+};
+function pickScreen(d){
+  const row = TABLE[d.status][d.myRole];
+  const v = typeof row==='string' ? row : row[d.myAction?'act':'wait'];
+  return typeof v==='function' ? v(d) : v;
+}
+// 앱 안 단계(local) → 어느 base 화면 안에 있는가
+const LOCAL_OF = {'S07b#counter':'S07b', 'S12':['S10','S10b'], 'S13':['S10','S10b']};
+const inBase = (local, base) => [].concat(LOCAL_OF[local]||[]).includes(base);
+
+const TOAST_TEXT = {
+  CONNECT_PEER_CONFIRMED: who=>NAME[who]+'님이 연결을 확인했어요',
+  CONNECT_CONFIRMED: who=>'연결됐어요. '+NAME[who]+'님이 조건을 쓰고 있어요',
+  CONNECT_REJECTED: who=>'상대가 연결을 거절했어요',
+  CONNECT_CANCELLED: who=>'연결이 취소됐어요',
+  OFFER_SENT: who=>NAME[who]+'님이 조건을 보냈어요',
+  AGREED: who=>NAME[who]+'님이 조건에 합의했어요',
+  ENDED: who=>NAME[who]+'님이 협상을 끝냈어요',
+  SIGNED: who=>NAME[who]+'님이 서명했어요',
+  CONCLUDED: who=>'차용증이 체결됐어요'
+};
+
+const PH = {};
+function newPhone(r){ return {role:r, route:'Home', screen:r==='L'?'S03':'S03b', cid:null, data:null, local:null,
+  bg:false, notif:null, toast:null, preview:null, url:null, busy:false}; }
+
+let LOG = [];
+let picked = 'L';
+function log(who, k, t){ LOG.push({who, k, t}); }
+function slog(who, t){ log(who,'srv','서버: '+t); }
+function toast(p, text){ p.toast=text; log(p.role,'toast','토스트 "'+text+'"'); const me=p; clearTimeout(me._tt); me._tt=setTimeout(()=>{me.toast=null; render();}, 3200); }
+const shown = p => p.local || p.screen;
+
+function goHome(p, msg){
+  p.route='Home'; p.cid=null; p.data=null; p.local=null; p.preview=null; p.url=null;
+  p.screen = p.role==='L'?'S03':'S03b';
+  log(p.role,'nav','navigation.reset → Home ('+p.screen+')');
+  if (msg) toast(p, msg);
+}
+
+// useContract.apply — 옛 응답 버리기 + 화면 고르기
+function apply(p, d){
+  if (p.data && d.version < p.data.version){ log(p.role,'pick','옛 응답(v'+d.version+') 버림 — 지금 v'+p.data.version); return; }
+  p.data = d;
+  const base = pickScreen(d);
+  log(p.role,'pick','pickScreen({status:'+d.status+', myRole:'+d.myRole+', myAction:'+d.myAction+(d.status==='NEGOTIATING'?', latestOffer:'+(d.latestOffer?'있음':'null'):'')+'}) → '+base);
+  if (base==='HOME'){ goHome(p, d.status==='CANCELLED'?'연결이 취소됐어요':null); return; }
+  if (p.local && inBase(p.local, base)){ log(p.role,'local','입력 중('+p.local+') → 화면 안 뺏음, 그대로'); }
+  else p.local = null;
+  p.screen = base;
+}
+// useContract.load
+function load(p){
+  if (p.route!=='Contract') return;
+  log(p.role,'get','GET /contracts/'+p.cid);
+  const r = API.get(p.role);
+  if (r.status!==200){ log(p.role,'err',r.status+' '+r.body.code);
+    if (r.status===403) goHome(p, p._lastSig==='CONNECT_REJECTED'?'상대가 연결을 거절했어요':'이 차용증을 볼 수 없어요');
+    return; }
+  log(p.role,'resp','200 · status '+r.body.status+' · myAction '+r.body.myAction+' · v'+r.body.version);
+  apply(p, r.body);
+}
+// post() 공통: 409면 토스트 + load
+function post(p, label, call){
+  log(p.role,'post',label);
+  const r = call();
+  if (r.status===200){ log(p.role,'resp','200 '+short(r.body)); }
+  else {
+    log(p.role,'err',r.status+' '+r.body.code);
+    if (r.status===409 && p.route==='Contract'){ toast(p,'상대가 내용을 바꿨어요. 다시 확인해 주세요'); load(p); }
+  }
+  return r;
+}
+function short(b){ if (b.status) return '(GET 모양) status '+b.status+' · myAction '+b.myAction+' · v'+b.version;
+  return JSON.stringify(b).replace(/"/g,'').slice(0,90); }
+
+// 서버 outbox → notification → 두 길(웹소켓·FCM)
+function flush(){
+  while (srv.outbox.length){
+    const {to, s} = srv.outbox.shift();
+    const p = PH[to];
+    const from = other(to);
+    log('·','srv','notification → '+NAME[to]+': 웹소켓 + FCM 둘 다 보냄 '+JSON.stringify(s).replace(/"/g,''));
+    if (p.bg){
+      p.notif = {s, text: TOAST_TEXT[s.type](from)};
+      log(to,'fcm','앱이 뒤에 있음 → 웹소켓 끊겨 있음. OS가 FCM 알림창을 띄움 (RN 코드 없음)');
+    } else {
+      log(to,'ws','웹소켓 /user/queue/notify 수신 → onSignal (포그라운드 FCM은 stomp.connected라 무시)');
+      onSignal(p, s);
+    }
+  }
+}
+function onSignal(p, s){
+  p._lastSig = s.type;
+  log(p.role,'local','events.emit("changed", "'+s.contractId+'")');
+  if (p.route==='Contract' && String(p.cid)===s.contractId){
+    const before = shown(p);
+    load(p);
+    if (p.route==='Contract'){
+      if (s.type!=='CONCLUDED' || before!==shown(p)) toast(p, TOAST_TEXT[s.type](other(p.role)));
+    }
+  } else {
+    log(p.role,'local','이 계약을 보는 화면 없음 → 아무것도 안 함 (나중에 열 때 GET)');
+  }
+}
+
+/* ---------- 화면별 버튼 동작 ---------- */
+function act(p, fn){ return () => { if (p.busy) return; picked=p.role; p.busy=true; try{ fn(); flush(); } finally { p.busy=false; render(); } }; }
+const tap = (p, t) => log(p.role,'tap','['+t+'] 탭');
+
+function offerBody(p, schedule, extra){
+  const v = srv.stale ? p.data.version-1 : p.data.version;
+  if (srv.stale){ log(p.role,'local','(409 체험) 옛 version '+v+'을 보냄'); srv.stale=false; }
+  // 첫 제안이든 역제안이든 S07 폼 전체를 보냄 (바뀐 칸만 보내지 않음)
+  return Object.assign({version:v, principal:300000, installmentCount:schedule.length, schedule,
+    interestRate:0, lateRate:5, acceleration:{enabled:false, missCount:null}, prepayAllowed:true,
+    purposeMemo:null, note:null}, extra||{});
+}
+
+const SCREENS = {
+  S03: p => ({title:'홈', sub:'빌려주는 사람 · 박도윤', body:'<div class="box">진행 중인 차용증이 없어요</div>',
+    acts:[{t:'차용증 쓰기', on: !srv.c || ['CANCELLED','ENDED'].includes(effStatus(srv.c)), fn:()=>{ tap(p,'차용증 쓰기');
+      if (srv.c && ['CANCELLED','ENDED'].includes(effStatus(srv.c))) resetContractOnly();
+      p.route='Connect'; p.screen='S04'; log('L','nav','navigation.navigate("Connect") → S04 (서버 안 부름)'); }}]}),
+  S03b: p => {
+    const c = srv.c, can = c && effStatus(c)!=='CANCELLED' || (c && c.expired);
+    const isLink = c && c.method==='LINK';
+    return {title:'홈', sub:'빌리는 사람 · 이하린', body: c ? '<div class="box">'+(isLink?'카톡에 박도윤님이 보낸 링크가 와 있어요':'박도윤님 화면에 QR이 떠 있어요')+'</div>' : '<div class="box">박도윤님이 QR을 띄우거나 링크를 보내면 시작돼요</div>',
+      acts:[{t: isLink?'카톡 링크 누르기':'QR 찍기', on: !!can && !isParty('B'), fn:()=>{
+        tap(p, isLink?'카톡 링크':'QR 찍기');
+        if (isLink) log('B','local','딥링크로 앱이 열림 → Linking URL에서 token 꺼냄 (앱이 없었으면 설치 후 첫 실행에 지연 딥링크로 받음)');
+        else { log('B','nav','navigation.navigate("Scan") → 카메라'); log('B','local','QR 읽음 → "https://{도메인}/j/" 떼고 token = k7Qx…9fA'); }
+        p.route='Join'; log('B','nav','navigation.navigate("Join", {token})');
+        log('B','get','GET /join/k7Qx…9fA/preview');
+        const r = API.preview('B');
+        if (r.status!==200){ log('B','err',r.status+' '+r.body.code); goHome(p, {JOIN_EXPIRED:'QR·링크가 만료됐어요',JOIN_TAKEN:'이미 다른 사람이 연결했어요',OWN_TOKEN:'내가 만든 QR이에요'}[r.body.code]||'연결할 수 없어요'); return; }
+        log('B','resp','200 '+short(r.body)); p.preview=r.body; p.screen='S06'; }}]};
+  },
+  S04: p => ({title:'상대와 어떻게\n연결할까요?', sub:'S04 · Connect 화면', body:'<div class="box"><b>만나서 QR</b> · 3분<br>상대가 내 QR을 찍어요</div><div class="box"><b>링크 보내기</b> · 24시간<br>카톡 · 문자로 보내요</div>',
+    acts:[{t:'만나서 QR', fn:()=>startJoin(p,'QR')},{t:'링크 보내기', sec:1, fn:()=>startJoin(p,'LINK')}]}),
+  S05: p => ({title: srv.c.method==='LINK'?'링크를 보냈어요':'상대가 이 QR을\n찍게 해 주세요', sub:'만료 '+(p.data.expiresAt||'')+' (expiresAt으로 직접 카운트다운)',
+    body: srv.c.method==='LINK' ? '<div class="box">'+p.url+'</div><div class="wait">이하린님이 링크를 누르길 기다려요<br><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>' : '<div class="qr"></div><div style="text-align:center;font-size:11px;color:#888">'+p.url+'</div>',
+    acts:[ ...(srv.c.method==='LINK'?[{t:'링크 다시 보내기', sec:1, fn:()=>{tap(p,'링크 다시 보내기'); log('L','local','Share.share({ message: url }) — 서버 안 부름');}}]:[]),
+      {t:'연결 취소', sec:1, fn:()=>{ tap(p,'연결 취소'); const r=post(p,'POST /contracts/42/cancel',()=>API.cancel('L')); if(r.status===200) apply(p,r.body); }}]}),
+  'S05#peer': p => ({title:(p.data.peer?p.data.peer.name:'')+'님이 맞나요?', sub:'상대가 QR을 찍고 맞아요를 눌렀어요',
+    body:'<div class="box"><b>'+(p.data.peer?p.data.peer.name:'')+'</b><br>'+(p.data.peer?p.data.peer.phone:'')+' · 본인인증 이름</div>',
+    acts:[{t:'맞아요', fn:()=>{ tap(p,'맞아요'); const r=post(p,'POST /contracts/42/approve',()=>API.approve('L')); if(r.status===200) apply(p,r.body); }},
+          {t:'아니에요', sec:1, fn:()=>{ tap(p,'아니에요'); const r=post(p,'POST /contracts/42/reject',()=>API.reject('L')); if(r.status===200) apply(p,r.body); }}]}),
+  S06: p => ({title:p.preview.creatorName+'님이 맞나요?', sub:'S06 · Join 화면 (아직 계약 당사자 아님)', body:'<div class="box"><b>'+p.preview.creatorName+'</b><br>'+p.preview.phone+' · 빌려주는 사람</div>',
+    acts:[{t:'맞아요', fn:()=>{ tap(p,'맞아요'); const r=post(p,'POST /join/k7Qx…9fA/confirm',()=>API.confirm('B'));
+        if (r.status!==200){ goHome(p,'연결할 수 없어요 ('+r.body.code+')'); return; }
+        p.route='Contract'; p.cid=r.body.contractId; p.preview=null;
+        log('B','nav','navigation.replace("Contract", {id: 42})'); load(p); }},
+      {t:'아니에요 · 다시 찍기', sec:1, fn:()=>{ tap(p,'아니에요'); log('B','local','서버 안 부름 (아직 아무것도 안 바뀜)'); goHome(p); }}]}),
+  'S06#peer': p => ({title:'확인했어요\n박도윤님 확인을 기다려요', sub:'myAction false · 신호 CONNECT_CONFIRMED를 기다림', body:waitBox('박도윤님이 맞아요를 누르면 넘어가요'), acts:[]}),
+  'S06#wait': p => ({title:'연결됐어요', sub:'박도윤님이 조건을 쓰고 있어요', body:waitBox('신호 OFFER_SENT가 오면 S07b로'), acts:[]}),
+  S07: p => ({title:'조건 제안하기', sub:'이하린님과 연결됨 · 내 차례', body:'<div class="box">원금 300,000원 · 나눠서 2회<br>12.19 150,000 · 01.19 150,000<br>이자 없음 · 늦게 갚으면 연 5% · 남은 돈 한 번에 청구 안 함<br>미리 갚기 항상 허용 · 용도 메모 없음</div><div style="font-size:11px;color:#888">폼 값은 useState. 보낼 때 schedule 합 = 원금 검사(422 미리 막기)</div>',
+    acts:[{t:'이하린님에게 제안 보내기', fn:()=>{ tap(p,'제안 보내기');
+      const r=post(p,'POST /contracts/42/offers {version:'+(srv.stale?p.data.version-1:p.data.version)+', principal, installmentCount 2, schedule, interestRate, lateRate, acceleration, prepayAllowed, purposeMemo, note}',()=>API.offers('L', offerBody(p,[{no:1,due:'2026-12-19',amount:150000},{no:2,due:'2027-01-19',amount:150000}])));
+      if (r.status===200) apply(p,r.body); }}]}),
+  'S07#wait': p => ({title:'제안을 보냈어요\n상대 답을 기다려요', sub:'myAction false', body:offerTbl(p.data.latestOffer)+waitBox('OFFER_SENT → S07c · AGREED → S10 · ENDED → S09'), acts:[]}),
+  S07b: p => ({title:'박도윤님이 조건을\n제안했어요', sub:'내 차례 · latestOffer #'+p.data.latestOffer.offerId, body:offerTbl(p.data.latestOffer),
+    acts:[{t:'이 조건으로 합의', fn:()=>doAgree(p)},
+          {t:'역제안', sec:1, fn:()=>{ tap(p,'역제안'); p.local='S07b#counter'; log('B','local','setLocal("S07b#counter") — 서버 안 부름, 폼 초기값 = latestOffer'); }},
+          {t:'끝내기', sec:1, fn:()=>doEnd(p)}]}),
+  'S07b#counter': p => ({title:'역제안 쓰기\nS07과 같은 폼', sub:'앱 안 단계 (local) · 서버는 아직 S07b · 폼 초기값 = latestOffer 전체', body:'<div class="box">원금 300,000원 · 나눠서 <b>3회로 고침</b><br>12.19 · 01.19 · 02.19 각 100,000 <b>(바뀜)</b><br>이자 없음 · 늦게 갚으면 연 5% · 남은 돈 한 번에 청구 안 함<br>미리 갚기 항상 허용 · 용도 메모 없음<br>상환 받을 계좌 🔒 빌려준 사람만 변경</div><div style="font-size:11px;color:#888">모든 칸을 다시 고칠 수 있고, 보낼 때도 전체를 보냄. 바뀐 칸은 파란색 + 바뀜 표시</div>',
+    acts:[{t:'역제안 보내기', fn:()=>{ tap(p,'역제안 보내기');
+      const r=post(p,'POST /contracts/42/offers {version:'+(srv.stale?p.data.version-1:p.data.version)+', principal, installmentCount 3, schedule 3회, interestRate, lateRate, acceleration, prepayAllowed, purposeMemo, note}',()=>API.offers('B', offerBody(p,[{no:1,due:'2026-12-19',amount:100000},{no:2,due:'2027-01-19',amount:100000},{no:3,due:'2027-02-19',amount:100000}],{note:'월급날이 말일이라 3번에 나눠서 갚을게요'})));
+      if (r.status===200){ p.local=null; apply(p,r.body); } }},
+      {t:'취소', sec:1, fn:()=>{ tap(p,'취소'); p.local=null; log('B','local','setLocal(null) → S07b'); }}]}),
+  'S07b#wait': p => ({title:'역제안을 보냈어요\n상대 답을 기다려요', sub:'myAction false', body:offerTbl(p.data.latestOffer)+waitBox('OFFER_SENT → S07b · AGREED → S10b'), acts:[]}),
+  S07c: p => ({title:'이하린님이\n역제안했어요', sub:'내 차례 · latestOffer #'+p.data.latestOffer.offerId, body:offerTbl(p.data.latestOffer),
+    acts:[{t:'이 조건으로 합의', fn:()=>doAgree(p)},{t:'끝내기', sec:1, fn:()=>doEnd(p)}]}),
+  S10: p => signGate(p), S10b: p => signGate(p),
+  S12: p => ({title:'전자 차용증 원문', sub:'앱 안 단계 (local)', body:'<div class="box">제1조 원금 300,000원 …<br>제7조 …</div><div class="box">X-Doc-Hash '+H1+'<br>sha256(pdf) '+H1+' ✓ 같음</div>',
+    acts:[{t:'서명하러 가기', fn:()=>{ tap(p,'서명하러 가기'); p.local='S13'; log(p.role,'local','setLocal("S13") — docHash를 들고 감'); }}]}),
+  S13: p => ({title:'서명하기 · 본인인증', sub:'앱 안 단계 (local)', body:'<div class="box" style="height:70px;font-family:cursive;font-size:22px;text-align:center;line-height:54px">'+NAME[p.role]+'</div><div style="font-size:11px;color:#888">서명 패드 → PNG · PortOne 본인인증 → identityVerificationId</div>',
+    acts:[{t:'본인인증하고 서명', fn:()=>{ tap(p,'본인인증하고 서명');
+      log(p.role,'local','PortOne 본인인증 SDK → identityVerificationId "iv_…'+p.role+'"');
+      const r=post(p,'POST /contracts/42/sign (multipart: signImage + {docHash, identityVerificationId}) · version 안 보냄',()=>API.sign(p.role,{docHash:H1}));
+      if (r.status===200){ p.local=null; apply(p,r.body); } }}]}),
+  'S13#wait': p => ({title:'서명했어요\n상대 서명을 기다려요', sub:'SIGNING · 내 서명 줄 있음 → myAction false', body:waitBox('CONCLUDED 신호 → S14'), acts:[]}),
+  S14: p => ({title:'체결 완료', sub:'CONCLUDED · v'+p.data.version, body:'<div class="box">차용증 L-20261119-0042<br>두 서명 · 시각 · 문서 지문 '+H1+'</div><div style="font-size:11px;color:#888">다음 단계(S15 송금)는 이 문서 범위 밖</div>',
+    acts:[{t:'홈으로', sec:1, fn:()=>{ tap(p,'홈으로'); goHome(p); }}]}),
+  S09: p => ({title:'협상이 끝났어요', sub:'ENDED', body:'<div class="box">이 차용증은 더 진행되지 않아요</div>', acts:[{t:'홈으로', sec:1, fn:()=>{ tap(p,'홈으로'); goHome(p); }}]})
+};
+function signGate(p){ return {title:'서명 전 안전 확인', sub:'SIGNING · 각자 진행 (차례 없음)', body:'<div class="box">✓ 상대 본인인증 이름 확인<br>✓ 금액 · 회차 다시 보기<br>✓ 이자 · 지연손해금 한도</div>',
+  acts:[{t:'원문 보기', fn:()=>{ tap(p,'원문 보기'); p.local='S12'; log(p.role,'local','setLocal("S12")');
+    log(p.role,'get','GET /contracts/42/document (PDF 바이트 + X-Doc-Hash)'); log(p.role,'local','sha256(pdfBytes) == X-Doc-Hash 확인 후에만 보여줌'); }}]}; }
+function waitBox(t){ return '<div class="wait">기다리는 중<br><span class="dot"></span><span class="dot"></span><span class="dot"></span><br><small>'+t+'</small></div>'; }
+function offerTbl(o){ if(!o) return ''; const a=o.acceleration||{};
+  return '<div class="box"><b>'+o.seq+'차 제안 · '+NAME[o.proposer]+'</b><br>원금 '+o.principal.toLocaleString()+'원 · '+o.installmentCount+'회<table class="off">'+o.schedule.map(s=>'<tr><td>'+s.no+'회</td><td>'+s.due.slice(5)+'</td><td style="text-align:right">'+s.amount.toLocaleString()+'</td></tr>').join('')+'</table>'
+    +'<table class="off"><tr><td>이자</td><td style="text-align:right">'+(o.interestRate?'연 '+o.interestRate+'%':'없음')+'</td></tr>'
+    +'<tr><td>늦게 갚으면</td><td style="text-align:right">연 '+o.lateRate+'%</td></tr>'
+    +'<tr><td>남은 돈 한 번에 청구</td><td style="text-align:right">'+(a.enabled?a.missCount+'번 연달아 늦으면':'안 함')+'</td></tr>'
+    +'<tr><td>미리 갚기</td><td style="text-align:right">'+(o.prepayAllowed?'항상 허용':'안 됨')+'</td></tr>'
+    +'<tr><td>용도 메모</td><td style="text-align:right">'+(o.purposeMemo||'-')+'</td></tr></table>'
+    +(o.note?'<div style="font-size:11px;color:#888">메모: '+o.note+'</div>':'')+'</div>'; }
+function startJoin(p, method){
+  tap(p, method==='QR'?'만나서 QR':'링크 보내기');
+  const r = post(p,'POST /join {method:"'+method+'"}',()=>API.join('L',method));
+  if (r.status!==200) return;
+  p.url = r.body.url;
+  if (method==='LINK') log('L','local','Share.share({ message: url }) → OS 공유 시트 → 카톡');
+  p.route='Contract'; p.cid=r.body.contractId;
+  log('L','nav','navigation.replace("Contract", {id: 42, url}) — url은 POST 응답에만 있어서 params로 넘김');
+  load(p);
+}
+function doAgree(p){
+  tap(p,'이 조건으로 합의');
+  const v = srv.stale ? p.data.version-1 : p.data.version;
+  if (srv.stale){ log(p.role,'local','(409 체험) 옛 version '+v+'을 보냄'); srv.stale=false; }
+  const r = post(p,'POST /contracts/42/agree {version:'+v+', offerId:'+p.data.latestOffer.offerId+'}',()=>API.agree(p.role,{version:v, offerId:p.data.latestOffer.offerId}));
+  if (r.status===200) apply(p,r.body);
+}
+function doEnd(p){
+  tap(p,'끝내기');
+  const r = post(p,'POST /contracts/42/end {version:'+p.data.version+'}',()=>API.end(p.role,{version:p.data.version}));
+  if (r.status===200) apply(p,r.body);
+}
+function resetContractOnly(){ srv.c=null; log('·','srv','(새 차용증 시작 — 이전 계약 줄은 그대로 남지만 시뮬레이터에선 비움)'); }
+
+/* ---------- 앱 뒤로/앞으로 · 알림 누르기 ---------- */
+function toggleBg(p){
+  picked=p.role;
+  if (!p.bg){ p.bg=true; log(p.role,'local','AppState "background" → stomp.deactivate() (웹소켓 끊음)'); }
+  else { p.bg=false; p.notif=null; log(p.role,'local','AppState "active" → events.emit("reload") 먼저, 그다음 stomp.activate()');
+    if (p.route==='Contract') load(p); else log(p.role,'local','보고 있는 계약 화면 없음 → GET 안 함'); }
+  render();
+}
+function tapNotif(p){
+  picked=p.role;
+  const n = p.notif; p.notif=null; p.bg=false;
+  log(p.role,'tap','알림창 탭: "'+n.text+'"');
+  log(p.role,'local','onNotificationOpenedApp(m) → openFrom(m) · AppState active → stomp.activate()');
+  if (n.s.type==='CONNECT_REJECTED'){ p.route='Contract'; p.cid=42; }
+  p.route='Contract'; p.cid=Number(n.s.contractId); p.local=null;
+  log(p.role,'nav','navigation.navigate("Contract", {id: "'+n.s.contractId+'"}) — 화면은 GET으로 정함');
+  p._lastSig = n.s.type;
+  load(p);
+  render();
+}
+
+/* =====================================================================
+   화면 설명 (오른쪽 카드)
+   ===================================================================== */
+const SPEC = {
+  S03:{n:'홈 (빌려주는 사람)', where:'HomeScreen', enter:'GET /me/contracts → 진행 중 목록', show:'목록 카드. 카드 탭 → navigate("Contract", {id})', btn:'차용증 쓰기 → navigate("Connect") (서버 안 부름)', sig:'없음 (홈은 앱 켤 때·돌아올 때 목록 GET)', err:'-',
+    code:`function HomeScreen({ navigation }) {
+  const [list, setList] = useState([]);
+  useFocusEffect(useCallback(() => { api.get('/me/contracts').then(setList); }, []));
+  return (<>
+    {list.map(c => <Card key={c.contractId} onPress={() => navigation.navigate('Contract', { id: c.contractId })} />)}
+    <Button title="차용증 쓰기" onPress={() => navigation.navigate('Connect')} />
+  </>);
+}`},
+  S03b:{n:'홈 (빌리는 사람)', where:'HomeScreen', enter:'GET /me/contracts', show:'목록. B는 QR 찍기 버튼 또는 딥링크로 들어옴', btn:'QR 찍기 → navigate("Scan")', sig:'없음', err:'-',
+    code:`// 링크로 들어오는 길 (앱 루트에서 한 번 등록)
+Linking.getInitialURL().then(openJoinUrl);           // 앱이 꺼져 있다가 링크로 켜짐
+Linking.addEventListener('url', e => openJoinUrl(e.url));
+// 앱이 없던 사람: 설치 후 첫 실행에 지연 딥링크 SDK가 url을 넘겨줌 → 같은 openJoinUrl
+
+function openJoinUrl(url) {
+  const token = url?.split('/j/')[1];
+  if (token) nav.navigate('Join', { token });
+}
+// ScanScreen: 카메라가 QR 문자열을 읽으면 같은 openJoinUrl(qrText)`},
+  S04:{n:'연결 방법 고르기', where:'ConnectScreen', enter:'없음', show:'만나서 QR(3분) / 링크 보내기(24시간)', btn:'POST /join {method} → {contractId, url} → QR이면 params로 url, LINK면 Share.share → replace("Contract")', sig:'없음', err:'409 NO_ACCOUNT → 계좌 연결 화면 · 503 → 토스트',
+    code:`async function start(method) {
+  const res = await api.post('/join', { method });          // { contractId, token, url, expiresAt }
+  if (method === 'LINK') await Share.share({ message: res.url });
+  navigation.replace('Contract', { id: res.contractId, url: res.url });
+}`},
+  S05:{n:'QR 보여주기 / 링크 보냄', where:'ContractScreen → <S05>', enter:'ContractScreen이 GET (WAITING_PEER · L)', show:'route.params.url로 QR 그림 · data.expiresAt으로 남은 시간 카운트다운', btn:'연결 취소 → POST /contracts/{id}/cancel · (LINK) 다시 보내기 = Share.share만', sig:'CONNECT_PEER_CONFIRMED → GET → S05#peer', err:'카운트다운 0 → load() → CANCELLED → 홈',
+    code:`function S05({ data, load, url }) {
+  const left = useCountdown(data.expiresAt, () => load());  // 0초가 되면 다시 GET (서버가 CANCELLED로 보여줌)
+  return (<>
+    {url ? <QRCode value={url} size={220} /> : <Text>앱을 다시 열어 QR을 못 그려요. 취소 후 새로 만들어 주세요</Text>}
+    <Text>{left} 남음</Text>
+    <Button title="연결 취소" onPress={() => post('/contracts/' + data.contractId + '/cancel')} />
+  </>);
+}`},
+  'S05#peer':{n:'상대 확인 (빌려주는 사람)', where:'ContractScreen → <S05Peer>', enter:'신호 CONNECT_PEER_CONFIRMED로 다시 GET', show:'data.peer.name · data.peer.phone', btn:'맞아요 → POST approve → 응답(GET 모양) apply → S07 · 아니에요 → POST reject → S05', sig:'(내가 누를 차례라 기다리는 신호 없음)', err:'409 JOIN_EXPIRED · ALREADY_ANSWERED → 토스트 + load',
+    code:`function S05Peer({ data, post }) {
+  return (<>
+    <Text>{data.peer.name}님이 맞나요? {data.peer.phone}</Text>
+    <Button title="맞아요"   onPress={() => post('/contracts/' + data.contractId + '/approve')} />
+    <Button title="아니에요" onPress={() => post('/contracts/' + data.contractId + '/reject')} />
+  </>);
+}
+// post()가 응답을 apply → data가 바뀜 → ContractScreen이 S07(또는 S05)을 그림. navigate 코드 없음`},
+  S06:{n:'상대 확인 (빌리는 사람)', where:'JoinScreen (Contract 밖)', enter:'GET /join/{token}/preview → {creatorName, phone}', show:'만든 사람 이름 · 가린 번호', btn:'맞아요 → POST /join/{token}/confirm → {contractId} → replace("Contract") · 아니에요 → 홈 (서버 안 부름)', sig:'없음 (아직 당사자 아님)', err:'404 · 409 JOIN_EXPIRED / JOIN_TAKEN · 403 OWN_TOKEN → 토스트 + 홈',
+    code:`function JoinScreen({ route, navigation }) {
+  const { token } = route.params;
+  const [p, setP] = useState(null);
+  useEffect(() => {
+    api.get('/join/' + token + '/preview').then(setP)
+       .catch(e => { toast(JOIN_ERR[e.code] ?? '연결할 수 없어요'); navigation.popToTop(); });
+  }, [token]);
+  const yes = async () => {
+    const { contractId } = await api.post('/join/' + token + '/confirm');
+    navigation.replace('Contract', { id: contractId });     // 여기서부터 GET /contracts/{id}로 화면 고름
+  };
+  if (!p) return <Loading />;
+  return (<>
+    <Text>{p.creatorName}님이 맞나요? {p.phone}</Text>
+    <Button title="맞아요" onPress={yes} />
+    <Button title="아니에요 · 다시 찍기" onPress={() => navigation.popToTop()} />
+  </>);
+}`},
+  'S06#peer':{n:'내 확인 끝 · 기다림', where:'ContractScreen → <S06Peer>', enter:'confirm 직후 GET (PEER_CONFIRMED · B · false)', show:'기다림 문구', btn:'없음', sig:'CONNECT_CONFIRMED → S06#wait · CONNECT_REJECTED → GET 403 → 홈 + "상대가 연결을 거절했어요"', err:'(선택) 3초마다 load() — 신호가 아예 안 올 때 대비',
+    code:`function S06Peer({ load }) {
+  usePolling(load, 3000);   // 선택. 기다림 화면 3개(S05#peer · S06#peer · S13#wait)만
+  return <Waiting text="박도윤님 확인을 기다려요" />;
+}
+// 거절: 신호 → GET → 403 NOT_PARTY → useContract가 홈으로 보내고 토스트 (문구는 신호 type으로)`},
+  'S06#wait':{n:'연결됨 · 조건 기다림', where:'ContractScreen → <S06Wait>', enter:'GET (NEGOTIATING · B · false · latestOffer null)', show:'"박도윤님이 조건을 쓰고 있어요"', btn:'없음', sig:'OFFER_SENT → S07b', err:'-',
+    code:`const S06Wait = () => <Waiting text="박도윤님이 조건을 쓰고 있어요" />;`},
+  S07:{n:'첫 제안', where:'ContractScreen → <S07>', enter:'GET (NEGOTIATING · L · true · latestOffer null)', show:'입력 폼 (useState) · 회차 수 N → 회차별 상환일·원금 칸 N개 (사람이 직접 적음, 자동 분배 없음) · 합 ≠ 원금이면 보내기 꺼짐', btn:'POST /contracts/{id}/offers {version, principal, installmentCount, schedule, interestRate, lateRate, acceleration, prepayAllowed, purposeMemo, note} → S07#wait', sig:'(내 차례)', err:'422 → 칸 에러 · 409 VERSION_CONFLICT → 토스트 + load',
+    code:`function S07({ data, post }) {
+  const [form, setForm] = useState({ principal: 300000,
+    rows: [{ due: '', amount: '' }, { due: '', amount: '' }],   // 회차 수 = rows.length (칸만 만들고 값은 사람이 적음)
+    interestRate: 0, lateRate: 5, acceleration: { enabled: false, missCount: null },
+    prepayAllowed: true, purposeMemo: null, note: null });
+  // 회차 수(N) 바꾸면 칸 개수만 맞춤: 늘리면 아래에 빈 칸 추가, 줄이면 마지막 칸부터 뺌. 자동 분배 없음
+  const setCount = n => setForm(f => ({ ...f, rows: n > f.rows.length
+    ? [...f.rows, ...Array.from({ length: n - f.rows.length }, () => ({ due: '', amount: '' }))]
+    : f.rows.slice(0, n) }));
+  const schedule = toSchedule(form.rows);        // [{no, due, amount}] — 적은 그대로
+  const ok = canSend(form.principal, schedule);  // 빈 칸 없음 · 합 = 원금 · 1회 > 오늘 · 날짜 오름차순 → 422를 앱에서 먼저 막음
+  const send = () => post('/contracts/' + data.contractId + '/offers', toOfferBody(data.version, form, schedule));
+  // toSchedule = rows.map((r, i) => ({ no: i + 1, due: r.due, amount: Number(r.amount) }))
+  // toOfferBody = { version, principal, installmentCount: schedule.length, schedule, interestRate, lateRate,
+  //                 acceleration, prepayAllowed, purposeMemo, note }  ← 첫 제안·역제안 공통
+  return (<><OfferForm value={form} onChange={setForm} onCount={setCount} />   {/* 회차별 상환일·원금 칸 N개 */}
+          <Button title="제안 보내기" disabled={!ok} onPress={send} /></>);
+}`},
+  'S07#wait':{n:'제안 보냄 · 기다림', where:'ContractScreen → <S07Wait>', enter:'POST 응답 apply (myAction false)', show:'data.latestOffer (내가 보낸 것)', btn:'없음', sig:'OFFER_SENT → S07c · AGREED → S10 · ENDED → S09', err:'-',
+    code:`const S07Wait = ({ data }) => (<><OfferTable offer={data.latestOffer} /><Waiting text="상대 답을 기다려요" /></>);`},
+  S07b:{n:'받은 제안', where:'ContractScreen → <S07b>', enter:'신호 OFFER_SENT → GET (B · true)', show:'data.latestOffer', btn:'합의 → POST agree {version, offerId} · 역제안 → setLocal("S07b#counter") · 끝내기 → POST end', sig:'(내 차례)', err:'409 → 토스트 + load',
+    code:`function S07b({ data, post, setLocal }) {
+  const o = data.latestOffer;
+  return (<>
+    <OfferTable offer={o} />
+    <Button title="이 조건으로 합의" onPress={() => post('/contracts/' + data.contractId + '/agree', { version: data.version, offerId: o.offerId })} />
+    <Button title="역제안" onPress={() => setLocal('S07b#counter')} />   {/* 서버 안 부름 */}
+    <Button title="끝내기" onPress={() => post('/contracts/' + data.contractId + '/end', { version: data.version })} />
+  </>);
+}`},
+  'S07b#counter':{n:'역제안 쓰기', where:'ContractScreen local', enter:'S07b에서 setLocal (서버 안 부름)', show:'S07과 같은 폼 전체 (원금·갚는 방식·회차·상환표·이자·늦게 갚으면·남은 돈 한 번에 청구·미리 갚기·용도 메모) · 초기값 = data.latestOffer · 바뀐 칸 파란색', btn:'역제안 보내기 → POST offers (S07과 같은 전체 body) → setLocal(null) + apply → S07b#wait · 취소 → setLocal(null)', sig:'이 동안 신호가 와도 base가 S07b면 폼 유지 (입력 중 화면 안 뺏음)', err:'409 → 토스트 + load (폼 내용은 유지)',
+    code:`function S07bCounter({ data, post, setLocal }) {
+  const [form, setForm] = useState(() => fromOffer(data.latestOffer));   // 받은 조건에서 시작 (rows = 받은 schedule)
+  const send = async () => {
+    await post('/contracts/' + data.contractId + '/offers', toOfferBody(data.version, form, toSchedule(form.rows)));
+    setLocal(null);
+  };
+  return (<><OfferForm value={form} onChange={setForm} base={data.latestOffer} />   {/* S07과 같은 폼, base와 다른 칸은 파란색 */}
+          <Button title="역제안 보내기" onPress={send} /><Button title="취소" onPress={() => setLocal(null)} /></>);
+}`},
+  'S07b#wait':{n:'역제안 보냄 · 기다림', where:'ContractScreen → <S07bWait>', enter:'POST 응답 apply (B · false · latestOffer 있음)', show:'data.latestOffer', btn:'없음', sig:'OFFER_SENT → S07b · AGREED → S10b · ENDED → S09', err:'-',
+    code:`const S07bWait = ({ data }) => (<><OfferTable offer={data.latestOffer} /><Waiting text="상대 답을 기다려요" /></>);`},
+  S07c:{n:'받은 역제안', where:'ContractScreen → <S07c>', enter:'신호 OFFER_SENT → GET (L · true · latestOffer 있음)', show:'data.latestOffer', btn:'합의 → POST agree · 끝내기 → POST end', sig:'(내 차례)', err:'409 → 토스트 + load',
+    code:`// S07b와 같은 모양 (L 쪽). 역제안 버튼을 넣으면 S07b#counter 컴포넌트를 재사용`},
+  S10:{n:'서명 전 안전 확인 (L)', where:'ContractScreen → <S10>', enter:'agree 응답 apply 또는 신호 AGREED → GET (SIGNING · true)', show:'확인 항목', btn:'원문 보기 → setLocal("S12") (서버 안 바뀜)', sig:'SIGNED(상대 먼저) → 토스트만', err:'-',
+    code:`const S10 = ({ setLocal }) => (<><SafetyChecklist /><Button title="원문 보기" onPress={() => setLocal('S12')} /></>);`},
+  S10b:{n:'서명 전 안전 확인 (B)', where:'ContractScreen → <S10>', enter:'신호 AGREED → GET (SIGNING · B · true)', show:'확인 항목', btn:'원문 보기 → setLocal("S12")', sig:'SIGNED(상대 먼저) → 토스트만, 화면 그대로', err:'-', code:`// S10과 같은 컴포넌트, myRole로 문구만 다름`},
+  S12:{n:'전자 차용증 원문', where:'ContractScreen local', enter:'GET /contracts/{id}/document (한 번만, 신호로 다시 안 부름)', show:'응답 url(S3)로 PDF 받기 → sha256(pdf) == 응답 docHash 일 때만', btn:'서명하러 가기 → setLocal("S13"), docHash 들고 감', sig:'SIGNED → 토스트만 (입력 중)', err:'해시 다름 → 보여주지 않고 다시 받기',
+    code:`function S12({ data, setLocal, setDocHash }) {
+  const [pdf, setPdf] = useState(null);
+  useEffect(() => { (async () => {
+    const res = await api.raw('/contracts/' + data.contractId + '/document');   // arraybuffer + 헤더
+    const bytes = await res.arrayBuffer();
+    const mine = await sha256Hex(bytes);                  // 예: react-native-quick-crypto / expo-crypto
+    if (mine !== res.headers.get('X-Doc-Hash')) throw new Error('HASH');
+    setDocHash(mine); setPdf(bytes);
+  })(); }, []);
+  return (<><PdfView data={pdf} /><Button title="서명하러 가기" onPress={() => setLocal('S13')} /></>);
+}`},
+  S13:{n:'서명 · 본인인증', where:'ContractScreen local', enter:'S12에서', show:'서명 패드', btn:'PortOne 본인인증 → identityVerificationId → POST sign (multipart, version 안 보냄) → 첫 서명이면 S13#wait, 둘째면 S14', sig:'-', err:'409 HASH_MISMATCH → S12 다시 · 403 IDENTITY_MISMATCH · 409 ALREADY_SIGNED → load',
+    code:`async function sign() {
+  const png = await padRef.current.toPng();               // 예: react-native-signature-canvas
+  const { identityVerificationId } = await portoneVerify(); // PortOne 본인인증 SDK
+  const fd = new FormData();
+  fd.append('signImage', { uri: png, name: 'sign.png', type: 'image/png' });
+  fd.append('data', JSON.stringify({ docHash, identityVerificationId }));
+  await post('/contracts/' + data.contractId + '/sign', fd);  // 응답 apply → S13#wait 또는 S14
+  setLocal(null);
+}`},
+  'S13#wait':{n:'내 서명 끝 · 기다림', where:'ContractScreen → <S13Wait>', enter:'sign 응답 apply (SIGNING · false)', show:'기다림', btn:'없음', sig:'CONCLUDED → S14', err:'(선택) 3초 폴링',
+    code:`const S13Wait = ({ load }) => { usePolling(load, 3000); return <Waiting text="상대 서명을 기다려요" />; };`},
+  S14:{n:'체결 증명', where:'ContractScreen → <S14>', enter:'둘째 서명 응답 apply · 또는 신호 CONCLUDED → GET', show:'체결 정보', btn:'(L) 보내기 → 송금 단계 (이 문서 범위 밖)', sig:'-', err:'-', code:`// 송금(S15)은 다음 흐름 문서`},
+  S09:{n:'협상 종료', where:'ContractScreen → <S09>', enter:'end 응답 또는 신호 ENDED', show:'결렬 안내', btn:'홈으로', sig:'-', err:'-', code:`const S09 = () => <EndedNotice />;`}
+};
+
+/* =====================================================================
+   렌더
+   ===================================================================== */
+function phoneHtml(p){
+  const sc = shown(p);
+  const v = SCREENS[sc] ? SCREENS[sc](p) : {title:sc, sub:'', body:'', acts:[]};
+  const id = 'ph'+p.role;
+  let h = '<div class="phone'+(picked===p.role?' picked':'')+'" id="'+id+'">'+
+    '<div class="phead" data-pick="'+p.role+'"><div><span class="role" style="background:var(--'+p.role+')">'+p.role+'</span><b>'+NAME[p.role]+'</b></div>'+
+    '<span class="sel">'+(p.route==='Contract'?'Contract · v'+(p.data?p.data.version:'-'):p.route)+'</span></div>'+
+    '<div class="screen"><div class="sbar"><span>9:41</span><span>'+(p.bg?'백그라운드':'● 웹소켓')+'</span></div>'+
+    '<div class="sid">'+sc+'</div><div class="stitle">'+v.title+'</div><div class="ssub">'+v.sub+'</div>'+
+    '<div class="sbody">'+v.body+'</div><div class="sact" id="act'+p.role+'"></div>'+
+    (p.toast&&!p.bg?'<div class="toast">'+p.toast+'</div>':'')+
+    (p.bg?'<div class="lock"><div class="clock">9:41</div><div style="font-size:12px;opacity:.7">앱이 뒤에 있음 (웹소켓 끊김)</div>'+
+      (p.notif?'<div class="nt" data-notif="'+p.role+'"><small>NOD · 지금</small><br><b>'+p.notif.text+'</b><br><small>눌러서 열기</small></div>':'')+'</div>':'')+
+    '</div><div class="pctl"><button class="btn" data-bg="'+p.role+'">'+(p.bg?'앱 앞으로 (active)':'앱 뒤로 (background)')+'</button></div></div>';
+  return {h, acts:v.acts};
+}
+function render(){
+  const box = document.getElementById('phones');
+  const a = phoneHtml(PH.L), b = phoneHtml(PH.B);
+  box.innerHTML = a.h + b.h;
+  [['L',a.acts],['B',b.acts]].forEach(([r,acts])=>{
+    const el = document.getElementById('act'+r);
+    acts.forEach(x=>{ const bt=document.createElement('button'); bt.textContent=x.t; if(x.sec) bt.className='sec';
+      if (x.on===false || PH[r].bg) bt.disabled=true; bt.onclick=act(PH[r], x.fn); el.appendChild(bt); });
+  });
+  box.querySelectorAll('[data-pick]').forEach(e=>e.onclick=()=>{picked=e.dataset.pick; render();});
+  box.querySelectorAll('[data-bg]').forEach(e=>e.onclick=()=>toggleBg(PH[e.dataset.bg]));
+  box.querySelectorAll('[data-notif]').forEach(e=>e.onclick=()=>tapNotif(PH[e.dataset.notif]));
+  renderSpec(); renderLog(); renderHint(); renderTable();
+  document.getElementById('tStale').classList.toggle('on', srv.stale);
+  document.getElementById('tExpire').classList.toggle('on', !!(srv.c&&srv.c.expired));
+}
+function renderSpec(){
+  const p = PH[picked], sc = shown(p), s = SPEC[sc];
+  const el = document.getElementById('spec');
+  if (!s){ el.innerHTML='<h2>'+sc+'</h2>'; return; }
+  el.innerHTML = '<h2><span class="role" style="background:var(--'+p.role+');color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;margin-right:6px">'+p.role+'</span>'+sc+' · '+s.n+'</h2>'+
+    '<div class="kv"><div>컴포넌트</div><div><code>'+s.where+'</code></div><div>들어올 때</div><div>'+s.enter+'</div><div>보여줄 값</div><div>'+s.show+'</div><div>버튼</div><div>'+s.btn+'</div><div>기다리는 신호</div><div>'+s.sig+'</div><div>에러</div><div>'+s.err+'</div></div>'+
+    '<h3>코드 (예시 · RN)</h3><pre><code></code></pre>'+
+    '<p style="font-size:12px;color:var(--mute);margin:6px 0 0">폰 위 이름을 누르면 그 폰의 화면 설명으로 바뀝니다.</p>';
+  el.querySelector('pre code').textContent = s.code;
+}
+function renderLog(){
+  const el = document.getElementById('log');
+  el.innerHTML = LOG.map(x=>'<div><span class="who" style="color:'+(x.who==='L'?'var(--L)':x.who==='B'?'var(--B)':'#999')+'">'+x.who+'</span><span class="k k-'+x.k+'">'+({tap:'탭',local:'앱',post:'POST',get:'GET',resp:'응답',err:'에러',pick:'화면 고르기',ws:'웹소켓',fcm:'FCM',toast:'토스트',srv:'서버',nav:'이동'}[x.k])+'</span><span>'+esc(x.t)+'</span></div>').join('');
+  el.scrollTop = el.scrollHeight;
+}
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function renderHint(){
+  const h = document.getElementById('hint');
+  for (const r of ['L','B']){
+    const p = PH[r]; if (p.bg){ if (p.notif){ h.textContent='다음: '+NAME[r]+' 폰의 알림창을 눌러 보세요'; return; } continue; }
+    const v = SCREENS[shown(p)](p);
+    const first = v.acts.find(x=>!x.sec && x.on!==false);
+    if (first && !(r==='L' && shown(p)==='S03' && srv.c)){ h.textContent='다음: '+NAME[r]+' 폰에서 ['+first.t+']'; return; }
+  }
+  h.textContent = '다른 폰의 버튼을 누르거나, "처음부터"로 다시 시작하세요';
+}
+const TROWS = [
+  ['WAITING_PEER','없음','S05','— (Join 화면 S06)'],
+  ['PEER_CONFIRMED','L만','S05#peer','S06#peer'],
+  ['NEGOTIATING','내 차례','latestOffer 없으면 S07 · 있으면 S07c','S07b'],
+  ['NEGOTIATING','상대 차례','S07#wait','latestOffer 없으면 S06#wait · 있으면 S07b#wait'],
+  ['SIGNING','아직 서명 안 함','S10 (→ local S12 → S13)','S10b (→ local S12 → S13)'],
+  ['SIGNING','나는 서명 끝','S13#wait','S13#wait'],
+  ['CONCLUDED','—','S14','S14'],
+  ['ENDED','—','S09','S09'],
+  ['CANCELLED','—','홈 + "연결이 취소됐어요"','홈 + "연결이 취소됐어요"']
+];
+function rowIdx(p){
+  if (!p.data || p.route!=='Contract') return -1;
+  const d=p.data, s=d.status;
+  if (s==='NEGOTIATING') return d.myAction?2:3;
+  if (s==='SIGNING') return d.myAction?4:5;
+  return {WAITING_PEER:0,PEER_CONFIRMED:1,CONCLUDED:6,ENDED:7,CANCELLED:8}[s];
+}
+function renderTable(){
+  const iL=rowIdx(PH.L), iB=rowIdx(PH.B);
+  document.getElementById('tableBox').innerHTML = '<table class="t"><tr><th>status</th><th>myAction</th><th>L 화면</th><th>B 화면</th></tr>'+
+    TROWS.map((r,i)=>'<tr><td><code>'+r[0]+'</code></td><td>'+r[1]+'</td><td class="'+(i===iL?'hitL':'')+'">'+r[2]+'</td><td class="'+(i===iB?'hitB':'')+'">'+r[3]+'</td></tr>').join('')+'</table>';
+}
+
+/* ---------- 공통 뼈대 코드 ---------- */
+const SKEL = [
+ ['api/client.ts','모든 요청이 지나가는 곳. 에러를 {status, code}로 바꿔 던져서 화면이 e.code로 분기할 수 있게 함.',
+`export async function request(method, path, body) {
+  const isForm = body instanceof FormData;
+  const res = await fetch(API_URL + path, {
+    method,
+    headers: { Authorization: 'Bearer ' + await auth.freshToken(), ...(isForm ? {} : { 'Content-Type': 'application/json' }) },
+    body: body == null ? undefined : isForm ? body : JSON.stringify(body),
+  });
+  if (res.status === 401) { await auth.refreshOrLogout(); throw { status: 401 }; }
+  const json = res.headers.get('content-type')?.includes('json') ? await res.json() : null;
+  if (!res.ok) throw { status: res.status, code: json?.code };
+  return json;
+}
+export const api = { get: p => request('GET', p), post: (p, b) => request('POST', p, b) };`],
+ ['signal/events.ts','신호(웹소켓·FCM)와 화면(useContract)을 잇는 앱 안 버스. 라이브러리 없이 Set 하나.',
+`const subs = {};
+export const events = {
+  on(name, fn) { (subs[name] ??= new Set()).add(fn); return () => subs[name].delete(fn); },
+  emit(name, arg) { subs[name]?.forEach(fn => fn(arg)); },
+};
+// 신호 → "계약 id 바뀜"만 알림. FCM data 값은 문자열이라 String()으로 맞춤
+export const onSignal = s => events.emit('changed', String(s.contractId));`],
+ ['signal/stomp.ts','앱이 앞에 있을 때만 웹소켓. 뒤로 가면 끊고, 돌아오면 GET 먼저 → 웹소켓 다시.',
+`import { Client } from '@stomp/stompjs';
+export const stomp = new Client({
+  brokerURL: WS_URL,
+  beforeConnect: async () => { stomp.connectHeaders = { Authorization: 'Bearer ' + await auth.freshToken() }; },
+  reconnectDelay: 3000,
+});
+stomp.onConnect = () => {
+  stomp.subscribe('/user/queue/notify', m => onSignal(JSON.parse(m.body)));
+  events.emit('reload');                       // 끊긴 사이 놓친 것 → 열린 화면이 다시 GET
+};
+stomp.activate();
+AppState.addEventListener('change', st => {
+  if (st === 'active') { events.emit('reload'); stomp.activate(); }
+  else if (st === 'background') stomp.deactivate();   // inactive(Face ID · 알림센터)는 안 끊음
+});`],
+ ['signal/fcm.ts','앞에 있을 땐 웹소켓 끊겼을 때만 처리. 알림창을 누르면 Contract 화면으로 (NavigationContainer onReady 뒤 등록).',
+`import messaging from '@react-native-firebase/messaging';
+messaging().onMessage(m => { if (!stomp.connected) onSignal(m.data); });
+const openFrom = m => { if (m?.data?.contractId) nav.navigate('Contract', { id: m.data.contractId }); };
+messaging().getInitialNotification().then(openFrom);   // 꺼짐 → 켜짐
+messaging().onNotificationOpenedApp(openFrom);         // 뒤 → 앞`],
+ ['contract/useContract.ts','화면이 열릴 때 GET, 같은 계약 신호나 reload가 오면 다시 GET. 옛 응답은 버림. POST 공통 처리도 여기.',
+`export function useContract(id, navigation) {
+  const [data, setData] = useState(null);
+  const apply = d => setData(old => (!old || d.version >= old.version ? d : old));
+  const load = useCallback(() => api.get('/contracts/' + id).then(apply).catch(e => {
+    if (e.status === 403) { toast('이 차용증을 볼 수 없어요'); navigation.popToTop(); }   // 거절당한 B 등
+  }), [id]);
+  useEffect(() => {
+    load();
+    const off1 = events.on('changed', i => { if (i === String(id)) load(); });
+    const off2 = events.on('reload', load);
+    return () => { off1(); off2(); };
+  }, [id]);
+  const [busy, setBusy] = useState(false);
+  const post = async (path, body) => {           // 버튼 공통: 두 번 탭 막기 · 응답 apply · 409면 다시 GET
+    if (busy) return; setBusy(true);
+    try { const d = await api.post(path, body); if (d?.status) apply(d); else load(); }
+    catch (e) { if (e.status === 409) { toast('상대가 내용을 바꿨어요. 다시 확인해 주세요'); load(); } else throw e; }
+    finally { setBusy(false); }
+  };
+  return { data, load, post, busy };
+}`],
+ ['contract/pickScreen.ts','D6 표 그대로. 서버가 준 3칸(+latestOffer 유무)만 봄. 단위 테스트 쉬움.',
+`const TABLE = {
+  WAITING_PEER:   { L: 'S05', B: 'HOME' },
+  PEER_CONFIRMED: { L: 'S05#peer', B: 'S06#peer' },
+  NEGOTIATING:    { L: { act: d => d.latestOffer ? 'S07c' : 'S07', wait: 'S07#wait' },
+                    B: { act: 'S07b', wait: d => d.latestOffer ? 'S07b#wait' : 'S06#wait' } },
+  SIGNING:        { L: { act: 'S10', wait: 'S13#wait' }, B: { act: 'S10b', wait: 'S13#wait' } },
+  CONCLUDED: { L: 'S14', B: 'S14' }, ENDED: { L: 'S09', B: 'S09' }, CANCELLED: { L: 'HOME', B: 'HOME' },
+};
+export function pickScreen(d) {
+  const row = TABLE[d.status][d.myRole];
+  const v = typeof row === 'string' ? row : row[d.myAction ? 'act' : 'wait'];
+  return typeof v === 'function' ? v(d) : v;
+}`],
+ ['contract/ContractScreen.tsx','라우터 1개. base(서버가 정한 화면)와 local(앱 안 단계)을 합쳐서 그릴 컴포넌트를 고름.',
+`const SCREENS = { S05, 'S05#peer': S05Peer, 'S06#peer': S06Peer, 'S06#wait': S06Wait,
+  S07, 'S07#wait': S07Wait, S07b, 'S07b#counter': S07bCounter, 'S07b#wait': S07bWait, S07c,
+  S10, S10b: S10, S12, S13, 'S13#wait': S13Wait, S14, S09 };
+const LOCAL_OF = { 'S07b#counter': ['S07b'], S12: ['S10', 'S10b'], S13: ['S10', 'S10b'] };
+
+export function ContractScreen({ route, navigation }) {
+  const { id, url } = route.params;
+  const c = useContract(id, navigation);
+  const [local, setLocal] = useState(null);
+  const [docHash, setDocHash] = useState(null);
+  const base = c.data ? pickScreen(c.data) : null;
+  useEffect(() => {                                   // base가 바뀌면 앱 안 단계는 버림
+    if (local && !LOCAL_OF[local].includes(base)) setLocal(null);
+    if (base === 'HOME') { toast('연결이 취소됐어요'); navigation.popToTop(); }
+  }, [base]);
+  if (!c.data || base === 'HOME') return <Loading />;
+  const key = local && LOCAL_OF[local].includes(base) ? local : base;   // 입력 중이면 화면 안 뺏음
+  const Comp = SCREENS[key];
+  return <Comp {...c} url={url} setLocal={setLocal} docHash={docHash} setDocHash={setDocHash} />;
+}`]
+];
+function renderSkel(){
+  document.getElementById('skelCode').innerHTML = SKEL.map((s,i)=>'<h3><code>'+s[0]+'</code></h3><p style="margin:2px 0">'+s[1]+'</p><pre><code id="sk'+i+'"></code></pre>').join('');
+  SKEL.forEach((s,i)=>document.getElementById('sk'+i).textContent=s[2]);
+}
+
+/* ---------- 시작 ---------- */
+function resetAll(){
+  resetSrv(); PH.L=newPhone('L'); PH.B=newPhone('B'); LOG=[]; picked='L';
+  log('·','srv','시작: 두 폰 모두 홈. 계약 줄 없음. 두 앱 모두 웹소켓 연결 중 (앱이 앞에 있음)');
+  render();
+}
+document.getElementById('reset').onclick = resetAll;
+document.getElementById('tStale').onclick = () => { srv.stale=!srv.stale; log('·','srv', srv.stale?'(409 체험 켬) 다음 제안/합의 POST가 옛 version을 보냅니다':'(409 체험 끔)'); render(); };
+document.getElementById('tExpire').onclick = () => {
+  if (!srv.c){ log('·','srv','아직 계약 줄이 없어서 만료시킬 토큰이 없어요'); render(); return; }
+  srv.c.expired = !srv.c.expired;
+  log('·','srv', srv.c.expired ? '토큰 만료 (스케줄러 없음 → 신호 없음). 다음 GET/POST 때 드러납니다. L은 카운트다운 0 → load(), 또는 "앱 뒤로→앞으로"로 다시 GET해 보세요' : '만료 되돌림');
+  render();
+};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id==='p-'+b.dataset.p));
+  if (b.dataset.p==='table') renderTable();
+});
+renderSkel();
+resetAll();
+</script>
+</body>
+</html>
