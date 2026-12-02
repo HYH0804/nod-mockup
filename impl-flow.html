@@ -1280,7 +1280,8 @@ byte[] sign(InputStream content) throws Exception {
 <div class="box"><h3>5. 진본 확인 — POST /verify (VerifyService)</h3>
 <pre class="code">public VerifyResult verify(byte[] file, String docNo) throws Exception {
     String h = Sha256.hex(file);
-    var hit = repo.findByH1OrH2(h, h)
+    var hit = repo.findByH1OrH2(h, h)                         // 원문 · 서명본
+                  .or(() -&gt; amendRepo.findByH(h))               // 없으면 변경 합의서
                   .filter(d -&gt; docNo == null || d.getDocNo().equals(docNo));
     if (hit.isEmpty()) return VerifyResult.noMatch();           // 200 + match:false
 
@@ -1296,7 +1297,7 @@ byte[] sign(InputStream content) throws Exception {
         return VerifyResult.of(hit.get(), ok ? VALID : BROKEN, ts);
     }
 }</pre>
-<p>응답은 match · kind(ORIGINAL/SIGNED) · docNo · issuedAt · platformSignature · timestamp만. 이름 · 금액은 안 돌려줘요. Gateway에서 IP당 분당 10회 제한.</p></div>
+<p>응답은 match · kind(ORIGINAL/SIGNED/AMENDMENT) · laterAmendments · docNo · issuedAt · platformSignature · timestamp만. 이름 · 금액은 안 돌려줘요. Gateway에서 IP당 분당 10회 제한.</p></div>
 
 <div class="box"><h3>키 · 인증서 준비 (한 번만)</h3>
 <table><tr><th>순서</th><th>할 일</th><th>이유</th></tr>
@@ -1321,6 +1322,70 @@ byte[] sign(InputStream content) throws Exception {
 # 2) 1바이트 바꾼 파일로 POST /verify → match:false (해시가 달라짐)
 # 3) 타임스탬프 토큰만 따로 검증 (TSA 인증서 체인 필요)
 openssl ts -verify -in token.tsr -digest &lt;서명값 sha256&gt; -CAfile tsa-ca.pem</pre></div>
+
+<div class="box"><h3>6. 변경 합의서 — 체결 뒤 약속이 바뀔 때 (설계 md D3-3)</h3>
+<p>서명본은 <b>절대 안 고쳐요</b>. 고치면 바이트가 바뀌어 #1 서명 · h2가 깨지고, 두 사람이 이미 받은 사본이 "가짜"가 돼요. 대신 변경 · 감액이 수락될 때마다 <b>변경 합의서 PDF</b>를 새로 만들고 앞 문서에 사슬로 이어요.</p>
+<table><tr><th>검토한 방법</th><th>결과</th><th>이유</th></tr>
+<tr><td>서명본을 고치거나 뒤에 덧붙이기</td><td>안 씀</td><td>서명 · h2 깨짐, 받아 둔 사본과 안 맞음</td></tr>
+<tr><td>차용증 전체를 새로 만들고 다시 서명</td><td>안 씀</td><td>변경마다 두 사람 서명 다시 필요, 원계약과 변경의 경계가 흐려짐</td></tr>
+<tr><td><b>변경 합의서를 따로 만들어 사슬로 연결</b></td><td><b>채택</b></td><td>서명본 그대로, 문서마다 KMS 서명 · TSA · doc_no 그대로 적용</td></tr></table>
+<pre class="code">서명본 (doc_no A, h2)
+  └─ 합의서 seq 1 (doc_no B, prev_doc_no A, prev_hash h2)
+       └─ 합의서 seq 2 (doc_no C, prev_doc_no B, prev_hash h(B))</pre>
+<p class="muted">하나라도 바뀌면 다음 문서의 prev_hash와 안 맞아요. 합의서 안에도 prev_doc_no · prev_hash가 찍혀 있어서 PDF만 봐도 순서가 보여요.</p></div>
+
+<div class="box"><h3>6-1. 쪽지 순서 — 왜 trade가 document에 보내나</h3>
+<pre class="code">G2 수락 (contract) ── change-accepted ──▶ trade
+   trade 한 트랜잭션: 회차 FOR UPDATE → 교체 · 추가 · 사이에 들어온 돈 앞 줄부터 차감
+                      → outbox INSERT: schedule-changed
+trade ── schedule-changed ──▶ document
+   document: 합의서 PDF → KMS 서명 → TSA → sha256 = h → S3 amendments/{seq}.pdf → amendments INSERT</pre>
+<table><tr><th>질문</th><th>답</th></tr>
+<tr><td>contract가 바로 document에 보내면?</td><td>contract의 newSchedule은 "제안한 표"예요. 수락 ~ 반영 사이에 들어온 돈은 trade가 앞 줄부터 빼서 <b>최종 회차표는 trade만 알아요</b>. 그래서 반영과 같은 트랜잭션에서 trade가 보내요</td></tr>
+<tr><td>서명본(h2)이 아직 없으면?</td><td>contract-concluded 처리 전이면 예외 → Kafka 재시도. seq 1의 prev_hash가 h2라서 기다려야 해요</td></tr>
+<tr><td>합의서 만들다 실패하면?</td><td>재시도 → DLT. 회차 변경은 <b>안 되돌려요</b>. 앱은 목록에 없으면 "합의서 준비 중"</td></tr>
+<tr><td>수락 때 서명은?</td><td>지금은 로그인 + 수락 기록(누가 · 언제)만. 서명은 나중에 붙여요 (붙이면 합의서에 두 서명 이미지를 얹음)</td></tr></table>
+<pre class="code">// schedule-changed payload
+{ "eventId": "…", "contractId": 42, "changeId": 7, "kind": "SCHEDULE",
+  "proposerId": 8, "proposedAt": "…", "accepterId": 5, "acceptedAt": "…",
+  "before": [ { "label": "2회차", "due": "2027-01-25", "amount": 100000, "paidAmount": 0 } ],
+  "after":  [ { "label": "2회차", "due": "2027-02-25", "amount": 50000,  "paidAmount": 0 },
+              { "label": "2-2회차", "due": "2027-03-25", "amount": 50000, "paidAmount": 0 } ] }</pre></div>
+
+<div class="box"><h3>6-2. AmendmentService (document)</h3>
+<pre class="code">@KafkaListener(topics = "schedule-changed", groupId = "document")
+@Transactional
+public void onScheduleChanged(ScheduleChanged e) throws Exception {
+    if (!processed.markIfNew(e.eventId())) return;              // 같은 쪽지 두 번
+    if (amendRepo.existsByChangeId(e.changeId())) return;       // change_id UNIQUE
+
+    Document base = docRepo.findLatestByContractId(e.contractId()).orElseThrow();
+    if (base.getH2() == null) throw new RetryableException("서명본 아직 없음");
+
+    var last = amendRepo.findTopByContractIdOrderBySeqDesc(e.contractId());
+    int seq          = last.map(a -&gt; a.getSeq() + 1).orElse(1);
+    String prevDocNo = last.map(Amendment::getDocNo).orElse(base.getDocNo());
+    String prevHash  = last.map(Amendment::getH).orElse(base.getH2());
+
+    String docNo = DocNo.random();                              // NOD-YYYY-XXXX-XXXX
+    byte[] pdf   = renderer.amendment(base.getDocNo(), seq, e, prevDocNo, prevHash, docNo);
+    Sealed sealed = sealer.seal(pdf);                           // ⑥ PdfSealer 그대로: KMS + TSA
+    String h = Sha256.hex(sealed.bytes());
+
+    String key = "contracts/" + e.contractId() + "/amendments/" + seq + ".pdf";
+    String ver = s3.putWithChecksum(key, sealed.bytes(), h);    // Object Lock 버킷
+
+    amendRepo.save(Amendment.of(e, seq, docNo, prevDocNo, prevHash, h, key, ver, sealed.tsAt()));
+}   // (contract_id, seq) UNIQUE라 두 쪽지가 동시에 와도 하나는 실패 → 재시도 때 다음 seq</pre>
+<p class="muted">trade 쪽은 change-accepted 처리 끝에 outbox 한 줄만 더 넣으면 돼요 (before = 잠근 직후 값, after = 반영 뒤 값).</p></div>
+
+<div class="box"><h3>6-3. 앱에서 보기 · 표</h3>
+<table><tr><th>항목</th><th>내용</th></tr>
+<tr><td>API</td><td>GET /contracts/{id}/amendments (L·B) → [{seq, kind, docNo, prevDocNo, acceptedAt, url}] · url = presigned 5분, versionId 고정</td></tr>
+<tr><td>화면</td><td>S27 · S27b(변경 · 감액 완료)에 "변경 합의서 보기" (목업은 아직 안 고침)</td></tr>
+<tr><td>표 amendments</td><td>contract_id, change_id UNIQUE, seq ((contract_id, seq) UNIQUE), kind, doc_no UNIQUE, prev_doc_no, prev_hash, h, amend_key, amend_version, ts_at, proposer_id, proposed_at, accepter_id, accepted_at</td></tr>
+<tr><td>진본 확인</td><td>POST /verify가 amendments.h도 찾음 → kind AMENDMENT. 원문 · 서명본을 올리면 laterAmendments = 그 뒤 합의서 수 ("이 뒤로 약속이 바뀌었어요")</td></tr>
+<tr><td>나중</td><td>완납 확인서도 같은 방식 (all-paid → document, 마지막 문서에 사슬)</td></tr></table></div>
 </div>
 `;
 }
