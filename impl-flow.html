@@ -679,7 +679,7 @@ function hopsHtml(h,snap){return h.map((x,i)=>{const k=hopKind(x);return '<div c
 const WHO={L:'박도윤 앱',B:'이하린 앱'};
 const FK={req:['📤 요청','fk-req'],res:['📥 응답','fk-res'],sig:['📡 신호','fk-sig'],msg:['✉ 쪽지','fk-msg'],in:['⚙ 안에서','fk-in']};
 const fk=k=>'<span class="fk '+FK[k][1]+'">'+FK[k][0]+'</span>';
-function stepSvc(s){if(!s.req)return '';const p=s.req.p;return p.indexOf('/join')===0?'connect':/\/document$/.test(p)?'document':'contract';}
+function stepSvc(s){if(!s.req)return '';const p=s.req.p;return /\/document$/.test(p)?'document':'contract';}
 function flatLogic(s){const o=[];(s.logic||[]).forEach(x=>x.tx?x.items.forEach(i=>o.push(i)):o.push(x));return o;}
 function rowsTxt(m,n){return m&&m.rows?m.rows.slice(0,n||3).map(r=>r[0]+' '+r[1]).join(' · '):'';}
 function findM(refs,kind){return (refs||[]).find(r=>r.r==='m'&&r.kind===kind);}
@@ -921,7 +921,7 @@ const SIG=[["CONNECT_PEER_CONFIRMED", "연결", "L", "2", "L → S05#peer"], ["C
 '<p><b>kind 칸이 없어진 이유</b>: QR 단계도 contracts 한 줄이라 GET 주소가 <code>/contracts/{id}</code> 하나예요. 마지막 칸은 보통 그렇게 나오는 TABLE 결과예요.</p>'+
 '<table><tr><th>type</th><th>묶음</th><th>받는 사람</th><th>version</th><th>보통 가는 화면 (TABLE 결과)</th></tr>'+
 SIG.map(r=>'<tr><td><code>'+r[0]+'</code></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td></tr>').join('')+'</table>'+
-'<p class="muted">QR 만료는 신호를 안 보내요 (스케줄러 없음). 보던 화면이 다음 GET(기다림 화면 3초 load · onResume)에서 CANCELLED를 받아 홈으로 가요. * 갚기 · 알림 신호의 version 값은 payment 설계 때 확정 (이 문서 범위 밖).</p></div>';
+'<p class="muted">QR 만료는 신호를 안 보내요 (스케줄러 없음). 보던 화면이 다음 GET(기다림 화면 3초 load · onResume)에서 CANCELLED를 받아 홈으로 가요. * 갚기 · 알림 신호의 version 값은 trade 설계 때 확정 (이 문서 범위 밖).</p></div>';
  h+='<div class="box"><h3>2. 라우터 표 — status · myRole · myAction → 화면 (D6)</h3>'+
  '<p>앱 라우터는 GET /contracts/{id} 응답의 <b>status · myRole · myAction</b> 세 값만 봐요. 셋 다 서버가 정해서 내려줘요. 코드로는 <code>TABLE[status][myRole][myAction]</code> 한 줄이에요. 두 폰이 같은 줄을 받아도 myRole · myAction이 달라서 다른 화면이 나와요.</p>'+
  '<table><tr><th>status</th><th>myAction</th><th>L (빌려주는 사람)</th><th>B (빌리는 사람)</th><th>① 시나리오 단계</th></tr>'+
