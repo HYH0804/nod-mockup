@@ -195,6 +195,7 @@ details.same summary{cursor:pointer;font-size:13px;color:var(--sub)}
     <button class="tab" data-v="spec" onclick="view('spec')">③ 표 명세</button>
     <button class="tab" data-v="sync" onclick="view('sync')">④ 두 폰 맞추기</button>
     <button class="tab" data-v="ver" onclick="view('ver')">⑤ version 따라가기</button>
+    <button class="tab" data-v="doc" onclick="view('doc')">⑥ 원본 증명</button>
     <button class="tab" data-v="read" onclick="view('read')">보는 법</button>
   </div>
 </header>
@@ -204,6 +205,7 @@ details.same summary{cursor:pointer;font-size:13px;color:var(--sub)}
   <section id="v-spec" hidden></section>
   <section id="v-sync" hidden></section>
   <section id="v-ver" hidden></section>
+  <section id="v-doc" hidden></section>
   <section id="v-read" hidden></section>
 </main>
 <script>
@@ -473,7 +475,7 @@ const STEPS=[
   lg('check','당사자 · NEGOTIATING · 내 차례 · version',{d:'5단계와 같아요.',refs:[HDR(1),M('req','요청 본문 (전체)',[['version','5',1],['offerId','102']]),R('contracts',42,['status','turn_user_id','version'],{cols:['id','lender_id','status','turn_user_id','version']})]}),
   lg('check','합의하려는 제안이 맞나',{cmp:C('offerId 102','요청 본문 (L이 화면에서 본 제안)','=','계약 42의 마지막 제안 id','offers'),why:'옛 제안에 합의하면 화면에서 본 조건과 계약 조건이 달라져요.',fail:'아님 → 409',refs:[M('req','요청 본문 (전체)',[['version','5'],['offerId','102',1]]),R('offers',undefined,['id','seq'],{cols:['id','contract_id','seq','proposer_id']}),M('db','DB 조회 결과',[['seq가 가장 큰 줄의 id','102',1]])]}),
   lg('check','상대가 낸 제안인가',{cmp:C('proposer_id = 2','offers 102번 줄','≠','user id = 1','X-User-Id'),why:'자기가 낸 조건에 자기가 합의하면 상대 동의 없이 끝나요.',fail:'같음 → 409 (보통은 차례 검사에서 이미 막힘)',refs:[R('offers',102,['proposer_id'],{cols:['id','proposer_id']}),HDR(1)]}),
-  lg('ask','document에 원문 만들기 요청',{d:'document가 제1~8조 PDF를 만들고, 파일 전체의 sha256 = h1을 계산해 S3 <code>contracts/42/original.pdf</code>에 올린 뒤(versionId 받음) documents에 key · versionId · h1을 넣고 h1을 돌려줘요. 당사자 확인용으로 lender·borrower도 같이 저장해요.',why:'"물어보기 먼저, 내 표는 그다음". PDF가 실패하면 계약은 NEGOTIATING 그대로라 되돌릴 게 없어요.',fail:'2초 넘게 답 없음 → 503 "잠시 후 다시", 계약 그대로. document는 contract_id가 UNIQUE라 재시도하면 있는 h1을 그대로 돌려줘요.',refs:[M('req','Feign 요청 (contract → document) POST /internal/documents',[['contractId','42'],['offerId','102'],['lenderId / borrowerId','1 / 2 ← contracts'],['조건','offers 102번 줄 값']]),M('srv','document 메모리',[['PDF 바이트','(제1~8조로 생성)'],['sha256(PDF)','9f3a…c71e',1]]),M('ext','S3 PUT 결과 (document → S3)',[['key','contracts/42/original.pdf'],['x-amz-checksum-sha256','9f3a…c71e (= h1, S3가 받은 바이트로 검사)'],['versionId','3HL4…',1]]),RN('documents',7,['h1','original_key','original_version'],{cols:['id','contract_id','offer_id','lender_id','borrower_id','h1','original_key','original_version']}),M('res','document → contract 응답',[['h1','9f3a…c71e',1]])]}),
+  lg('ask','document에 원문 만들기 요청',{d:'document가 ① 제1~8조 PDF를 만들고(하단에 문서확인번호 · 진본 확인 QR) ② KMS 키로 <b>플랫폼 서명</b> ③ 외부 TSA <b>타임스탬프</b>를 넣은 뒤 ④ 그 <b>최종 바이트</b>의 sha256 = h1을 계산해 S3 <code>contracts/42/original.pdf</code>에 올리고(versionId 받음) documents에 doc_no · key · versionId · h1 · 타임스탬프 시각을 넣고 h1을 돌려줘요. 당사자 확인용으로 lender·borrower도 같이 저장해요. 구현 코드는 ⑥ 원본 증명 탭.',why:'"물어보기 먼저, 내 표는 그다음". PDF가 실패하면 계약은 NEGOTIATING 그대로라 되돌릴 게 없어요. 서명 · 타임스탬프를 넣으면 바이트가 바뀌므로 h1은 꼭 그 뒤에 계산해요 (순서가 바뀌면 h1 ≠ S3 파일).',fail:'5초 넘게 답 없음(이 호출만 5초, KMS · TSA 포함) · KMS/TSA 실패 → 503 "잠시 후 다시", 계약 그대로. 서명 없는 PDF는 저장하지 않아요. document는 (contract_id, offer_id)가 UNIQUE라 같은 제안으로 재시도하면 있는 h1을 그대로 돌려줘요.',refs:[M('req','Feign 요청 (contract → document) POST /internal/documents',[['contractId','42'],['offerId','102'],['lenderId / borrowerId','1 / 2 ← contracts'],['조건','offers 102번 줄 값']]),M('srv','document 메모리',[['PDF 바이트','제1~8조 + 하단 doc_no NOD-2026-7K3Q-9FXA · QR'],['① KMS Sign','서명 범위 해시 → 서명값 (개인키는 KMS 밖으로 안 나옴)'],['② TSA 토큰','서명값 해시만 보냄 → genTime 14:08:05 (외부 기관 시각)'],['sha256(서명된 최종 PDF)','9f3a…c71e',1]]),M('ext','S3 PUT 결과 (document → S3)',[['key','contracts/42/original.pdf'],['x-amz-checksum-sha256','9f3a…c71e (= h1, S3가 받은 바이트로 검사)'],['versionId','3HL4…',1]]),RN('documents',7,['doc_no','h1','original_key','original_version','original_ts_at'],{cols:['id','contract_id','offer_id','lender_id','borrower_id','doc_no','h1','original_key','original_version','original_ts_at']}),M('res','document → contract 응답',[['h1','9f3a…c71e',1]])]}),
   {tx:'contract 서비스 · 한 트랜잭션',items:[
    lg('write','계약 줄 갱신 (조건부)',{d:'<code>UPDATE contracts SET status = \'SIGNING\', agreed_offer_id = 102, doc_h1 = \'9f3a…c71e\', turn_user_id = NULL, version = version + 1 WHERE id = 42 AND status = \'NEGOTIATING\' AND turn_user_id = 1 AND version = 5</code> → <b>version 5 → 6</b>',fail:'0줄(그 사이 상태가 바뀜) → 409. 방금 만든 PDF는 쓰이지 않고 남지만 해는 없어요.',refs:[RN('contracts',42,['status','turn_user_id','agreed_offer_id','doc_h1','version'],{cols:['id','status','turn_user_id','agreed_offer_id','doc_h1','version']})]}),
    lg('write','outbox',{d:'AGREED · 받는 사람 user 2 · <b>version 6</b> (위 UPDATE로 올린 값)',refs:[RN('outbox_ct','c-05',['payload'],{ov:{sent_at:''}})]})
@@ -482,7 +484,7 @@ const STEPS=[
  ],
  mut:db=>{
   Object.assign(db.contracts[0],{status:'SIGNING',agreed_offer_id:102,doc_h1:'9f3a…c71e',turn_user_id:'',version:6});
-  db.documents=[{id:7,contract_id:42,offer_id:102,lender_id:1,borrower_id:2,h1:'9f3a…c71e',h2:'',original_key:'contracts/42/original.pdf',original_version:'3HL4…',signed_key:'',signed_version:''}];
+  db.documents=[{id:7,contract_id:42,offer_id:102,lender_id:1,borrower_id:2,doc_no:'NOD-2026-7K3Q-9FXA',h1:'9f3a…c71e',h2:'',original_key:'contracts/42/original.pdf',original_version:'3HL4…',original_ts_at:'14:08:05',signed_key:'',signed_version:'',signed_ts_at:''}];
   db.outbox_ct.push({event_id:'c-05',topic:'notify',key:42,payload:'AGREED → user 2 · v6',sent_at:'14:08:06'});
   db.processed_nt.push({event_id:'c-05',processed_at:'14:08:06'});
  },
@@ -493,7 +495,7 @@ const STEPS=[
   H('a','B 라우터','a','B 화면','B는 서명 진행 묶음의 첫 화면 S10b로 가요.',[M('app','B 앱 메모리 · TABLE',[['data.status','"SIGNING"'],['data.myAction','true',1],['view','TABLE[SIGNING][B][true] → "S10b"',1]])])
  ]),
  exc:[['B가 같은 순간 끝내기를 누를 수 있나?','지금 설계(D2)는 차례인 사람만 끝내기 가능이라 B 화면엔 버튼이 없어요. "상대 차례에도 끝내기"로 바꾸면 여기서 version 충돌이 생기고, 늦은 쪽이 409 → GET → 실제 상태 화면으로 가요.']],
- notes:['contracts.doc_h1, documents.lender_id·borrower_id·signed_key — 설계 md D3에 반영됨. 파일은 S3 (D3-1).']
+ notes:['원본 증명(플랫폼 서명 · 타임스탬프 · 문서확인번호 · POST /verify) — 설계 md D3-2 · API 레퍼런스 D3에 반영됨. 구현은 ⑥ 탭.','contracts.doc_h1, documents.lender_id·borrower_id·signed_key — 설계 md D3에 반영됨. 파일은 S3 (D3-1).']
 },
 /* 8 */{st:'서명',time:'14:09:00',who:'L',title:'L이 원문을 엶',
  ver:'contracts 42 = 6 그대로 (읽기만)',
@@ -580,7 +582,7 @@ const STEPS=[
    lg('write','outbox 쪽지 2개',{d:'CONCLUDED → user 1 · <b>version 8</b> (L 화면용) · contract-concluded → document (서명본 PDF 만들기용, payload에 두 서명 이미지 key · versionId)',refs:[RN('outbox_ct',['c-07','c-08'],['topic','payload'],{ov:{sent_at:''}})]})
   ]},
   lg('resp','B에게 응답',{d:'CONCLUDED → S14 체결 증명',refs:[B1({status:'CONCLUDED',role:'B',act:false,v:8,offer:102,agreed:102},['status','myAction','version']),M('app','B 앱 메모리 · post() 끝 → load() → setData',[['Contract.data.version','7 → 8',1],['Contract.data.status','"SIGNING" → "CONCLUDED"',1],['Contract.data.myAction','true → false']]),M('app','B 앱 메모리 · TABLE',[['data.status','"CONCLUDED"',1],['view','TABLE[CONCLUDED] → "S14"',1]])]}),
-  lg('msg','document: 서명본 만들기',{d:'contract-concluded 쪽지를 받으면 processed_events로 중복을 거르고(signed_key가 이미 있어도 건너뜀), S3에서 원문과 두 서명 이미지(쪽지에 실린 key · versionId)를 GET해요. 원문 + 두 서명 + 서명 시각 + h1을 넣은 최종 PDF를 만들어 sha256 = h2를 계산하고, S3 <code>contracts/42/signed.pdf</code>에 PUT한 뒤 documents에 h2 · signed_key · signed_version을 적어요.',why:'h1은 "무엇에 서명했나", h2는 "서명까지 끝난 최종본"의 지문이에요. 이후 S14·증빙에서 h2를 보여 줘요.',fail:'실패하면 Kafka가 재시도, 3번 실패하면 DLT + 알람. 체결 자체는 되돌리지 않아요.',refs:[RN('processed_doc','c-08',['event_id']),M('srv','document 메모리',[['S3 GET','original.pdf(3HL4…) + signatures/1.png(v1a…) + signatures/2.png(v2b…)'],['서명본 PDF','원문 + 두 서명 + 시각'],['sha256(서명본)','b81d…04e2',1]]),M('ext','S3 PUT 결과 (document → S3)',[['key','contracts/42/signed.pdf'],['versionId','9QxR…',1]]),RN('documents',7,['h2','signed_key','signed_version'],{cols:['id','h1','h2','signed_key','signed_version']})]})
+  lg('msg','document: 서명본 만들기',{d:'contract-concluded 쪽지를 받으면 processed_events로 중복을 거르고(signed_key가 이미 있어도 건너뜀), S3에서 원문과 두 서명 이미지(쪽지에 실린 key · versionId)를 GET해요. 원문 + 두 서명 + 서명 시각 + h1(같은 doc_no)을 넣은 PDF를 만들고, 원문처럼 <b>플랫폼 서명 + 타임스탬프</b>를 다시 넣은 최종 바이트로 sha256 = h2를 계산하고, S3 <code>contracts/42/signed.pdf</code>에 PUT한 뒤 documents에 h2 · signed_key · signed_version을 적어요.',why:'h1은 "무엇에 서명했나", h2는 "서명까지 끝난 최종본"의 지문이에요. 이후 S14·증빙에서 h2를 보여 줘요.',fail:'실패하면 Kafka가 재시도, 3번 실패하면 DLT + 알람. 체결 자체는 되돌리지 않아요.',refs:[RN('processed_doc','c-08',['event_id']),M('srv','document 메모리',[['S3 GET','original.pdf(3HL4…) + signatures/1.png(v1a…) + signatures/2.png(v2b…)'],['서명본 PDF','원문 + 두 서명 + 시각 → KMS 서명 + TSA 토큰 (signed_ts_at)'],['sha256(서명본)','b81d…04e2',1]]),M('ext','S3 PUT 결과 (document → S3)',[['key','contracts/42/signed.pdf'],['versionId','9QxR…',1]]),RN('documents',7,['h2','signed_key','signed_version'],{cols:['id','h1','h2','signed_key','signed_version']})]})
  ],
  mut:db=>{
   Object.assign(db.contracts[0],{status:'CONCLUDED',version:8});
@@ -589,7 +591,7 @@ const STEPS=[
   db.outbox_ct.push({event_id:'c-08',topic:'contract-events',key:42,payload:'contract-concluded (→ document)',sent_at:'14:15:11'});
   db.processed_nt.push({event_id:'c-07',processed_at:'14:15:11'});
   db.processed_doc=[{event_id:'c-08',processed_at:'14:15:13'}];
-  Object.assign(db.documents[0],{h2:'b81d…04e2',signed_key:'contracts/42/signed.pdf',signed_version:'9QxR…'});
+  Object.assign(db.documents[0],{h2:'b81d…04e2',signed_key:'contracts/42/signed.pdf',signed_version:'9QxR…',signed_ts_at:'14:11:31'});
  },
  show:['contracts','signatures','documents','outbox_ct','processed_doc'],
  hops:sigHops('CONCLUDED','c-07','outbox_ct',1,'박도윤',8,'contract',[
@@ -819,10 +821,10 @@ const SPEC=[
   ['proposer_id','bigint','','낸 사람. "상대가 낸 제안에만 합의" 검사',''],
   ['principal','bigint','','원금(원)',''],['installment_count','int','','회차 수',''],
   ['schedule','json','','[{no, due, amount}] 회차별 날짜·원금 (합 = principal)',''],['interest_rate','decimal','','연 이자 % (0~20)',''],['late_rate','decimal','','지연손해금 연 % (0~20)',''],['accel_enabled','boolean','','남은 돈 한 번에 청구 (n ≥ 3만)',''],['accel_miss_count','int','','몇 번 연달아 늦으면',''],['prepay_allowed','boolean','','미리 갚기',''],['purpose_memo','text','','용도 (계약 내용)',''],['note','text','','제안 이유 (협상 기록만, 차용증 X)',''],['created_at','timestamp','','','']]],
- ['documents','document','계약당 원문 한 개. contract_id UNIQUE라 재시도해도 하나.',[
-  ['id','bigint PK','','',''],['contract_id','bigint UNIQUE','','',''],['offer_id','bigint','','어떤 조건으로 만든 원문인가',''],
+ ['documents','document','합의한 조건(offer)당 원문 한 개. UNIQUE(contract_id, offer_id)라 같은 조건으로 재시도해도 하나, 새 조건으로 다시 합의하면 새 줄.',[
+  ['id','bigint PK','','',''],['contract_id','bigint','','UNIQUE(contract_id, offer_id)',''],['doc_no','varchar(24) UNIQUE','add','문서확인번호 (추측 어려운 랜덤). PDF 하단 · QR에 인쇄, POST /verify에서 대조','합의'],['offer_id','bigint','','어떤 조건으로 만든 원문인가',''],
   ['lender_id / borrower_id','bigint','add','원문 열람 때 당사자 확인용 (contract에 다시 안 묻게)','만들 때'],
-  ['h1','char(64)','','원문 PDF sha256','합의'],['h2','char(64) NULL','star','서명본 PDF sha256','체결 후'],
+  ['h1','char(64)','','원문 PDF sha256 (플랫폼 서명 · 타임스탬프를 넣은 <b>최종</b> 바이트)','합의'],['h2','char(64) NULL','star','서명본 PDF sha256 (같은 방식)','체결 후'],['original_ts_at / signed_ts_at','timestamp','add','TSA 토큰에 찍힌 시각 (우리 서버 시계 아님)','합의 / 체결 후'],
   ['original_key / original_version','varchar','add','원문 PDF의 S3 key · versionId (contracts/{id}/original.pdf)','합의'],['signed_key / signed_version','varchar NULL','add','서명본 PDF의 S3 key · versionId (contracts/{id}/signed.pdf)','체결 후']]],
  ['signatures','contract','계약당 최대 2줄. UNIQUE(contract_id, user_id).',[
   ['id','bigint PK','','',''],['contract_id / user_id','bigint','','누가 어느 계약에',''],
@@ -1144,6 +1146,184 @@ function renderVer(){
  h+='</div>';
  document.getElementById('v-ver').innerHTML=h;
 }
+function renderDoc(){
+ document.getElementById('v-doc').innerHTML=`<div class="sy">
+<div class="box"><h3>왜 필요한가</h3>
+<p>sha256(h1)만으로는 "이 파일이 그 파일과 같다"까지만 증명돼요. "<b>NOD가 만든</b> 파일이고 <b>그 시각에 이미 있었다</b>"는 증명이 안 돼요 (우리 DB의 h1을 우리가 바꾸면 끝). 그래서 금융권 전자문서처럼 3가지를 PDF 안에 넣어요.</p>
+<table><tr><th>#</th><th>장치</th><th>증명하는 것</th><th>누가 확인하나</th></tr>
+<tr><td>1</td><td>플랫폼 서명 (PAdES, 키는 AWS KMS)</td><td>NOD가 만든 파일 · 1바이트라도 바뀌면 깨짐</td><td>Acrobat 서명 패널, POST /verify</td></tr>
+<tr><td>2</td><td>RFC 3161 타임스탬프 (외부 TSA, PAdES B-T)</td><td>그 시각에 이 서명이 이미 있었음 (우리 서버 시계 아님)</td><td>openssl ts -verify, POST /verify</td></tr>
+<tr><td>3</td><td>문서확인번호 + QR + POST /verify</td><td>종이 · 캡처본을 받은 제3자가 진본인지 확인</td><td>누구나 (로그인 없음)</td></tr></table>
+<p class="muted">나중 메모만: B-LTA(장기 검증용 아카이브 타임스탬프), 공인전자문서센터 보관. 지금은 구현 안 해요.</p></div>
+
+<div class="box"><h3>처리 순서 (원문 · 서명본 공통)</h3>
+<pre class="code">PDF 렌더 (하단에 doc_no + QR)
+  → ① KMS Sign      : 서명 범위(ByteRange) 해시에 서명. 개인키는 KMS 밖으로 안 나옴
+  → ② TSA 토큰       : 서명값의 해시만 외부 TSA로 보냄 → 토큰을 서명에 붙임 (genTime = *_ts_at)
+  → ③ sha256(최종 바이트) = h1 (서명본이면 h2)     ← 반드시 ①② 뒤
+  → ④ S3 PUT (x-amz-checksum-sha256 = h, Object Lock) → versionId
+  → ⑤ documents INSERT (doc_no, h, key, versionId, ts_at)</pre>
+<p>①② 중 하나라도 실패하면 503, <b>서명 없는 PDF는 저장하지 않아요</b>. 원문(합의 시점)은 사용자 요청 안이라 503 → 다시 누르기, 서명본(체결 후)은 Kafka 소비자라 재시도.</p></div>
+
+<div class="box"><h3>의존성 · 설정</h3>
+<pre class="code">// build.gradle (document 서비스만)
+implementation 'org.apache.pdfbox:pdfbox:3.0.3'
+implementation 'org.bouncycastle:bcpkix-jdk18on:1.78.1'
+implementation 'software.amazon.awssdk:kms'
+implementation 'software.amazon.awssdk:s3'
+
+# application.yml
+nod:
+  doc-sign:
+    key-id: alias/nod-doc-sign      # KMS 비대칭 키 (ECC_NIST_P256, SIGN_VERIFY)
+    cert: classpath:sign/nod-doc-sign.crt
+  tsa:
+    url: https://freetsa.org/tsr    # 개발. 운영은 국내 TSA로 교체
+    timeout: 2s</pre>
+<p>contract → document 이 Feign 호출만 타임아웃 5초 (KMS + TSA 왕복 포함). 다른 Feign은 기본값 그대로.</p></div>
+
+<div class="box"><h3>1. 원문 만들기 — OriginalPdfService</h3>
+<pre class="code">@Transactional
+public DocumentResult createOriginal(CreateOriginalCommand c) {
+    var existing = repo.findByContractIdAndOfferId(c.contractId(), c.offerId());
+    if (existing.isPresent()) return DocumentResult.of(existing.get());   // 재시도 = 같은 h1
+
+    String docNo = DocNo.random();                       // NOD-2026-7K3Q-9FXA (SecureRandom)
+    byte[] pdf   = renderer.render(c, docNo, verifyUrl(docNo));   // 하단 doc_no + QR
+    Sealed s     = sealer.seal(pdf);                     // ① KMS 서명 + ② TSA 토큰
+    String h1    = Sha256.hex(s.bytes());                // ③ 최종 바이트로 계산
+
+    String key = "contracts/" + c.contractId() + "/original.pdf";
+    var put = s3.putObject(b -&gt; b.bucket(bucket).key(key)
+                 .checksumSHA256(Sha256.base64(s.bytes())),          // S3가 받은 바이트 검사
+             RequestBody.fromBytes(s.bytes()));
+
+    var doc = Document.original(c, docNo, h1, key, put.versionId(), s.tsTime());
+    repo.save(doc);                                      // UNIQUE(contract_id, offer_id)
+    return DocumentResult.of(doc);
+}</pre></div>
+
+<div class="box"><h3>2. 서명 넣기 — PdfSealer (PDFBox 외부 서명)</h3>
+<pre class="code">public Sealed seal(byte[] pdf) throws IOException {
+    try (PDDocument doc = Loader.loadPDF(pdf)) {
+        PDSignature sig = new PDSignature();
+        sig.setFilter(PDSignature.FILTER_ADOBE_PPKLITE);
+        sig.setSubFilter(PDSignature.SUBFILTER_ETSI_CADES_DETACHED);   // PAdES
+        sig.setName("NOD");
+        sig.setReason("NOD 전자 차용증 원본");
+        sig.setSignDate(Calendar.getInstance());
+
+        SignatureOptions opt = new SignatureOptions();
+        opt.setPreferredSignatureSize(20_000);           // TSA 토큰 들어갈 자리
+        doc.addSignature(sig, opt);
+
+        var out = new ByteArrayOutputStream();
+        ExternalSigningSupport ext = doc.saveIncrementalForExternalSigning(out);
+        byte[] cms    = cmsSigner.sign(ext.getContent()); // ByteRange 내용 → CMS
+        byte[] withTs = tsa.addTimestamp(cms);            // ② unsigned attribute에 토큰
+        ext.setSignature(withTs);
+        return new Sealed(out.toByteArray(), tsa.lastGenTime());
+    }
+}</pre></div>
+
+<div class="box"><h3>3. KMS로 서명 — KmsContentSigner + CMS</h3>
+<pre class="code">class KmsContentSigner implements ContentSigner {
+    private final ByteArrayOutputStream buf = new ByteArrayOutputStream();
+    public AlgorithmIdentifier getAlgorithmIdentifier() {
+        return new DefaultSignatureAlgorithmIdentifierFinder().find("SHA256withECDSA");
+    }
+    public OutputStream getOutputStream() { return buf; }
+    public byte[] getSignature() {
+        byte[] digest = Sha256.raw(buf.toByteArray());
+        return kms.sign(r -&gt; r.keyId("alias/nod-doc-sign")
+                  .message(SdkBytes.fromByteArray(digest))
+                  .messageType(MessageType.DIGEST)
+                  .signingAlgorithm(SigningAlgorithmSpec.ECDSA_SHA_256))
+              .signature().asByteArray();               // DER ECDSA 서명
+    }
+}
+
+byte[] sign(InputStream content) throws Exception {
+    var gen = new CMSSignedDataGenerator();
+    gen.addSignerInfoGenerator(new JcaSignerInfoGeneratorBuilder(
+            new JcaDigestCalculatorProviderBuilder().build())
+        .build(new KmsContentSigner(kms), cert));       // cert = KMS 공개키로 만든 인증서
+    gen.addCertificates(new JcaCertStore(List.of(cert)));
+    CMSSignedData d = gen.generate(new CMSProcessableInputStream(content), false); // detached
+    return d.getEncoded();
+}</pre>
+<p class="muted">KMS에는 해시(DIGEST)만 보내요. PDF 본문은 AWS로 안 나가요.</p></div>
+
+<div class="box"><h3>4. 타임스탬프 — TsaClient</h3>
+<pre class="code">byte[] addTimestamp(byte[] cms) throws Exception {
+    CMSSignedData sd = new CMSSignedData(cms);
+    SignerInformation si = sd.getSignerInfos().getSigners().iterator().next();
+
+    var reqGen = new TimeStampRequestGenerator();
+    reqGen.setCertReq(true);
+    TimeStampRequest tsq = reqGen.generate(TSPAlgorithms.SHA256,
+            Sha256.raw(si.getSignature()),              // 서명값의 해시만 보냄
+            new BigInteger(64, new SecureRandom()));    // nonce
+
+    byte[] resp = http.post(tsaUrl, "application/timestamp-query", tsq.getEncoded());
+    TimeStampResponse tsr = new TimeStampResponse(resp);
+    tsr.validate(tsq);                                  // nonce · 해시 일치 확인, 아니면 예외 → 503
+    lastGenTime = tsr.getTimeStampToken().getTimeStampInfo().getGenTime();
+
+    var v = new ASN1EncodableVector();
+    v.add(new Attribute(PKCSObjectIdentifiers.id_aa_signatureTimeStampToken,
+            new DERSet(ASN1Primitive.fromByteArray(tsr.getTimeStampToken().getEncoded()))));
+    var si2 = SignerInformation.replaceUnsignedAttributes(si, new AttributeTable(v));
+    return CMSSignedData.replaceSigners(sd, new SignerInformationStore(si2)).getEncoded();
+}</pre></div>
+
+<div class="box"><h3>5. 진본 확인 — POST /verify (VerifyService)</h3>
+<pre class="code">public VerifyResult verify(byte[] file, String docNo) throws Exception {
+    String h = Sha256.hex(file);
+    var hit = repo.findByH1OrH2(h, h)
+                  .filter(d -&gt; docNo == null || d.getDocNo().equals(docNo));
+    if (hit.isEmpty()) return VerifyResult.noMatch();           // 200 + match:false
+
+    try (PDDocument pdf = Loader.loadPDF(file)) {
+        PDSignature sig = pdf.getLastSignatureDictionary();
+        if (sig == null) return VerifyResult.of(hit.get(), MISSING, null);
+        int[] br = sig.getByteRange();
+        boolean whole = (long) br[2] + br[3] == file.length;    // 서명 뒤에 덧붙인 내용 없음
+        byte[] signed = sig.getSignedContent(file);
+        var cms = new CMSSignedData(new CMSProcessableByteArray(signed), sig.getContents(file));
+        boolean ok = whole &amp;&amp; verifySigner(cms);              // 우리 인증서로 서명했나
+        var ts = tsChecker.check(cms);                          // 토큰 서명 · 해시 · genTime
+        return VerifyResult.of(hit.get(), ok ? VALID : BROKEN, ts);
+    }
+}</pre>
+<p>응답은 match · kind(ORIGINAL/SIGNED) · docNo · issuedAt · platformSignature · timestamp만. 이름 · 금액은 안 돌려줘요. Gateway에서 IP당 분당 10회 제한.</p></div>
+
+<div class="box"><h3>키 · 인증서 준비 (한 번만)</h3>
+<table><tr><th>순서</th><th>할 일</th><th>이유</th></tr>
+<tr><td>1</td><td>KMS 비대칭 키 생성: ECC_NIST_P256, SIGN_VERIFY, 별칭 alias/nod-doc-sign</td><td>개인키가 서버 메모리 · 디스크에 안 남음</td></tr>
+<tr><td>2</td><td>GetPublicKey로 공개키 받아 자체 CA로 인증서 발급 → resources/sign/nod-doc-sign.crt</td><td>PDF 안에 넣을 인증서. 운영은 공인 인증서로 교체</td></tr>
+<tr><td>3</td><td>IAM: document 서비스 역할에만 kms:Sign, kms:GetPublicKey</td><td>다른 서비스는 서명 못 함</td></tr>
+<tr><td>4</td><td>키 정책에서 ScheduleKeyDeletion 거부</td><td>키 삭제 = 과거 문서 검증 불가</td></tr></table></div>
+
+<div class="box"><h3>실패 처리</h3>
+<table><tr><th>상황</th><th>원문 (합의 시점)</th><th>서명본 (체결 후)</th></tr>
+<tr><td>KMS 오류 · 지연</td><td>503, 계약 NEGOTIATING 그대로</td><td>Kafka 재시도, h2 비어 있음</td></tr>
+<tr><td>TSA 오류 · validate 실패</td><td>503 (서명 없는 PDF 저장 안 함)</td><td>Kafka 재시도</td></tr>
+<tr><td>S3 PUT 체크섬 불일치</td><td>503, DB INSERT 안 함</td><td>Kafka 재시도</td></tr>
+<tr><td>같은 요청 재시도</td><td>UNIQUE(contract_id, offer_id) → 있는 h1 반환</td><td>h2 있으면 건너뜀</td></tr></table></div>
+
+<div class="box"><h3>로컬 개발 · 테스트</h3>
+<table><tr><th>항목</th><th>로컬</th><th>운영</th></tr>
+<tr><td>서명 키</td><td>PKCS#12 파일 키 (같은 ContentSigner 인터페이스, 프로필 local)</td><td>KMS</td></tr>
+<tr><td>TSA</td><td>FreeTSA</td><td>국내 TSA</td></tr>
+<tr><td>S3</td><td>MinIO (버전 관리 켬)</td><td>S3 + Object Lock</td></tr></table>
+<pre class="code"># 1) Acrobat으로 original.pdf 열기 → 서명 패널: "NOD 서명, 문서 수정 안 됨, 타임스탬프 있음"
+# 2) 1바이트 바꾼 파일로 POST /verify → match:false (해시가 달라짐)
+# 3) 타임스탬프 토큰만 따로 검증 (TSA 인증서 체인 필요)
+openssl ts -verify -in token.tsr -digest &lt;서명값 sha256&gt; -CAfile tsa-ca.pem</pre></div>
+</div>
+`;
+}
 function renderRead(){
  document.getElementById('v-read').innerHTML=`
  <div class="box"><b>한 단계 = 한 사람이 버튼 하나를 누른 순간</b><div class="muted">시간 순서대로 0~12단계예요. 각 단계는 같은 순서로 읽으면 돼요.</div></div>
@@ -1156,8 +1336,8 @@ function renderRead(){
  <div class="box"><b>앱 안 부품 4개 (이전 그림과 같음)</b><div class="muted">화면(그리기·입력) · 앱 상태(화면마다 GET 결과를 들고 있음, version ≥ 규칙) · 라우터(status · myRole · myAction → 화면 묶음, 같은 묶음이면 안 움직임) · 신호 수신기(앱 안에 "바뀜" 알림). 서버는 화면 번호를 몰라요.</div></div>
  <div class="box"><b>신호 전달 방식</b><div class="muted">B안으로 정했어요. notification은 신호마다 웹소켓과 FCM 둘 다로 보내고, 앱은 웹소켓이 붙어 있으면 웹소켓으로만 처리하고, 앞에 있을 때 들어온 FCM은 무시해요(끊겨 있을 때만 처리). FCM은 notification+data라 앱이 앞에 있으면 OS가 알림창을 안 띄워요. 자세한 표는 ④ 탭 4번이에요.</div></div>`;
 }
-function view(v){['scn','life','spec','sync','ver','read'].forEach(x=>document.getElementById('v-'+x).hidden=x!==v);document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));}
-renderScn();renderLife();renderSpec();renderSync();renderVer();renderRead();
+function view(v){['scn','life','spec','sync','ver','doc','read'].forEach(x=>document.getElementById('v-'+x).hidden=x!==v);document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));}
+renderScn();renderLife();renderSpec();renderSync();renderVer();renderDoc();renderRead();
 </script>
 </body>
 </html>
